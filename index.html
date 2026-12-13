@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report Generator — Water Seepage Investigation Report Generator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sage: {
+              50: '#f5f7f5',
+              100: '#e6ece7',
+              200: '#cdd9cf',
+              300: '#a8bda9',
+              400: '#7f9c82',
+              500: '#5e7f62',
+              600: '#49654d',
+              700: '#3c523f',
+              800: '#324335',
+              900: '#2a382d',
+              950: '#161e18',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- PizZip, Docxtemplater, and FileSaver for .docx template generation -->
+  <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.42.0/docxtemplater.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom scrollbar for sleek UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f5f7f5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cdd9cf;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7f9c82;
+    }
+  </style>
+</head>
+<body class="bg-sage-50 text-sage-900 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-sage-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Branding -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sage-600 to-sage-800 flex items-center justify-center text-white shadow-sm" aria-hidden="true">
+            <!-- Report Document SVG Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-sage-950 leading-tight">Report Generator</h1>
+          </div>
+        </div>
+
+        <!-- Global Actions -->
+        <div id="headerWorkspaceActions" class="hidden flex flex-wrap items-center gap-2">
+          <button type="button" onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sage-100 text-sage-800 hover:bg-sage-200 border border-sage-300 transition">
+            Load Sample Data
+          </button>
+          <button type="button" onclick="exportDraftJSON()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sage-50 text-sage-800 hover:bg-sage-100 border border-sage-200 transition">
+            Save Draft (.json)
+          </button>
+          <label class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sage-50 text-sage-800 hover:bg-sage-100 border border-sage-200 transition cursor-pointer">
+            Load Draft
+            <input type="file" accept=".json" onchange="importDraftJSON(event)" class="hidden">
+          </label>
+          <button type="button" onclick="resetAllFields()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">
+            Reset
+          </button>
+          <button type="button" onclick="logoutUser()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sage-800 text-white hover:bg-sage-900 transition">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== PAGE 1: LOGIN PAGE (JOEY) ==================== -->
+  <section id="loginPage" class="flex-1 flex items-center justify-center px-4 sm:px-6 py-10">
+    <div class="max-w-sm w-full bg-white rounded-3xl border border-sage-200 shadow-lg p-7 sm:p-8 text-center space-y-6">
+      <div class="space-y-1">
+        <h2 class="text-xl font-bold text-sage-950">Report Generator</h2>
+        <p class="text-xs text-sage-600">Select user profile to sign in</p>
+      </div>
+
+      <!-- Clickable Joey User Icon -->
+      <div class="flex flex-col items-center">
+        <button type="button" id="joeyUserCardBtn" onclick="revealPasswordForm()" class="group flex flex-col items-center gap-2.5 p-4 rounded-2xl border-2 border-sage-200 hover:border-sage-600 hover:bg-sage-50/80 transition focus:outline-none focus:ring-4 focus:ring-sage-500/20">
+          <div class="w-20 h-20 rounded-full bg-gradient-to-br from-sage-600 to-sage-800 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <span class="text-sm font-bold text-sage-950 group-hover:text-sage-700">Joey</span>
+          <span id="clickToUnlockHint" class="text-[11px] font-medium text-sage-600">Click icon to enter password</span>
+        </button>
+      </div>
+
+      <!-- Password Input Form (revealed on clicking Joey) -->
+      <form id="loginPasswordForm" onsubmit="handleLoginSubmit(event)" class="hidden space-y-3 text-left pt-1">
+        <div>
+          <label for="loginPasswordInput" class="block text-xs font-semibold text-sage-800 mb-1">Password for Joey</label>
+          <input type="password" id="loginPasswordInput" placeholder="Enter password" autocomplete="current-password" class="w-full rounded-xl border border-sage-300 px-3.5 py-2.5 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+          <p id="loginErrorMsg" class="hidden text-xs font-medium text-rose-600 mt-1.5">Incorrect password. Please try again.</p>
+        </div>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-sm font-semibold shadow-sm transition">
+          Login
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: REPORT GENERATOR WORKSPACE ==================== -->
+  <div id="generatorWorkspace" class="hidden flex-1 flex flex-col">
+
+  <!-- Navigation Tabs Bar + Persistent Case Context Bar -->
+  <nav class="bg-white border-b border-sage-200 shadow-xs sticky top-[68px] sm:top-[64px] z-20" aria-label="Report Sections">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 py-2">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 overflow-x-auto">
+          <button type="button" onclick="switchTab('tab1')" id="nav-tab1" class="nav-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-700 text-white shadow-sm transition">
+            1. Case &amp; Schedule
+          </button>
+          <button type="button" onclick="switchTab('tab2')" id="nav-tab2" class="nav-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-sage-700 hover:bg-sage-100 hover:text-sage-950 transition">
+            2. Seepage &amp; Investigation
+          </button>
+          <button type="button" onclick="switchTab('tab3')" id="nav-tab3" class="nav-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-sage-700 hover:bg-sage-100 hover:text-sage-950 transition">
+            3. Generate &amp; Export
+          </button>
+        </div>
+
+        <!-- Always-Visible Context Bar across all tabs -->
+        <div class="flex flex-wrap items-center gap-2 bg-sage-50 border border-sage-200 rounded-xl px-3 py-1.5 text-xs">
+          <div class="flex items-center gap-1">
+            <span class="text-sage-600 font-medium">Case No.:</span>
+            <span id="persistentCaseNo" class="font-mono font-bold text-sage-950">—</span>
+          </div>
+          <span class="text-sage-300">|</span>
+          <div class="flex items-center gap-1">
+            <span class="text-sage-600 font-medium">District:</span>
+            <span id="persistentDistrict" class="font-bold text-sage-800">SSP (5OM128)</span>
+          </div>
+          <span class="text-sage-300">|</span>
+          <div class="flex items-center gap-1">
+            <span class="text-sage-600 font-medium">Type:</span>
+            <span id="persistentReportType" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sage-200 text-sage-900">Positive</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: CASE & SCHEDULE ==================== -->
+    <section id="panel-tab1" class="tab-panel space-y-6">
+      <!-- Report Type & District Banner -->
+      <div id="reportTypeBanner" class="p-4 rounded-2xl border border-sage-300 bg-sage-100/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="reportTypeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-700 text-white uppercase tracking-wide">POSITIVE REPORT</span>
+            <span id="districtSummaryBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-600 text-white tracking-wide">SSP • 5OM128</span>
+            <h2 class="text-sm font-bold text-sage-950">Report Mode, District &amp; Template Condition</h2>
+          </div>
+          <p id="reportTypeDesc" class="text-xs text-sage-700 mt-1">
+            Full investigation report where water seepage source is identified (colour dye / UV fluorescent effect detected). Standard 3 inspections (Initial, PT/ST, RM) with optional Add RM.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <label for="tab1DistrictSelect" class="text-xs font-semibold text-sage-800">District:</label>
+            <select id="tab1DistrictSelect" onchange="setDistrict(this.value)" class="rounded-xl border border-sage-300 bg-white px-3 py-2 text-xs font-semibold text-sage-900 shadow-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+              <option value="SSP" selected>SSP</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label for="tab1ContractCode" class="text-xs font-semibold text-sage-800">Contract:</label>
+            <input type="text" id="tab1ContractCode" value="5OM128" readonly class="w-24 rounded-xl border border-sage-300 bg-sage-100 px-2.5 py-2 text-xs font-mono font-bold text-sage-800 text-center shadow-sm">
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label for="tab1ReportTypeSelect" class="text-xs font-semibold text-sage-800">Type:</label>
+            <select id="tab1ReportTypeSelect" onchange="setReportType(this.value)" class="rounded-xl border border-sage-300 bg-white px-3 py-2 text-xs font-semibold text-sage-900 shadow-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+              <option value="Positive">Positive (Source Identified)</option>
+              <option value="Negative">Negative (Source Uncertain)</option>
+              <option value="Cease">Cease (Screen-Out MC &lt; 35%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Case Identifiers Card -->
+        <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+          <h3 class="text-sm font-bold text-sage-950 border-b border-sage-100 pb-2">Case Identifiers &amp; Submission</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-sage-700 mb-1">Consultant Case No. («Consultant_No»)</label>
+              <input type="text" data-tag="Consultant_No" placeholder="e.g., P2H-5OM128-0123" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-sage-700 mb-1">Works Order / Assignment No. («Case_No»)</label>
+              <input type="text" data-tag="Case_No" placeholder="e.g., WO-2026-0456" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-sage-700 mb-1">Joint Office File Ref. («JO_Ref»)</label>
+              <input type="text" data-tag="JO_Ref" placeholder="e.g., JO/SSP/2026/7890" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-sage-700 mb-1">Attn («Attn»)</label>
+                <input type="text" data-tag="Attn" placeholder="Officer Name" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-sage-700 mb-1">Submission Date («Check_Date»)</label>
+                <input type="text" data-tag="Check_Date" placeholder="DD/MM/YYYY" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-sage-700 mb-1">Fax / Email Address («Email»)</label>
+              <input type="text" data-tag="Email" placeholder="jo4_officer@bd.gov.hk" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-sage-700 mb-1">Technical Officer («TO»)</label>
+              <input type="text" data-tag="TO" placeholder="e.g., Chan Tai Man" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+            </div>
+            <input type="hidden" data-tag="Agreement_No" value="5OM128">
+          </div>
+        </div>
+
+        <!-- Affected Premises (CP) & Suspected Premises (UCP) + Case Contact (Appendix D) -->
+        <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Affected Premises (CP) -->
+          <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-sage-100 pb-2">
+              <h3 class="text-sm font-bold text-sage-950">Affected Premises (CP)</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-100 text-sage-800">Complainant</span>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-sage-700 mb-1">Address («CP_Address»)</label>
+                <textarea rows="2" data-tag="CP_Address" placeholder="Flat A, 9/F, Block 1, Example Court, Sham Shui Po, Kowloon" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-sage-700 mb-1">Existing Usage («CP_Usage»)</label>
+                <select data-tag="CP_Usage" onchange="updateTagPreviewTable()" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  <option value="Domestic" selected>Domestic</option>
+                  <option value="Industrial">Industrial</option>
+                </select>
+              </div>
+              <div class="pt-2 border-t border-sage-100">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-sage-500 mb-2">Appendix D — Case Contact (CP)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-medium text-sage-700 mb-1">Informant Name («CP_Name»)</label>
+                    <input type="text" data-tag="CP_Name" placeholder="Mr. Wong" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-sage-700 mb-1">Contact Tel («CP_Tel»)</label>
+                    <input type="text" data-tag="CP_Tel" placeholder="9123 4567" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Suspected Premises (UCP) -->
+          <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-sage-100 pb-2">
+              <h3 class="text-sm font-bold text-sage-950">Suspected Premises (UCP)</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70">Upper / Adjacent</span>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-sage-700 mb-1">Address («UCP_Address»)</label>
+                <textarea rows="2" data-tag="UCP_Address" placeholder="Flat A, 10/F, Block 1, Example Court, Sham Shui Po, Kowloon" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-sage-700 mb-1">Existing Usage («UCP_Usage»)</label>
+                <select data-tag="UCP_Usage" onchange="updateTagPreviewTable()" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  <option value="Domestic" selected>Domestic</option>
+                  <option value="Industrial">Industrial</option>
+                </select>
+              </div>
+              <div class="pt-2 border-t border-sage-100">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-sage-500 mb-2">Appendix D — Case Contact (UCP)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-medium text-sage-700 mb-1">Owner / Occupier («UCP_Name»)</label>
+                    <input type="text" data-tag="UCP_Name" placeholder="Ms. Lee" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-sage-700 mb-1">Contact Tel («UCP_Tel»)</label>
+                    <input type="text" data-tag="UCP_Tel" placeholder="9876 5432" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Investigation Schedule & Testing Quantities -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Inspection Schedule -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sage-100 pb-2">
+            <div>
+              <h3 class="text-sm font-bold text-sage-950">Date of Investigation Schedule</h3>
+              <p class="text-xs text-sage-600">Standard 3 inspections (Initial, PT/ST, RM). Add RM is optional and dynamically adds columns.</p>
+            </div>
+            <span id="ceaseScheduleBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+              Cease Mode: 1st Inspection Only
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 1st Inspection -->
+            <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-sage-800">1st Inspection • Initial Assessment</span>
+                <span class="text-[11px] text-sage-600">Affected Premises</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («M_1st_Date»)</label>
+                  <input type="text" data-tag="M_1st_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («M_1st_Time»)</label>
+                  <input type="text" data-tag="M_1st_Time" placeholder="10:30" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+              </div>
+            </div>
+
+            <!-- 2nd Inspection -->
+            <div id="inspCard-2nd" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-sage-700">2nd Inspection • PT / ST</span>
+                <span class="text-[11px] text-sage-600">Suspected Premises</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («PT_Date»)</label>
+                  <input type="text" data-tag="PT_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («PT_Time»)</label>
+                  <input type="text" data-tag="PT_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Additional Inspection (Add RM) -->
+            <div id="inspCard-addrm" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="toggleAddRMCheckbox" onchange="toggleAddRM(this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+                  <span class="text-xs font-bold text-amber-800">Include Add RM (Additional Inspection)</span>
+                </label>
+                <div id="addRMQtyWrapper" class="hidden flex items-center gap-1.5">
+                  <label for="addRMQtyInput" class="text-[11px] font-semibold text-sage-700">Qty:</label>
+                  <input type="number" id="addRMQtyInput" min="1" max="10" value="1" oninput="setAddRMCount(this.value)" class="w-14 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-bold text-center text-amber-800">
+                </div>
+              </div>
+              <div id="addRMFieldsWrapper" class="hidden space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+                  <span id="addRMPrimaryOrdinal" class="font-semibold">3rd Inspection • Add RM #1</span>
+                  <span>Affected Premises</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («ARM_Date»)</label>
+                    <input type="text" data-tag="ARM_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («ARM_Time»)</label>
+                    <input type="text" data-tag="ARM_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                  </div>
+                </div>
+                <!-- Dynamic container for Add RM #2, #3... (4th, 5th+ Inspections) -->
+                <div id="extraAddRMContainer" class="space-y-2"></div>
+              </div>
+              <p id="addRMOffHint" class="text-[11px] text-sage-600">
+                Unchecked: Add RM column and sections will be automatically removed from the generated report.
+              </p>
+            </div>
+
+            <!-- Final Inspection: Result Monitoring (RM) -->
+            <div id="inspCard-rm" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span id="rmCardOrdinalTitle" class="text-xs font-bold text-sage-800">3rd Inspection • MC Monitoring (RM)</span>
+                <span class="text-[11px] text-sage-600">Affected Premises</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («RM_Date»)</label>
+                  <input type="text" data-tag="RM_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («RM_Time»)</label>
+                  <input type="text" data-tag="RM_Time" placeholder="11:30" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testing Quantities (Schedule of Rates) -->
+        <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+          <h3 class="text-sm font-bold text-sage-950 border-b border-sage-100 pb-2">Testing Quantities to be Claimed</h3>
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-medium text-sage-800">Item (a) Initial Assessment («A»)</label>
+              <input type="number" min="0" data-tag="A" value="1" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-medium text-sage-800">Item (b) Add MC Monitoring («B»)</label>
+              <input type="number" min="0" data-tag="B" id="qtyItemB" value="0" oninput="syncAddRMFromItemB(this.value)" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-medium text-sage-800">Item (c1) Spraying Test («C1»)</label>
+              <input type="number" min="0" data-tag="C1" value="1" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-medium text-sage-800">Item (c2) Color Water Test («C2»)</label>
+              <input type="number" min="0" data-tag="C2" value="0" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-medium text-sage-800">Item (d) Ponding Test («D»)</label>
+              <input type="number" min="0" data-tag="D" value="1" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
+            </div>
+          </div>
+          <p class="text-[11px] text-sage-600 pt-1 border-t border-sage-100">
+            Items E–I and Abortive Visits default to 0 in the template.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SEEPAGE & INVESTIGATION ==================== -->
+    <section id="panel-tab2" class="tab-panel hidden space-y-6">
+      <!-- Section 2: Seepage Locations (AF1 - AFn) -->
+      <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sage-100 pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-sage-950">Section 2: Initial Assessment — Seepage Locations (AF)</h3>
+            <p class="text-xs text-sage-600">Standard 1 location (AF1). Increase count to add AF2, AF3, AF4, or AF5+ rows/sections in Word.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-sage-50 px-3 py-1.5 rounded-xl border border-sage-200">
+            <label for="afCountInput" class="text-xs font-semibold text-sage-800">No. of AF Locations:</label>
+            <input type="number" id="afCountInput" min="1" max="10" value="1" oninput="setAFCount(this.value)" class="w-16 rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs font-bold text-center text-sage-800">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- AF1 -->
+          <div id="afCard-1" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+            <label class="block text-xs font-bold text-sage-800">Seepage Location 1 («AF1»)</label>
+            <input type="text" data-tag="AF1" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bathroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_1" value="<35" onchange="updateAFMeta(1, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_1" value="35-80" checked onchange="updateAFMeta(1, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_1" value=">80" onchange="updateAFMeta(1, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
+                </div>
+              </div>
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_1" value="dripping" onchange="updateAFMeta(1, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_1" value="no_dripping" checked onchange="updateAFMeta(1, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_1" value="droplet" onchange="updateAFMeta(1, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AF2 -->
+          <div id="afCard-2" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+            <label class="block text-xs font-bold text-sage-800">Seepage Location 2 («AF2»)</label>
+            <input type="text" data-tag="AF2" oninput="syncAFOptionsInSec3()" placeholder="e.g., Kitchen Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_2" value="<35" onchange="updateAFMeta(2, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_2" value="35-80" checked onchange="updateAFMeta(2, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_2" value=">80" onchange="updateAFMeta(2, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
+                </div>
+              </div>
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_2" value="dripping" onchange="updateAFMeta(2, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_2" value="no_dripping" checked onchange="updateAFMeta(2, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_2" value="droplet" onchange="updateAFMeta(2, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AF3 -->
+          <div id="afCard-3" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+            <label class="block text-xs font-bold text-sage-800">Seepage Location 3 («AF3»)</label>
+            <input type="text" data-tag="AF3" oninput="syncAFOptionsInSec3()" placeholder="e.g., Living Room Wall" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_3" value="<35" onchange="updateAFMeta(3, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_3" value="35-80" checked onchange="updateAFMeta(3, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_3" value=">80" onchange="updateAFMeta(3, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
+                </div>
+              </div>
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_3" value="dripping" onchange="updateAFMeta(3, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_3" value="no_dripping" checked onchange="updateAFMeta(3, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_3" value="droplet" onchange="updateAFMeta(3, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AF4 -->
+          <div id="afCard-4" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+            <label class="block text-xs font-bold text-sage-800">Seepage Location 4 («AF4»)</label>
+            <input type="text" data-tag="AF4" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bedroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_4" value="<35" onchange="updateAFMeta(4, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_4" value="35-80" checked onchange="updateAFMeta(4, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_4" value=">80" onchange="updateAFMeta(4, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
+                </div>
+              </div>
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_4" value="dripping" onchange="updateAFMeta(4, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_4" value="no_dripping" checked onchange="updateAFMeta(4, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_4" value="droplet" onchange="updateAFMeta(4, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic container for AF5+ -->
+        <div id="extraAFContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Section 3: Detailed Investigation Notes & Dyes -->
+      <div id="detailedInvestigationCard" class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sage-100 pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-sage-950">Section 3.1: Record of Ponding Test (PT) / Spraying Test (ST)</h3>
+            <p class="text-xs text-sage-600">Select tested areas below. Unselected areas and unused bathroom rows are automatically removed from the generated Word report.</p>
+          </div>
+          <span id="ceaseSec3Hint" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+            Cease Mode: Section 3 is not applicable (MC &lt; 35%)
+          </span>
+        </div>
+
+        <!-- Area Selection Checkboxes -->
+        <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-3">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="text-xs font-bold text-sage-800">Areas Tested:</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
+              <input type="checkbox" id="sec31AreaBathroom" checked onchange="toggleSec31Area('bathroom', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+              <span>Bathroom</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
+              <input type="checkbox" id="sec31AreaKitchen" onchange="toggleSec31Area('kitchen', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+              <span>Kitchen</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
+              <input type="checkbox" id="sec31AreaBalcony" onchange="toggleSec31Area('balcony', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+              <span>Balcony</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
+              <input type="checkbox" id="sec31AreaOther" onchange="toggleSec31Area('other', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+              <span>Other Areas</span>
+            </label>
+          </div>
+
+          <!-- Bathroom Configuration (1 vs 2 Bathrooms & Shower vs Bathtub) -->
+          <div id="sec31BathroomConfig" class="pt-2.5 border-t border-sage-200/80 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="text-xs font-semibold text-sage-800">Number of Bathrooms:</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-sage-800">
+                <input type="radio" name="sec31BathCount" value="1" checked onchange="setSec31BathroomCount(1)" class="text-sage-700">
+                <span>1 Bathroom (Title: <strong>Bathroom</strong>)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-sage-800">
+                <input type="radio" name="sec31BathCount" value="2" onchange="setSec31BathroomCount(2)" class="text-sage-700">
+                <span>2 Bathrooms (Titles: <strong>Master Bathroom</strong> &amp; <strong>Guest Bathroom</strong>)</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Bathroom 1 / Master Bathroom Fixture -->
+              <div class="p-2.5 rounded-lg border border-sage-200 bg-white flex flex-wrap items-center justify-between gap-2">
+                <span id="sec31Bath1TitleLabel" class="text-xs font-bold text-sage-900">Bathroom Fixture:</span>
+                <div class="flex items-center gap-3 text-xs">
+                  <label class="inline-flex items-center gap-1 cursor-pointer">
+                    <input type="radio" name="sec31Bath1Fixture" value="shower" checked onchange="setSec31BathroomFixture(0, 'shower')" class="text-sage-700">
+                    <span>Shower Area (PT + ST)</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer">
+                    <input type="radio" name="sec31Bath1Fixture" value="bathtub" onchange="setSec31BathroomFixture(0, 'bathtub')" class="text-sage-700">
+                    <span>Bathtub (ST)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Bathroom 2 / Guest Bathroom Fixture -->
+              <div id="sec31Bath2ConfigCard" class="hidden p-2.5 rounded-lg border border-sage-200 bg-white flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-sage-900">Guest Bathroom Fixture:</span>
+                <div class="flex items-center gap-3 text-xs">
+                  <label class="inline-flex items-center gap-1 cursor-pointer">
+                    <input type="radio" name="sec31Bath2Fixture" value="shower" checked onchange="setSec31BathroomFixture(1, 'shower')" class="text-sage-700">
+                    <span>Shower Area (PT + ST)</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer">
+                    <input type="radio" name="sec31Bath2Fixture" value="bathtub" onchange="setSec31BathroomFixture(1, 'bathtub')" class="text-sage-700">
+                    <span>Bathtub (ST)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Other Areas Custom Name Input -->
+          <div id="sec31OtherAreaConfig" class="hidden pt-2.5 border-t border-sage-200/80 flex flex-wrap items-center gap-2">
+            <label for="sec31OtherAreaName" class="text-xs font-semibold text-sage-800">Specify Other Area Name:</label>
+            <input type="text" id="sec31OtherAreaName" oninput="updateSec31OtherAreaName(this.value)" placeholder="e.g., Flat Roof / Utility Platform" class="flex-1 min-w-[200px] rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-sage-200 rounded-xl">
+          <table class="min-w-full divide-y divide-sage-200 text-xs">
+            <thead class="bg-sage-50">
+              <tr>
+                <th class="px-3 py-2 text-left font-bold text-sage-800">Area</th>
+                <th class="px-3 py-2 text-left font-bold text-sage-800">Test Location (Suspected Premises)</th>
+                <th class="px-3 py-2 text-left font-bold text-sage-800">Dye Used</th>
+                <th class="px-3 py-2 text-left font-bold text-sage-800">Sign Noted on Affected Premises</th>
+              </tr>
+            </thead>
+            <tbody id="sec31TestRowsTbody" class="divide-y divide-sage-100 bg-white"></tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div>
+            <label class="block text-xs font-semibold text-sage-800 mb-1">Test Summary &amp; Dye Observation Notes</label>
+            <textarea id="invSummaryNote" rows="3" placeholder="e.g., Ponding test with FS* at bathroom floor slab and spraying test with SRB at shower wall..." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-sage-800 mb-1">Section 3.5 / 2.5 Conclusion Statement</label>
+            <textarea id="invConclusionText" rows="3" placeholder="e.g., Water infiltration through the bathroom floor slab of Suspected Premises to Affected Premises is identified." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reminder Banner for Manual Photo & MC Table Attachment -->
+      <div class="p-4 rounded-2xl border border-sage-300 bg-sage-100/70 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-lg bg-sage-700 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+          INFO
+        </div>
+        <div class="text-xs text-sage-800 space-y-1">
+          <p class="font-bold text-sage-950">Sections 4, 5 &amp; 6 Spaces Preserved Automatically</p>
+          <p>
+            Layout plan placeholders, record photo slots, and Moisture Content tables are automatically kept blank and scaled to your selected <strong>AF location count</strong> and <strong>Add RM inspections</strong> so you can attach your photos and MC readings directly in Microsoft Word after downloading.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GENERATE & EXPORT ==================== -->
+    <section id="panel-tab3" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Upload Template & Generate .docx -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+          <div class="border-b border-sage-100 pb-3">
+            <h3 class="text-sm font-bold text-sage-950">Generate Microsoft Word Report (.docx)</h3>
+            <p class="text-xs text-sage-600 mt-0.5">
+              Upload your matching P2H Word template (<span id="expectedTemplateHint" class="font-semibold text-sage-800">Positive Report Template</span>) to populate all merge fields, apply contract code <strong id="exportContractCodeLabel">5OM128</strong>, and adjust AF / Add RM tables.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl border-2 border-dashed border-sage-300 bg-sage-50/70 text-center space-y-3">
+            <p class="text-xs font-medium text-sage-800" id="templateStatusText">No .docx template uploaded yet.</p>
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-sage-300 text-xs font-semibold text-sage-900 hover:bg-sage-100 shadow-sm cursor-pointer transition">
+              <span>Choose Word Template (.docx)</span>
+              <input type="file" accept=".docx" onchange="handleTemplateUpload(event)" class="hidden">
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="button" onclick="generateDocxReport()" class="px-5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              Download Generated Report (.docx)
+            </button>
+            <button type="button" onclick="exportTagValuesCSV()" class="px-4 py-2.5 rounded-xl bg-sage-100 hover:bg-sage-200 text-sage-800 text-xs sm:text-sm font-medium border border-sage-200 transition">
+              Export Merge Tags (.csv)
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Configuration Summary -->
+        <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-sage-950 border-b border-sage-100 pb-2">Active Generation Rules</h3>
+          <ul class="text-xs text-sage-700 space-y-2">
+            <li class="flex items-center justify-between">
+              <span>District &amp; Contract:</span>
+              <span id="summaryRuleDistrict" class="font-mono font-bold text-sage-800">SSP (5OM128)</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span>Report Type:</span>
+              <span id="summaryRuleType" class="font-bold text-sage-800">Positive</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span>Add RM Columns:</span>
+              <span id="summaryRuleAddRM" class="font-semibold text-sage-900">Excluded (0)</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span>AF Locations:</span>
+              <span id="summaryRuleAF" class="font-semibold text-sage-900">1 (AF1)</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span>MC &amp; Photo Spaces:</span>
+              <span class="font-semibold text-sage-900">Kept Blank for Attachment</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Live Merge Tags Preview Table -->
+      <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between border-b border-sage-100 pb-2">
+          <h3 class="text-sm font-bold text-sage-950">Live Merge Tag Values Preview</h3>
+          <span class="text-xs text-sage-600">All «Tag» placeholders ready for Word replacement</span>
+        </div>
+        <div class="overflow-x-auto max-h-96">
+          <table class="min-w-full divide-y divide-sage-200 text-xs">
+            <thead class="bg-sage-50 sticky top-0">
+              <tr>
+                <th class="px-3 py-2 text-left font-bold text-sage-800">Merge Tag</th>
+                <th class="px-3 py-2 text-left font-bold text-sage-800">Current Value</th>
+              </tr>
+            </thead>
+            <tbody id="tagPreviewTbody" class="divide-y divide-sage-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & CONFIGURATION
+    // =========================================================================
+    const DISTRICT_CONFIG = {
+      SSP: { label: 'SSP', contractCode: '5OM128', office: 'BD/FEHD Joint Office 4' }
+    };
+
+    const DYE_OPTIONS = [
+      'SRB', 'BS', 'EY*', 'FS*', 'OII', 'RB', 'RWT',
+      'Allura Red AC', 'Fast Green FCF', 'Brilliant Blue FCF', 'Erythrosin B'
+    ];
+
+    let currentDistrict = 'SSP';
+    let currentContractCode = '5OM128';
+    let currentReportType = 'Positive';
+    let currentTab = 'tab1';
+
+    let includeAddRM = false;
+    let addRMCount = 1;
+    let extraAddRMRecords = [];
+
+    let afCount = 1;
+    let extraAFRecords = [];
+    const afMeta = {
+      1: { severity: '35-80', symptom: 'no_dripping' },
+      2: { severity: '35-80', symptom: 'no_dripping' },
+      3: { severity: '35-80', symptom: 'no_dripping' },
+      4: { severity: '35-80', symptom: 'no_dripping' }
+    };
+
+    const SEC31_STATE = {
+      areas: {
+        bathroom: true,
+        kitchen: false,
+        balcony: false,
+        other: false
+      },
+      bathroomCount: 1,
+      otherAreaName: '',
+      bathrooms: [
+        {
+          fixture: 'shower',
+          showerRow: { dye: '', sign: 'No', afKey: 'AF1' },
+          bathtubRow: { dye: '', sign: 'No', afKey: 'AF1' },
+          floorRow: { dye: '', sign: 'No', afKey: 'AF1' }
+        },
+        {
+          fixture: 'shower',
+          showerRow: { dye: '', sign: 'No', afKey: 'AF1' },
+          bathtubRow: { dye: '', sign: 'No', afKey: 'AF1' },
+          floorRow: { dye: '', sign: 'No', afKey: 'AF1' }
+        }
+      ],
+      kitchenRow: { dye: '', sign: 'No', afKey: 'AF1' },
+      balconyRow: { dye: '', sign: 'No', afKey: 'AF1' },
+      otherRow: { dye: '', sign: 'No', afKey: 'AF1' }
+    };
+
+    let uploadedTemplateBuffer = null;
+    let uploadedTemplateName = '';
+
+    // =========================================================================
+    // 2. LOGIN, DISTRICT, REPORT TYPE, ADD RM & AF LOCATION LOGIC
+    // =========================================================================
+    function revealPasswordForm() {
+      const cardBtn = document.getElementById('joeyUserCardBtn');
+      const form = document.getElementById('loginPasswordForm');
+      const hint = document.getElementById('clickToUnlockHint');
+      const pwInput = document.getElementById('loginPasswordInput');
+      if (cardBtn) {
+        cardBtn.classList.remove('border-sage-200');
+        cardBtn.classList.add('border-sage-600', 'bg-sage-50/80');
+      }
+      if (hint) hint.textContent = 'User selected';
+      if (form) form.classList.remove('hidden');
+      if (pwInput) {
+        pwInput.focus();
+      }
+    }
+
+    function handleLoginSubmit(event) {
+// ... existing code ... -->
+      if (caseNoEl) {
+        const val = getVal('Case_No').trim();
+        caseNoEl.textContent = val || '—';
+      }
+      if (districtEl) {
+        districtEl.textContent = `${currentDistrict} (${currentContractCode})`;
+      }
+      if (typeEl) {
+        typeEl.textContent = currentReportType;
+        if (currentReportType === 'Positive') {
+          typeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-sage-200 text-sage-900';
+        } else if (currentReportType === 'Negative') {
+          typeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+        } else {
+          typeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-800';
+        }
+      }
+    }
+
+    function setDistrict(district) {
+// ... existing code ... -->
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabId}`);
+      });
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isActive = btn.id === `nav-${tabId}`;
+        btn.className = isActive
+          ? 'nav-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-700 text-white shadow-sm transition'
+          : 'nav-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-sage-700 hover:bg-sage-100 hover:text-sage-950 transition';
+      });
+      if (tabId === 'tab3') {
+        updateTagPreviewTable();
+      }
+    }
+
+    function setReportType(type, opts = { updateQuantities: true }) {
+      currentReportType = type;
+
+      const tab1Select = document.getElementById('tab1ReportTypeSelect');
+      if (tab1Select) tab1Select.value = type;
+
+      // Update Banner & Descriptions
+      const banner = document.getElementById('reportTypeBanner');
+      const badge = document.getElementById('reportTypeBadge');
+      const desc = document.getElementById('reportTypeDesc');
+      const templateHint = document.getElementById('expectedTemplateHint');
+      const summaryRuleType = document.getElementById('summaryRuleType');
+
+      const isCease = (type === 'Cease');
+      document.getElementById('ceaseScheduleBadge').classList.toggle('hidden', !isCease);
+      document.getElementById('ceaseSec3Hint').classList.toggle('hidden', !isCease);
+      document.getElementById('inspCard-2nd').classList.toggle('opacity-50', isCease);
+      document.getElementById('inspCard-addrm').classList.toggle('opacity-50', isCease);
+      document.getElementById('inspCard-rm').classList.toggle('opacity-50', isCease);
+
+      if (type === 'Positive') {
+        banner.className = 'p-4 rounded-2xl border border-sage-300 bg-sage-100/70 flex flex-col md:flex-row md:items-center justify-between gap-4';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-700 text-white uppercase tracking-wide';
+        badge.textContent = 'POSITIVE REPORT';
+        desc.textContent = 'Full investigation report where water seepage source is identified (colour dye / UV fluorescent effect detected). Standard 3 inspections (Initial, PT/ST, RM) with optional Add RM.';
+        templateHint.textContent = 'SSP PT Report Template Positive.docx';
+        templateHint.className = 'font-semibold text-sage-800';
+        summaryRuleType.textContent = 'Positive';
+        summaryRuleType.className = 'font-bold text-sage-800';
+        if (opts.updateQuantities) {
+          setTagVal('A', 1);
+          setTagVal('B', includeAddRM ? addRMCount : 0);
+          setTagVal('C1', 1);
+          setTagVal('C2', 0);
+          setTagVal('D', 1);
+        }
+      } else if (type === 'Negative') {
+        banner.className = 'p-4 rounded-2xl border border-amber-200 bg-amber-50/70 flex flex-col md:flex-row md:items-center justify-between gap-4';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-600 text-white uppercase tracking-wide';
+        badge.textContent = 'NEGATIVE REPORT';
+        desc.textContent = 'Full investigation report where PT/ST and RM were completed with no colour dye / UV fluorescent effect observed (seepage source uncertain).';
+        templateHint.textContent = 'SSP PT Report Template Negative.docx';
+        templateHint.className = 'font-semibold text-amber-700';
+        summaryRuleType.textContent = 'Negative';
+        summaryRuleType.className = 'font-bold text-amber-700';
+        if (opts.updateQuantities) {
+          setTagVal('A', 1);
+          setTagVal('B', includeAddRM ? addRMCount : 0);
+          setTagVal('C1', 1);
+          setTagVal('C2', 0);
+          setTagVal('D', 1);
+        }
+      } else {
+        banner.className = 'p-4 rounded-2xl border border-stone-300 bg-stone-100/80 flex flex-col md:flex-row md:items-center justify-between gap-4';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-700 text-white uppercase tracking-wide';
+        badge.textContent = 'CEASE REPORT';
+        desc.textContent = 'Screen-out report (MC < 35% at Initial Assessment). Only 1st Inspection is conducted; further PT/ST and RM actions are unnecessary.';
+        templateHint.textContent = 'SSP PT Report Template Cease.docx';
+        templateHint.className = 'font-semibold text-stone-800';
+        summaryRuleType.textContent = 'Cease';
+        summaryRuleType.className = 'font-bold text-stone-800';
+        updateAFMeta(1, 'severity', '<35');
+        if (includeAddRM) {
+          toggleAddRM(false);
+        }
+        if (opts.updateQuantities) {
+          setTagVal('A', 1);
+          setTagVal('B', 0);
+          setTagVal('C1', 0);
+          setTagVal('C2', 0);
+          setTagVal('D', 0);
+        }
+      }
+
+      if (type !== 'Cease' && afMeta[1]?.severity === '<35') {
+        updateAFMeta(1, 'severity', '35-80');
+      }
+
+      updatePersistentContextBar();
+      updateTagPreviewTable();
+    }
+
+    function toggleAddRM(checked) {
+      includeAddRM = Boolean(checked);
+      const cb = document.getElementById('toggleAddRMCheckbox');
+      if (cb) cb.checked = includeAddRM;
+
+      document.getElementById('addRMQtyWrapper').classList.toggle('hidden', !includeAddRM);
+      document.getElementById('addRMFieldsWrapper').classList.toggle('hidden', !includeAddRM);
+      document.getElementById('addRMOffHint').classList.toggle('hidden', includeAddRM);
+
+      if (includeAddRM) {
+        if (addRMCount < 1) addRMCount = 1;
+        document.getElementById('addRMQtyInput').value = addRMCount;
+        setTagVal('B', addRMCount);
+        renderExtraAddRMInputs();
+      } else {
+        setTagVal('B', 0);
+        extraAddRMRecords = [];
+        document.getElementById('extraAddRMContainer').innerHTML = '';
+      }
+
+      updateRMOrdinalLabels();
+      updateTagPreviewTable();
+    }
+
+    function setAddRMCount(val) {
+      let count = parseInt(val, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 10) count = 10;
+      addRMCount = count;
+      document.getElementById('addRMQtyInput').value = count;
+      setTagVal('B', count);
+
+      // Sync extraAddRMRecords array (for Add RM #2..#count)
+      const neededExtras = Math.max(0, count - 1);
+      while (extraAddRMRecords.length < neededExtras) {
+        extraAddRMRecords.push({ index: extraAddRMRecords.length + 2, date: '', time: '' });
+      }
+      if (extraAddRMRecords.length > neededExtras) {
+        extraAddRMRecords = extraAddRMRecords.slice(0, neededExtras);
+      }
+
+      renderExtraAddRMInputs();
+      updateRMOrdinalLabels();
+      updateTagPreviewTable();
+    }
+
+    function syncAddRMFromItemB(val) {
+      const num = parseInt(val, 10) || 0;
+      if (num > 0) {
+        if (!includeAddRM) {
+          includeAddRM = true;
+          document.getElementById('toggleAddRMCheckbox').checked = true;
+          document.getElementById('addRMQtyWrapper').classList.remove('hidden');
+          document.getElementById('addRMFieldsWrapper').classList.remove('hidden');
+          document.getElementById('addRMOffHint').classList.add('hidden');
+        }
+        setAddRMCount(num);
+      } else if (includeAddRM) {
+        toggleAddRM(false);
+      }
+    }
+
+    function renderExtraAddRMInputs() {
+      const container = document.getElementById('extraAddRMContainer');
+      if (!container) return;
+      if (!includeAddRM || extraAddRMRecords.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = extraAddRMRecords.map((rec, idx) => {
+        const addRmNum = idx + 2; // Add RM #2, #3...
+        const inspOrdinal = getOrdinal(idx + 4); // 4th, 5th... Inspection
+        return `
+          <div class="p-2.5 rounded-lg border border-amber-200 bg-amber-50/50 space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-amber-800">
+              <span class="font-semibold">${inspOrdinal} Inspection • Add RM #${addRmNum}</span>
+              <span>Affected Premises</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-medium text-sage-700 mb-0.5">Date</label>
+                <input type="text" value="${escapeHtml(rec.date)}" oninput="updateExtraAddRMField(${idx}, 'date', this.value)" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-sage-700 mb-0.5">Time</label>
+                <input type="text" value="${escapeHtml(rec.time)}" oninput="updateExtraAddRMField(${idx}, 'time', this.value)" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs">
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateExtraAddRMField(idx, field, val) {
+      if (extraAddRMRecords[idx]) {
+        extraAddRMRecords[idx][field] = val;
+        updateTagPreviewTable();
+      }
+    }
+
+    function updateRMOrdinalLabels() {
+      const rmTitle = document.getElementById('rmCardOrdinalTitle');
+      const primaryAddRmTitle = document.getElementById('addRMPrimaryOrdinal');
+      const summaryRuleAddRM = document.getElementById('summaryRuleAddRM');
+
+      if (!includeAddRM) {
+        if (rmTitle) rmTitle.textContent = '3rd Inspection • MC Monitoring (RM)';
+        if (summaryRuleAddRM) summaryRuleAddRM.textContent = 'Excluded (0)';
+      } else {
+        const finalOrdinal = getOrdinal(2 + addRMCount + 1); // 1st + 2nd + addRMCount + final RM
+        if (primaryAddRmTitle) {
+          primaryAddRmTitle.textContent = addRMCount > 1 ? '3rd Inspection • Add RM #1' : '3rd Inspection • Additional MC Monitoring (Add RM)';
+        }
+        if (rmTitle) rmTitle.textContent = `${finalOrdinal} Inspection • MC Monitoring (RM)`;
+        if (summaryRuleAddRM) summaryRuleAddRM.textContent = `Included (${addRMCount})`;
+      }
+    }
+
+    function setAFCount(val) {
+      let count = parseInt(val, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 10) count = 10;
+      afCount = count;
+
+      const inputEl = document.getElementById('afCountInput');
+      if (inputEl) inputEl.value = count;
+
+      for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById(`afCard-${i}`);
+        if (card) card.classList.toggle('hidden', i > count);
+      }
+
+      const neededExtras = Math.max(0, count - 4);
+      while (extraAFRecords.length < neededExtras) {
+        extraAFRecords.push({ index: extraAFRecords.length + 5, location: '', severity: '35-80', symptom: 'no_dripping' });
+      }
+      if (extraAFRecords.length > neededExtras) {
+        extraAFRecords = extraAFRecords.slice(0, neededExtras);
+      }
+
+      renderExtraAFInputs();
+      renderSec31Table();
+
+      const summaryRuleAF = document.getElementById('summaryRuleAF');
+      if (summaryRuleAF) {
+        summaryRuleAF.textContent = `${count} (${getActiveAFKeys().join(', ')})`;
+      }
+
+      updateTagPreviewTable();
+    }
+
+    function updateAFMeta(afNum, field, val) {
+      if (afNum <= 4) {
+        if (!afMeta[afNum]) afMeta[afNum] = { severity: '35-80', symptom: 'no_dripping' };
+        afMeta[afNum][field] = val;
+        const radioName = field === 'severity' ? `af_sev_${afNum}` : `af_sym_${afNum}`;
+        const radioEl = document.querySelector(`input[name="${radioName}"][value="${val}"]`);
+        if (radioEl) radioEl.checked = true;
+      } else {
+        const rec = extraAFRecords[afNum - 5];
+        if (rec) rec[field] = val;
+      }
+    }
+
+    function renderExtraAFInputs() {
+      const container = document.getElementById('extraAFContainer');
+      if (!container) return;
+      if (extraAFRecords.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = extraAFRecords.map((rec, idx) => {
+        const afNum = idx + 5;
+        const sev = rec.severity || '35-80';
+        const sym = rec.symptom || 'no_dripping';
+        return `
+          <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+            <label class="block text-xs font-bold text-sage-800">Seepage Location ${afNum} («AF${afNum}»)</label>
+            <input type="text" value="${escapeHtml(rec.location)}" oninput="updateExtraAFField(${idx}, this.value)" placeholder="e.g., Additional Seepage Area ${afNum}" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_${afNum}" value="<35" ${sev === '<35' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_${afNum}" value="35-80" ${sev === '35-80' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_${afNum}" value=">80" ${sev === '>80' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
+                </div>
+              </div>
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_${afNum}" value="dripping" ${sym === 'dripping' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_${afNum}" value="no_dripping" ${sym === 'no_dripping' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_${afNum}" value="droplet" ${sym === 'droplet' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateExtraAFField(idx, val) {
+      if (extraAFRecords[idx]) {
+        extraAFRecords[idx].location = val;
+        renderSec31Table();
+        updateTagPreviewTable();
+      }
+    }
+
+    function syncAFOptionsInSec3() {
+      renderSec31Table();
+      updateTagPreviewTable();
+    }
+
+    function getAFDisplayValue(afKey) {
+      const num = parseInt(afKey.replace('AF', ''), 10);
+      if (num <= 4) {
+        const val = getVal(afKey).trim();
+        return val || afKey;
+      }
+      const rec = extraAFRecords[num - 5];
+      return (rec && rec.location.trim()) ? rec.location.trim() : afKey;
+    }
+
+    function toggleSec31Area(areaKey, checked) {
+      SEC31_STATE.areas[areaKey] = Boolean(checked);
+      if (areaKey === 'bathroom') {
+        document.getElementById('sec31BathroomConfig')?.classList.toggle('hidden', !checked);
+      } else if (areaKey === 'other') {
+        document.getElementById('sec31OtherAreaConfig')?.classList.toggle('hidden', !checked);
+      }
+      renderSec31Table();
+    }
+
+    function setSec31BathroomCount(count) {
+      SEC31_STATE.bathroomCount = count === 2 ? 2 : 1;
+      const bath1Label = document.getElementById('sec31Bath1TitleLabel');
+      const bath2Card = document.getElementById('sec31Bath2ConfigCard');
+      if (bath1Label) {
+        bath1Label.textContent = SEC31_STATE.bathroomCount === 2 ? 'Master Bathroom Fixture:' : 'Bathroom Fixture:';
+      }
+      if (bath2Card) {
+        bath2Card.classList.toggle('hidden', SEC31_STATE.bathroomCount !== 2);
+      }
+      renderSec31Table();
+    }
+
+    function setSec31BathroomFixture(bathIdx, fixture) {
+      if (SEC31_STATE.bathrooms[bathIdx]) {
+        SEC31_STATE.bathrooms[bathIdx].fixture = fixture === 'bathtub' ? 'bathtub' : 'shower';
+        renderSec31Table();
+      }
+    }
+
+    function updateSec31OtherAreaName(val) {
+      SEC31_STATE.otherAreaName = val;
+      renderSec31Table();
+    }
+
+    function getActiveSec31Rows() {
+      const rows = [];
+      let romanIdx = 1;
+      const toRoman = (n) => ['i', 'ii', 'iii', 'iv', 'v'][n - 1] || String(n);
+
+      if (SEC31_STATE.areas.bathroom) {
+        for (let b = 0; b < SEC31_STATE.bathroomCount; b++) {
+          const bath = SEC31_STATE.bathrooms[b];
+          const bathTitle = SEC31_STATE.bathroomCount === 2
+            ? (b === 0 ? 'Master Bathroom' : 'Guest Bathroom')
+            : 'Bathroom';
+          const prefix = `(${toRoman(romanIdx++)}) ${bathTitle}`;
+
+          if (bath.fixture === 'shower') {
+            rows.push({
+              group: 'bathroom',
+              bathIdx: b,
+              slot: 'showerRow',
+              area: prefix,
+              label: 'Shower Area (PT + ST)',
+              data: bath.showerRow
+            });
+          } else {
+            rows.push({
+              group: 'bathroom',
+              bathIdx: b,
+              slot: 'bathtubRow',
+              area: prefix,
+              label: 'Bathtub (ST)',
+              data: bath.bathtubRow
+            });
+          }
+          rows.push({
+            group: 'bathroom',
+            bathIdx: b,
+            slot: 'floorRow',
+            area: prefix,
+            label: 'Floor Slab (PT)',
+            data: bath.floorRow
+          });
+        }
+      }
+
+      if (SEC31_STATE.areas.kitchen) {
+        rows.push({
+          group: 'kitchen',
+          slot: 'kitchenRow',
+          area: `(${toRoman(romanIdx++)}) Kitchen`,
+          label: 'Floor Slab (PT)',
+          data: SEC31_STATE.kitchenRow
+        });
+      }
+
+      if (SEC31_STATE.areas.balcony) {
+        rows.push({
+          group: 'balcony',
+          slot: 'balconyRow',
+          area: `(${toRoman(romanIdx++)}) Balcony`,
+          label: 'Floor Slab (PT)',
+          data: SEC31_STATE.balconyRow
+        });
+      }
+
+      if (SEC31_STATE.areas.other) {
+        const customName = SEC31_STATE.otherAreaName.trim() || 'Other Areas';
+        rows.push({
+          group: 'other',
+          slot: 'otherRow',
+          area: `(${toRoman(romanIdx++)}) ${customName}`,
+          label: 'Floor Slab (PT)',
+          data: SEC31_STATE.otherRow
+        });
+      }
+
+      return rows;
+    }
+
+    function renderSec31Table() {
+      const tbody = document.getElementById('sec31TestRowsTbody');
+      if (!tbody) return;
+      const activeAFs = getActiveAFKeys();
+      const activeRows = getActiveSec31Rows();
+
+      if (activeRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="px-3 py-4 text-center text-xs text-sage-600">
+              No areas selected. Tick Bathroom, Kitchen, Balcony, or Other Areas above.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = activeRows.map((row, idx) => {
+        const cfg = row.data;
+        const afOptionsHtml = activeAFs.map(k => {
+          const label = getAFDisplayValue(k);
+          return `<option value="${k}" ${cfg.afKey === k ? 'selected' : ''}>${escapeHtml(k)} (${escapeHtml(label)})</option>`;
+        }).join('');
+
+        const dyeOptionsHtml = [`<option value="">— Select Dye —</option>`]
+          .concat(DYE_OPTIONS.map(d => {
+            const clean = d.replace('*', '');
+            return `<option value="${escapeHtml(clean)}" ${cfg.dye === clean ? 'selected' : ''}>${escapeHtml(d)}</option>`;
+          })).join('');
+
+        return `
+          <tr>
+            <td class="px-3 py-2 font-medium text-sage-700">${escapeHtml(row.area)}</td>
+            <td class="px-3 py-2 font-semibold text-sage-900">${escapeHtml(row.label)}</td>
+            <td class="px-3 py-2">
+              <select onchange="updateSec31ActiveRow(${idx}, 'dye', this.value)" class="rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs">
+                ${dyeOptionsHtml}
+              </select>
+            </td>
+            <td class="px-3 py-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-sage-800">
+                  <input type="radio" name="sec31_sign_${idx}" value="No" ${cfg.sign === 'No' ? 'checked' : ''} onchange="updateSec31ActiveRow(${idx}, 'sign', 'No')" class="text-sage-700">
+                  <span>No</span>
+                </label>
+                <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-sage-800">
+                  <input type="radio" name="sec31_sign_${idx}" value="Yes" ${cfg.sign === 'Yes' ? 'checked' : ''} onchange="updateSec31ActiveRow(${idx}, 'sign', 'Yes')" class="text-sage-700">
+                  <span>Yes: Location:</span>
+                </label>
+                ${cfg.sign === 'Yes' ? `
+                  <select onchange="updateSec31ActiveRow(${idx}, 'afKey', this.value)" class="rounded-lg border border-sage-400 bg-sage-100 px-2 py-1 text-xs font-semibold text-sage-950">
+                    ${afOptionsHtml}
+                  </select>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateSec31ActiveRow(idx, field, val) {
+      const activeRows = getActiveSec31Rows();
+      const row = activeRows[idx];
+      if (!row || !row.data) return;
+      row.data[field] = val;
+      if (field === 'sign') {
+        renderSec31Table();
+      }
+    }
+
+    // =========================================================================
+    // 3. MERGE PAYLOAD & WORD (.DOCX) XML MANIPULATION
+    // =========================================================================
+    function applySec31RowConfigToTr(tr, rowCfg) {
+      if (!rowCfg) return tr;
+      if (rowCfg.dye) {
+        const escapedDye = rowCfg.dye.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        tr = tickCheckboxBeforeLabel(tr, escapedDye);
+      }
+
+      // Clear any pre-ticked Yes/No boxes on Sign noted column
+      tr = tr.replace(/[\u2611☑■]([\s\S]{0,120}?Yes:\s*Location:)/g, '\u2610$1');
+      tr = tr.replace(/[\u2611☑■]([\s\S]{0,80}?>No<)/g, '\u2610$1');
+
+      if (rowCfg.sign === 'Yes') {
+        const afLocationName = getAFDisplayValue(rowCfg.afKey || 'AF1');
+        tr = tickCheckboxBeforeLabel(tr, 'Yes:\\s*Location:');
+        tr = tr.replace(
+          /(Yes:\s*Location:[\s\S]{0,120}?)(?:_{3,}|(?=<\/w:t>))/,
+          `$1 ${escapeXml(afLocationName)}`
+        );
+      } else {
+        tr = tickCheckboxBeforeLabel(tr, 'No(?:\\s|<)');
+      }
+      return tr;
+    }
+
+    function applySection2And3CheckboxesInDocxXml(xml) {
+      // 1. Section 2: Initial Assessment Severity & Symptom per AF1..AFn
+      for (let afNum = 1; afNum <= afCount; afNum++) {
+        const meta = afNum <= 4
+          ? (afMeta[afNum] || { severity: '35-80', symptom: 'no_dripping' })
+          : (extraAFRecords[afNum - 5] || { severity: '35-80', symptom: 'no_dripping' });
+
+        const tag = `«AF${afNum}»`;
+        const nextTag = afNum < afCount ? `«AF${afNum + 1}»` : 'All concerned areas are available';
+        const blockRegex = new RegExp(`(${tag}[\\s\\S]*?)(?=${nextTag})`);
+
+        xml = xml.replace(blockRegex, (block) => {
+          // Clear any pre-ticked boxes in this AF block first
+          block = block.replace(/[\u2611☑■]/g, '\u2610');
+
+          // Tick selected Severity
+          if (meta.severity === '<35') {
+            block = tickCheckboxBeforeLabel(block, 'MC\\s*(?:<|&lt;)\\s*35%');
+          } else if (meta.severity === '>80') {
+            block = tickCheckboxBeforeLabel(block, 'MC\\s*(?:>|&gt;)\\s*80%');
+          } else {
+            block = tickCheckboxBeforeLabel(block, '35%\\s*(?:≤|\\u2264)\\s*MC\\s*(?:≤|\\u2264)\\s*80%');
+          }
+
+          // Tick selected Symptom
+          if (meta.symptom === 'dripping') {
+            block = tickCheckboxBeforeLabel(block, '(?<!no\\s)water\\s+dripping');
+          } else if (meta.symptom === 'droplet') {
+            block = tickCheckboxBeforeLabel(block, 'water\\s+droplet');
+          } else {
+            block = tickCheckboxBeforeLabel(block, 'no\\s+dripping');
+          }
+          return block;
+        });
+      }
+
+      // 2. Section 3.1: Dynamic Areas (Bathroom 1 or 2, Kitchen, Balcony, Other Areas)
+      const sec31BlockRegex = /(<w:p\b[\s\S]*?3\.1\s+Record of Ponding Test[\s\S]*?)(?=<w:p\b[\s\S]*?Abbreviations:)/;
+      xml = xml.replace(sec31BlockRegex, (secBlock) => {
+        const bathHeadingMatch = secBlock.match(/<w:p\b[\s\S]*?\(i\)\s*Bathroom[\s\S]*?<\/w:p>/);
+        const kitchenHeadingMatch = secBlock.match(/<w:p\b[\s\S]*?\(ii\)\s*Kitchen[\s\S]*?<\/w:p>/);
+        const otherHeadingMatch = secBlock.match(/<w:p\b[\s\S]*?\(iii\)\s*Other Areas[\s\S]*?<\/w:p>/);
+        const tables = secBlock.match(/<w:tbl\b[\s\S]*?<\/w:tbl>/g) || [];
+        const bathTblTemplate = tables[0] || '';
+        const singleRowTblTemplate = tables[1] || tables[2] || '';
+
+        const headerPara = secBlock.match(/<w:p\b[\s\S]*?3\.1\s+Record of Ponding Test[\s\S]*?<\/w:p>/)?.[0] || '';
+        const parts = [headerPara];
+        let romanIdx = 1;
+        const toRoman = (n) => ['i', 'ii', 'iii', 'iv', 'v'][n - 1] || String(n);
+
+        // (A) Bathroom(s)
+        if (SEC31_STATE.areas.bathroom && bathHeadingMatch && bathTblTemplate) {
+          for (let b = 0; b < SEC31_STATE.bathroomCount; b++) {
+            const bathCfg = SEC31_STATE.bathrooms[b];
+            const titleText = SEC31_STATE.bathroomCount === 2
+              ? (b === 0 ? 'Master Bathroom' : 'Guest Bathroom')
+              : 'Bathroom';
+            const heading = bathHeadingMatch[0].replace(/\(i\)\s*Bathroom/, `(${toRoman(romanIdx++)}) ${escapeXml(titleText)}`);
+
+            let tbl = bathTblTemplate;
+            // Remove Bathtub (ST) row if Shower is chosen, or remove Shower Area (PT + ST) row if Bathtub is chosen
+            if (bathCfg.fixture === 'shower') {
+              tbl = tbl.replace(/<w:tr\b[\s\S]*?Bathtub[\s\S]*?<\/w:tr>/g, '');
+            } else {
+              tbl = tbl.replace(/<w:tr\b[\s\S]*?Shower Area[\s\S]*?<\/w:tr>/g, '');
+            }
+
+            tbl = tbl.replace(/<w:tr\b[\s\S]*?<\/w:tr>/g, (tr) => {
+              if (!tr.includes('Yes: Location:')) return tr;
+              if (tr.includes('Shower Area')) return applySec31RowConfigToTr(tr, bathCfg.showerRow);
+              if (tr.includes('Bathtub')) return applySec31RowConfigToTr(tr, bathCfg.bathtubRow);
+              if (tr.includes('Floor Slab')) return applySec31RowConfigToTr(tr, bathCfg.floorRow);
+              return tr;
+            });
+
+            parts.push(heading, tbl);
+          }
+        }
+
+        // (B) Kitchen
+        if (SEC31_STATE.areas.kitchen && kitchenHeadingMatch && singleRowTblTemplate) {
+          const heading = kitchenHeadingMatch[0].replace(/\(ii\)\s*Kitchen/, `(${toRoman(romanIdx++)}) Kitchen`);
+          const tbl = singleRowTblTemplate.replace(/<w:tr\b[\s\S]*?<\/w:tr>/g, (tr) =>
+            tr.includes('Yes: Location:') ? applySec31RowConfigToTr(tr, SEC31_STATE.kitchenRow) : tr
+          );
+          parts.push(heading, tbl);
+        }
+
+        // (C) Balcony
+        if (SEC31_STATE.areas.balcony && otherHeadingMatch && singleRowTblTemplate) {
+          const heading = otherHeadingMatch[0].replace(/\(iii\)\s*Other Areas[^\<]*/, `(${toRoman(romanIdx++)}) Balcony`);
+          const tbl = singleRowTblTemplate.replace(/<w:tr\b[\s\S]*?<\/w:tr>/g, (tr) =>
+            tr.includes('Yes: Location:') ? applySec31RowConfigToTr(tr, SEC31_STATE.balconyRow) : tr
+          );
+          parts.push(heading, tbl);
+        }
+
+        // (D) Other Areas (custom typed name)
+        if (SEC31_STATE.areas.other && otherHeadingMatch && singleRowTblTemplate) {
+          const customName = SEC31_STATE.otherAreaName.trim() || 'Other Areas';
+          const heading = otherHeadingMatch[0].replace(/\(iii\)\s*Other Areas[^\<]*/, `(${toRoman(romanIdx++)}) ${escapeXml(customName)}`);
+          const tbl = singleRowTblTemplate.replace(/<w:tr\b[\s\S]*?<\/w:tr>/g, (tr) =>
+            tr.includes('Yes: Location:') ? applySec31RowConfigToTr(tr, SEC31_STATE.otherRow) : tr
+          );
+          parts.push(heading, tbl);
+        }
+
+        return parts.join('');
+      });
+
+      return xml;
+    }
+
+    function filterAFFromDocxXml(xml) {
+      // Remove unused AF2..AF4 blocks when afCount < 4
+      for (let afNum = 4; afNum > afCount; afNum--) {
+        const tag = `«AF${afNum}»`;
+        // Remove Section 2 AFn row/block
+        xml = xml.replace(new RegExp(`<w:tr\\b[\\s\\S]*?${tag}[\\s\\S]*?<\\/w:tr>`, 'g'), '');
+        // Remove Section 5.1 Control Photo AFn rows
+        xml = xml.replace(new RegExp(`<w:tr\\b[\\s\\S]*?Initial Inspection Record with Checkpoint at ${tag}[\\s\\S]*?<\\/w:tr>`, 'g'), '');
+        // Remove Section 6 Moisture Content Seepage Location: «AFn» section
+        xml = xml.replace(new RegExp(`<w:p\\b[\\s\\S]*?Seepage Location: ${tag}[\\s\\S]*?(?=<w:p\\b[\\s\\S]*?(?:Seepage Location:|Part II))`, 'g'), '');
+      }
+      return xml;
+    }
+
+    function tickCheckboxBeforeLabel(fragment, labelRegex) {
+      // Replace unchecked box symbol (☐ / □ / \u2610 / \u25A1) immediately preceding a label with ☑ (\u2611)
+      return fragment.replace(
+        new RegExp(`([\\u2610\\u25A1☐□])([\\s\\S]{0,180}?${labelRegex})`, 'g'),
+        '\u2611$2'
+      );
+    }
+
+    function buildTagPayload() {
+      const tags = [
+        'Consultant_No', 'Case_No', 'JO_Ref', 'Attn', 'Check_Date', 'Email', 'TO', 'Agreement_No',
+        'CP_Address', 'CP_Usage', 'CP_Name', 'CP_Tel',
+        'UCP_Address', 'UCP_Usage', 'UCP_Name', 'UCP_Tel',
+        'M_1st_Date', 'M_1st_Time', 'PT_Date', 'PT_Time',
+        'ARM_Date', 'ARM_Time', 'RM_Date', 'RM_Time',
+        'A', 'B', 'C1', 'C2', 'D',
+        'AF1', 'AF2', 'AF3', 'AF4'
+      ];
+      const payload = {};
+      tags.forEach(t => {
+        payload[t] = getVal(t);
+      });
+      payload.Agreement_No = currentContractCode;
+      if (!includeAddRM) {
+        payload.ARM_Date = '';
+        payload.ARM_Time = '';
+        payload.B = '0';
+      }
+      extraAFRecords.forEach((rec, idx) => {
+        payload[`AF${idx + 5}`] = rec.location || '';
+      });
+      return payload;
+    }
+
+    function removeAddRMFromDocxXml(xml) {
+      // Remove Additional MC Monitoring (Add RM) column from tables
+      xml = xml.replace(/<w:tbl\b[\s\S]*?<\/w:tbl>/g, (tbl) => {
+        if (!tbl.includes('«ARM_Date»') && !tbl.includes('Additional MC Monitoring')) return tbl;
+        const rows = tbl.match(/<w:tr\b[\s\S]*?<\/w:tr>/g) || [];
+        let armColIdx = -1;
+        rows.forEach(tr => {
+          const cells = tr.match(/<w:tc\b[\s\S]*?<\/w:tc>/g) || [];
+          cells.forEach((tc, idx) => {
+            if (tc.includes('«ARM_Date»') || tc.includes('Additional MC Monitoring')) {
+              armColIdx = idx;
+            }
+          });
+        });
+        if (armColIdx === -1) return tbl;
+
+        // Remove gridCol at armColIdx
+        let colCounter = 0;
+        tbl = tbl.replace(/<w:gridCol\b[^>]*\/>/g, (gc) => {
+          return colCounter++ === armColIdx ? '' : gc;
+        });
+
+        // Remove cell at armColIdx in each row and update 4th -> 3rd
+        tbl = tbl.replace(/<w:tr\b[\s\S]*?<\/w:tr>/g, (tr) => {
+          let cellIdx = 0;
+          let updatedTr = tr.replace(/<w:tc\b[\s\S]*?<\/w:tc>/g, (tc) => {
+            return cellIdx++ === armColIdx ? '' : tc;
+          });
+          updatedTr = updatedTr.replace(/>4th</g, '>3rd<');
+          return updatedTr;
+        });
+        return tbl;
+      });
+
+      // Remove Section 5.2 "After Test on «ARM_Date»" blocks and Section 6 ARM table
+      xml = xml.replace(/<w:p\b[\s\S]*?After Test on «ARM_Date»[\s\S]*?(?=<w:p\b[\s\S]*?(?:Affected Premises - Result Monitoring|External Wall - After Test))/g, '');
+      xml = xml.replace(/<w:p\b[\s\S]*?Record taken on: «ARM_Date»[\s\S]*?(?=<w:p\b[\s\S]*?Record taken on: «RM_Date»)/g, '');
+      return xml;
+    }
+
+    function expandExtraAddRMInDocxXml(xml) {
+      if (extraAddRMRecords.length === 0) return xml;
+      const finalOrdinal = getOrdinal(2 + addRMCount + 1);
+
+      xml = xml.replace(/<w:tbl\b[\s\S]*?<\/w:tbl>/g, (tbl) => {
+        if (!tbl.includes('«ARM_Date»')) return tbl;
+        const rows = tbl.match(/<w:tr\b[\s\S]*?<\/w:tr>/g) || [];
+        let armColIdx = -1;
+        rows.forEach(tr => {
+          const cells = tr.match(/<w:tc\b[\s\S]*?<\/w:tc>/g) || [];
+          cells.forEach((tc, idx) => {
+            if (tc.includes('«ARM_Date»')) armColIdx = idx;
+          });
+        });
+        if (armColIdx === -1) return tbl;
+
+        let colCounter = 0;
+        tbl = tbl.replace(/<w:gridCol\b[^>]*\/>/g, (gc) => {
+          if (colCounter++ === armColIdx) {
+            return gc.repeat(1 + extraAddRMRecords.length);
+          }
+          return gc;
+        });
+
+        tbl = tbl.replace(/<w:tr\b[\s\S]*?<\/w:tr>/g, (tr) => {
+          let updatedTr = tr.replace(/>4th</g, `>${finalOrdinal}<`);
+          let cellIdx = 0;
+          updatedTr = updatedTr.replace(/<w:tc\b[\s\S]*?<\/w:tc>/g, (tc) => {
+            if (cellIdx++ === armColIdx) {
+              const extras = extraAddRMRecords.map((rec, i) => {
+                const ord = getOrdinal(i + 4);
+                return tc
+                  .replace(/>3rd</g, `>${ord}<`)
+                  .replace(/«ARM_Date»/g, escapeXml(rec.date || ''))
+                  .replace(/«ARM_Time»/g, escapeXml(rec.time || ''));
+              }).join('');
+              return tc + extras;
+            }
+            return tc;
+          });
+          return updatedTr;
+        });
+        return tbl;
+      });
+      return xml;
+    }
+
+    function handleTemplateUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      uploadedTemplateName = file.name;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        uploadedTemplateBuffer = e.target.result;
+        const statusEl = document.getElementById('templateStatusText');
+        if (statusEl) {
+          statusEl.innerHTML = `Uploaded Template: <strong class="text-sage-800">${escapeHtml(file.name)}</strong>`;
+        }
+        showToast(`Template "${file.name}" loaded.`);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function generateDocxReport() {
+      if (!uploadedTemplateBuffer) {
+        showToast('Please upload a .docx template first!', 'error');
+        return;
+      }
+
+      try {
+        const tagData = buildTagPayload();
+        const zip = new PizZip(uploadedTemplateBuffer);
+        let xml = zip.file('word/document.xml').asText();
+
+        // Apply Add RM column rules
+        if (!includeAddRM) {
+          xml = removeAddRMFromDocxXml(xml);
+        } else if (extraAddRMRecords.length > 0) {
+          xml = expandExtraAddRMInDocxXml(xml);
+        }
+
+        // Remove unused AF2..AF4 rows/sections
+        xml = filterAFFromDocxXml(xml);
+
+        // Apply Section 2 (Severity/Symptom) & Section 3.1 (Yes/No + AF Location) checkboxes
+        xml = applySection2And3CheckboxesInDocxXml(xml);
+
+        // Replace default contract code 5OM132 with active district contract code (e.g., 5OM128 for SSP)
+        if (currentContractCode) {
+          xml = xml.replace(/5OM132/g, currentContractCode);
+        }
+
+        zip.file('word/document.xml', xml);
+
+        // Convert plain text newlines in merge tags to Word line breaks (<w:br/>)
+        const newlineToken = '___WBR___';
+        const formattedData = {};
+        for (const [k, v] of Object.entries(tagData)) {
+          formattedData[k] = String(v ?? '').replace(/\r?\n/g, newlineToken);
+        }
+
+        const doc = new window.docxtemplater(zip, {
+          delimiters: { start: '«', end: '»' },
+          paragraphLoop: true,
+          linebreaks: true,
+          nullGetter: function () { return ''; }
+        });
+
+        doc.render(formattedData);
+
+        // Post-process rendered XML to replace newlineToken with actual <w:br/> tags
+        let renderedXml = doc.getZip().file('word/document.xml').asText();
+        renderedXml = renderedXml.replace(new RegExp(newlineToken, 'g'), '</w:t><w:br/><w:t xml:space="preserve">');
+        doc.getZip().file('word/document.xml', renderedXml);
+
+        const outBlob = doc.getZip().generate({
+          type: 'blob',
+          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        });
+
+        const caseNo = (tagData.Case_No || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const filename = `${currentDistrict}_PT_${currentReportType}_${caseNo}.docx`;
+        saveAs(outBlob, filename);
+
+        showToast(`Generated ${filename} (${currentContractCode}) successfully!`);
+      } catch (err) {
+        console.error('Docxtemplater Error:', err);
+        showToast('Error generating Word document. Check template tags and console.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 4. PREVIEW TABLE, DRAFT IMPORT/EXPORT & SAMPLE DATA
+    // =========================================================================
+    function updateTagPreviewTable() {
+      const tbody = document.getElementById('tagPreviewTbody');
+      if (!tbody) return;
+      const tags = buildTagPayload();
+      const rows = Object.entries(tags).map(([k, v]) => `
+        <tr>
+          <td class="px-3 py-1.5 font-mono font-semibold text-sage-800">«${escapeHtml(k)}»</td>
+          <td class="px-3 py-1.5 text-sage-700">${escapeHtml(v || '—')}</td>
+        </tr>
+      `);
+      tbody.innerHTML = rows.join('');
+    }
+
+    function exportTagValuesCSV() {
+      const tags = buildTagPayload();
+      const lines = ['Tag,Value'];
+      for (const [k, v] of Object.entries(tags)) {
+        lines.push(`"«${k}»","${String(v ?? '').replace(/"/g, '""')}"`);
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      saveAs(blob, `P2H_${currentDistrict}_${currentReportType}_Tags_${tags.Case_No || 'Draft'}.csv`);
+      showToast('Merge tags exported to CSV.');
+    }
+
+    function exportDraftJSON() {
+      const payload = {
+        district: currentDistrict,
+        contractCode: currentContractCode,
+        reportType: currentReportType,
+        includeAddRM,
+        addRMCount,
+        extraAddRMRecords,
+        afCount,
+        extraAFRecords,
+        tags: buildTagPayload(),
+        invSummaryNote: document.getElementById('invSummaryNote').value,
+        invConclusionText: document.getElementById('invConclusionText').value
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      saveAs(blob, `P2H_${currentDistrict}_${currentReportType}_Draft_${payload.tags.Case_No || 'New'}.json`);
+      showToast('Draft JSON saved.');
+    }
+
+    function importDraftJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.district && DISTRICT_CONFIG[parsed.district]) {
+            setDistrict(parsed.district);
+          }
+          if (typeof parsed.includeAddRM === 'boolean') {
+            includeAddRM = parsed.includeAddRM;
+          }
+          if (parsed.addRMCount) {
+            addRMCount = parsed.addRMCount;
+          }
+          if (Array.isArray(parsed.extraAddRMRecords)) {
+            extraAddRMRecords = parsed.extraAddRMRecords;
+          }
+          toggleAddRM(includeAddRM);
+
+          if (Array.isArray(parsed.extraAFRecords)) {
+            extraAFRecords = parsed.extraAFRecords;
+          }
+          if (parsed.afCount) {
+            setAFCount(parsed.afCount);
+          }
+          if (parsed.reportType) {
+            setReportType(parsed.reportType, { updateQuantities: false });
+          }
+          enterGeneratorPage();
+          if (parsed.tags) {
+            Object.entries(parsed.tags).forEach(([k, v]) => setTagVal(k, v));
+          }
+          if (parsed.invSummaryNote !== undefined) {
+            document.getElementById('invSummaryNote').value = parsed.invSummaryNote;
+          }
+          if (parsed.invConclusionText !== undefined) {
+            document.getElementById('invConclusionText').value = parsed.invConclusionText;
+          }
+          updatePersistentContextBar();
+          updateTagPreviewTable();
+          showToast('Draft JSON loaded successfully.');
+        } catch (err) {
+          console.error(err);
+          showToast('Invalid draft JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleData() {
+      setDistrict('SSP');
+      setTagVal('Consultant_No', `P2H-${currentContractCode}-0888`);
+      setTagVal('Case_No', 'WO-2026-1024');
+      setTagVal('JO_Ref', 'JO/SSP/2026/3312');
+      setTagVal('Attn', 'Mr. K. W. Cheung');
+      setTagVal('Check_Date', '15/12/2026');
+      setTagVal('Email', 'jo4_ssp@bd.gov.hk');
+      setTagVal('TO', 'Chan Tai Man');
+
+      setTagVal('CP_Address', 'Flat B, 8/F, Wing Fai Building, 128 Cheung Sha Wan Road, Sham Shui Po, Kowloon');
+      setTagVal('CP_Usage', 'Domestic');
+      setTagVal('CP_Name', 'Mr. Wong Ka Ming');
+      setTagVal('CP_Tel', '9123 4567');
+
+      setTagVal('UCP_Address', 'Flat B, 9/F, Wing Fai Building, 128 Cheung Sha Wan Road, Sham Shui Po, Kowloon');
+      setTagVal('UCP_Usage', 'Domestic');
+      setTagVal('UCP_Name', 'Ms. Lee Siu Mei');
+      setTagVal('UCP_Tel', '9876 5432');
+
+      setTagVal('M_1st_Date', '01/12/2026');
+      setTagVal('M_1st_Time', '10:15');
+      setTagVal('PT_Date', '05/12/2026');
+      setTagVal('PT_Time', '11:00');
+      setTagVal('ARM_Date', '08/12/2026');
+      setTagVal('ARM_Time', '11:20');
+      setTagVal('RM_Date', '12/12/2026');
+      setTagVal('RM_Time', '11:30');
+
+      setAFCount(1);
+      setTagVal('AF1', 'Bathroom Ceiling');
+      updateAFMeta(1, 'severity', currentReportType === 'Cease' ? '<35' : '35-80');
+      updateAFMeta(1, 'symptom', 'no_dripping');
+
+      toggleSec31Area('bathroom', true);
+      document.getElementById('sec31AreaBathroom').checked = true;
+      toggleSec31Area('kitchen', false);
+      document.getElementById('sec31AreaKitchen').checked = false;
+      toggleSec31Area('balcony', false);
+      document.getElementById('sec31AreaBalcony').checked = false;
+      toggleSec31Area('other', false);
+      document.getElementById('sec31AreaOther').checked = false;
+      setSec31BathroomCount(1);
+      setSec31BathroomFixture(0, 'shower');
+      SEC31_STATE.bathrooms[0].showerRow = { dye: 'SRB', sign: 'No', afKey: 'AF1' };
+      SEC31_STATE.bathrooms[0].floorRow = { dye: 'FS', sign: currentReportType === 'Positive' ? 'Yes' : 'No', afKey: 'AF1' };
+      renderSec31Table();
+
+      if (currentReportType === 'Positive') {
+        document.getElementById('invSummaryNote').value = 'Ponding test with FS* at bathroom floor slab and spraying test with SRB at shower wall. Fluorescent effect observed at AF1.';
+        document.getElementById('invConclusionText').value = 'Water infiltration through the bathroom floor slab from Suspected Premises to Affected Premises is identified.';
+      } else if (currentReportType === 'Negative') {
+        document.getElementById('invSummaryNote').value = 'Ponding test with FS* and spraying test with SRB conducted. No colour dye or fluorescent effect observed at AF1 up to Result Monitoring.';
+        document.getElementById('invConclusionText').value = 'The seepage source is uncertain.';
+      } else {
+        document.getElementById('invSummaryNote').value = 'Initial assessment conducted; moisture content below 35% at AF1.';
+        document.getElementById('invConclusionText').value = 'Screen-out case: seepage ceased (MC < 35%). Further action is unnecessary.';
+      }
+
+      updatePersistentContextBar();
+      updateTagPreviewTable();
+      showToast(`Loaded sample ${currentReportType} data for ${currentDistrict} (${currentContractCode}).`);
+    }
+
+    function resetAllFields() {
+      document.querySelectorAll('[data-tag]').forEach(el => {
+        const tag = el.getAttribute('data-tag');
+        if (tag === 'CP_Usage' || tag === 'UCP_Usage') {
+          el.value = 'Domestic';
+        } else if (tag === 'Agreement_No') {
+          el.value = currentContractCode;
+        } else {
+          el.value = '';
+        }
+      });
+      document.getElementById('invSummaryNote').value = '';
+      document.getElementById('invConclusionText').value = '';
+      for (let i = 1; i <= 4; i++) {
+        updateAFMeta(i, 'severity', '35-80');
+        updateAFMeta(i, 'symptom', 'no_dripping');
+      }
+      toggleSec31Area('bathroom', true);
+      document.getElementById('sec31AreaBathroom').checked = true;
+      toggleSec31Area('kitchen', false);
+      document.getElementById('sec31AreaKitchen').checked = false;
+      toggleSec31Area('balcony', false);
+      document.getElementById('sec31AreaBalcony').checked = false;
+      toggleSec31Area('other', false);
+      document.getElementById('sec31AreaOther').checked = false;
+      SEC31_STATE.otherAreaName = '';
+      if (document.getElementById('sec31OtherAreaName')) document.getElementById('sec31OtherAreaName').value = '';
+      setSec31BathroomCount(1);
+      SEC31_STATE.bathrooms.forEach((b, i) => {
+        setSec31BathroomFixture(i, 'shower');
+        b.showerRow = { dye: '', sign: 'No', afKey: 'AF1' };
+        b.bathtubRow = { dye: '', sign: 'No', afKey: 'AF1' };
+        b.floorRow = { dye: '', sign: 'No', afKey: 'AF1' };
+      });
+      SEC31_STATE.kitchenRow = { dye: '', sign: 'No', afKey: 'AF1' };
+      SEC31_STATE.balconyRow = { dye: '', sign: 'No', afKey: 'AF1' };
+      SEC31_STATE.otherRow = { dye: '', sign: 'No', afKey: 'AF1' };
+      renderSec31Table();
+      toggleAddRM(false);
+      setAFCount(1);
+      setReportType(currentReportType, { updateQuantities: true });
+      updatePersistentContextBar();
+      showToast('All fields cleared.');
+    }
+
+    // =========================================================================
+    // 5. UTILITY HELPERS
+    // =========================================================================
+    function setTagVal(tag, val) {
+      const el = document.querySelector(`[data-tag="${tag}"]`);
+      if (el) el.value = val;
+      if (tag === 'Case_No') updatePersistentContextBar();
+    }
+
+    function getVal(tag) {
+      const el = document.querySelector(`[data-tag="${tag}"]`);
+      return el ? el.value : '';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeXml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-700' : 'bg-sage-900';
+      toast.className = `${bg} text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg transition-opacity duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 6. BOOTSTRAP ON LOAD
+    // =========================================================================
+    window.onload = function () {
+      setDistrict('SSP');
+      setAFCount(1);
+      renderSec31Table();
+      setReportType('Positive', { updateQuantities: true });
+
+      document.querySelectorAll('[data-tag]').forEach(el => {
+        el.addEventListener('input', () => {
+          updatePersistentContextBar();
+          updateTagPreviewTable();
+        });
+      });
+    };
+  </script>
+</body>
+</html>
