@@ -1423,19 +1423,91 @@
     function updateExtraAddRM(idx, field, val) {
       if (!extraAddRMRecords[idx]) return;
       extraAddRMRecords[idx][field] = field === 'date' ? formatInputDateToDDMMYYYY(val) : val;
+      if (field === 'date') {
+        updateInspectionOrdinals();
+        renderExtraAddRMInputs();
+      }
       updateTagPreviewTable();
+    }
+
+    function parseDDMMYYYYToTimestamp(dateStr) {
+      const norm = normalizeDateValue(dateStr);
+      const m = norm.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!m) return null;
+      return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+    }
+
+    function isAddRMLaterThanRM() {
+      if (!includeAddRM) return false;
+      const armTs = parseDDMMYYYYToTimestamp(getVal('ARM_Date'));
+      const rmTs = parseDDMMYYYYToTimestamp(getVal('RM_Date'));
+      return armTs !== null && rmTs !== null && armTs > rmTs;
+    }
+
+    function getInspectionChronologicalPlan() {
+      const rmTs = parseDDMMYYYYToTimestamp(getVal('RM_Date'));
+      if (!includeAddRM) {
+        return {
+          rmOrder: 3,
+          armOrders: [],
+          rmBeforeArm: false
+        };
+      }
+
+      // Build list of Add RM entries (primary #1 + extra #2..#n)
+      const armEntries = [{ idx: 0, ts: parseDDMMYYYYToTimestamp(getVal('ARM_Date')) }];
+      extraAddRMRecords.forEach((rec, i) => {
+        armEntries.push({ idx: i + 1, ts: parseDDMMYYYYToTimestamp(rec.date) });
+      });
+
+      // Count how many Add RM inspections occur strictly earlier than (or equal to) RM
+      // Specifically: if primary ARM_Date > RM_Date, RM is 3rd and ARM #1 is 4th.
+      const primaryArmTs = armEntries[0].ts;
+      const primaryLater = primaryArmTs !== null && rmTs !== null && primaryArmTs > rmTs;
+
+      if (primaryLater) {
+        // RM comes first (3rd), followed by Add RM #1 (4th), Add RM #2 (5th), etc.
+        return {
+          rmOrder: 3,
+          armOrders: armEntries.map((_, i) => 4 + i),
+          rmBeforeArm: true
+        };
+      }
+
+      // Default: Add RM #1 is 3rd, etc., and RM is last (3 + addRMCount)
+      return {
+        rmOrder: 3 + addRMCount,
+        armOrders: armEntries.map((_, i) => 3 + i),
+        rmBeforeArm: false
+      };
     }
 
     function updateInspectionOrdinals() {
       const rmTitle = document.getElementById('rmCardOrdinalTitle');
       const addRMPrim = document.getElementById('addRMPrimaryOrdinal');
       const summaryAddRM = document.getElementById('summaryRuleAddRM');
+      const plan = getInspectionChronologicalPlan();
 
       if (includeAddRM) {
-        if (addRMPrim) addRMPrim.textContent = '3rd Inspection • Add RM #1';
-        const rmOrdinal = getOrdinal(3 + addRMCount);
+        const arm1Ordinal = getOrdinal(plan.armOrders[0] || 3);
+        const rmOrdinal = getOrdinal(plan.rmOrder);
+        if (addRMPrim) addRMPrim.textContent = `${arm1Ordinal} Inspection • Add RM #1`;
         if (rmTitle) rmTitle.textContent = `${rmOrdinal} Inspection • MC Monitoring (RM)`;
-        if (summaryAddRM) summaryAddRM.textContent = `Included (${addRMCount})`;
+        if (summaryAddRM) {
+          summaryAddRM.textContent = plan.rmBeforeArm
+            ? `Included (${addRMCount} • RM 3rd, ARM 4th)`
+            : `Included (${addRMCount})`;
+        }
+
+        // Also update any extra Add RM cards (#2+)
+        const extraContainer = document.getElementById('extraAddRMContainer');
+        if (extraContainer) {
+          const headers = extraContainer.querySelectorAll('span.font-semibold');
+          headers.forEach((span, idx) => {
+            const ord = getOrdinal(plan.armOrders[idx + 1] || (4 + idx));
+            span.textContent = `${ord} Inspection • Add RM #${idx + 2}`;
+          });
+        }
       } else {
         if (rmTitle) rmTitle.textContent = '3rd Inspection • MC Monitoring (RM)';
         if (summaryAddRM) summaryAddRM.textContent = 'Excluded (0)';
@@ -1966,54 +2038,63 @@
           }
         };
 
-        // Update Section 2 AF Severity & Symptom checkboxes
-        const tables = Array.from(doc.getElementsByTagNameNS(wNs, 'tbl'));
-        tables.forEach(tbl => {
+        // Reorder / relabel Inspection Schedule table columns when Add RM is excluded or later than RM
+        const plan = getInspectionChronologicalPlan();
+        const allTables = Array.from(doc.getElementsByTagNameNS(wNs, 'tbl'));
+        allTables.forEach(tbl => {
           const txt = tbl.textContent || '';
-          if (txt.includes('MC < 35%') && txt.includes('no dripping')) {
+          if (txt.includes('1st Inspection') && txt.includes('2nd Inspection')) {
             const rows = Array.from(tbl.getElementsByTagNameNS(wNs, 'tr'));
-            for (let idx = rows.length - 1; idx >= 0; idx--) {
-              const row = rows[idx];
-              const rowTxt = row.textContent || '';
-              const afMatch = rowTxt.match(/Location\s*(\d+)/i);
-              if (afMatch) {
-                const afNum = parseInt(afMatch[1], 10);
-                if (afNum > afCount) {
-                  row.parentNode?.removeChild(row);
-                  continue;
+            rows.forEach(row => {
+              const cells = Array.from(row.getElementsByTagNameNS(wNs, 'tc'));
+              const armCellIdx = cells.findIndex(c => /Additional MC Monitoring|Add\s*RM/i.test(c.textContent || ''));
+              const rmCellIdx = cells.findIndex(c => /\(RM\)|Result Monitoring/i.test(c.textContent || ''));
+
+              if (!includeAddRM && armCellIdx !== -1) {
+                // Remove unused Add RM column and label RM as 3rd Inspection
+                row.removeChild(cells[armCellIdx]);
+                if (rmCellIdx !== -1) {
+                  Array.from(cells[rmCellIdx].getElementsByTagNameNS(wNs, 'p')).forEach(p => {
+                    if (/4th Inspection/i.test(p.textContent || '')) {
+                      setParagraphText(p, (p.textContent || '').replace(/4th Inspection/i, '3rd Inspection'));
+                    }
+                  });
                 }
-                const meta = afMeta[afNum] || { severity: '35-80', symptom: 'no_dripping' };
-                const paras = Array.from(row.getElementsByTagNameNS(wNs, 'p'));
-                paras.forEach(p => {
-                  let t = p.textContent || '';
-                  if (t.includes('MC < 35%')) {
-                    t = t
-                      .replace(/[☐☑]\s*MC < 35%/g, `${meta.severity === '<35' ? '☑' : '☐'} MC < 35%`)
-                      .replace(/[☐☑]\s*35% ≤ MC ≤ 80%/g, `${meta.severity === '35-80' ? '☑' : '☐'} 35% ≤ MC ≤ 80%`)
-                      .replace(/[☐☑]\s*MC >\s*80%/g, `${meta.severity === '>80' ? '☑' : '☐'} MC > 80%`)
-                      .replace(/[☐☑]\s*water dripping/g, `${meta.symptom === 'dripping' ? '☑' : '☐'} water dripping`)
-                      .replace(/[☐☑]\s*no dripping/g, `${meta.symptom === 'no_dripping' ? '☑' : '☐'} no dripping`)
-                      .replace(/[☐☑]\s*water droplet/g, `${meta.symptom === 'droplet' ? '☑' : '☐'} water droplet`);
-                    setParagraphText(p, t);
+              } else if (includeAddRM && plan.rmBeforeArm && armCellIdx !== -1 && rmCellIdx !== -1) {
+                const armCell = cells[armCellIdx];
+                const rmCell = cells[rmCellIdx];
+                // Update ordinal labels inside the two cells
+                Array.from(rmCell.getElementsByTagNameNS(wNs, 'p')).forEach(p => {
+                  if (/4th Inspection/i.test(p.textContent || '')) {
+                    setParagraphText(p, (p.textContent || '').replace(/4th Inspection/i, '3rd Inspection'));
                   }
                 });
+                Array.from(armCell.getElementsByTagNameNS(wNs, 'p')).forEach(p => {
+                  if (/3rd Inspection/i.test(p.textContent || '')) {
+                    setParagraphText(p, (p.textContent || '').replace(/3rd Inspection/i, '4th Inspection'));
+                  }
+                });
+                // Swap column order in the row so 3rd Inspection (RM) precedes 4th Inspection (Add RM)
+                if (armCellIdx < rmCellIdx) {
+                  row.insertBefore(rmCell, armCell);
+                }
               }
-            }
+            });
           }
         });
 
-        // Update Section 3.2 Analytical Report checkboxes
-        const allParas = Array.from(doc.getElementsByTagNameNS(wNs, 'p'));
-        allParas.forEach(p => {
+        // Update Section 3.2 Government Laboratory checkbox & colour text
+        const noChecked = !SEC32_STATE.hasLabReport ? '☑' : '☐';
+        const yesNoColChecked = (SEC32_STATE.hasLabReport && !SEC32_STATE.hasColour) ? '☑' : '☐';
+        const yesWithColChecked = (SEC32_STATE.hasLabReport && SEC32_STATE.hasColour) ? '☑' : '☐';
+        const colSuffix = (SEC32_STATE.hasLabReport && SEC32_STATE.hasColour && SEC32_STATE.selectedColours.length > 0)
+          ? `: ${SEC32_STATE.selectedColours.join(', ')}`
+          : '';
+
+        Array.from(doc.getElementsByTagNameNS(wNs, 'p')).forEach(p => {
           const t = p.textContent || '';
           if (t.includes('without color dye detected') || t.includes('with color dye detected')) {
-            const noChecked = !SEC32_STATE.hasLabReport ? '☑' : '☐';
-            const yesNoColChecked = SEC32_STATE.hasLabReport && !SEC32_STATE.hasColour ? '☑' : '☐';
-            const yesWithColChecked = SEC32_STATE.hasLabReport && SEC32_STATE.hasColour ? '☑' : '☐';
-            const colSuffix = SEC32_STATE.hasLabReport && SEC32_STATE.hasColour && SEC32_STATE.selectedColours.length > 0
-              ? ` (${SEC32_STATE.selectedColours.join(', ')})`
-              : '';
-            let updated = t
+            const updated = t
               .replace(/[☐☑]\s*No\b/g, `${noChecked} No`)
               .replace(/[☐☑]\s*Yes,\s*without color dye detected/g, `${yesNoColChecked} Yes, without color dye detected`)
               .replace(/[☐☑]\s*Yes,\s*with color dye detected/g, `${yesWithColChecked} Yes, with color dye detected${colSuffix}`);
@@ -2290,11 +2371,15 @@
     window.onload = function () {
       document.querySelectorAll('[data-tag]').forEach(el => {
         el.addEventListener('input', () => {
-          if (el.getAttribute('data-tag') === 'Case_No') updatePersistentContextBar();
+          const tag = el.getAttribute('data-tag');
+          if (tag === 'Case_No') updatePersistentContextBar();
+          if (tag === 'ARM_Date' || tag === 'RM_Date') updateInspectionOrdinals();
           updateTagPreviewTable();
         });
         el.addEventListener('change', () => {
-          if (el.getAttribute('data-tag') === 'Case_No') updatePersistentContextBar();
+          const tag = el.getAttribute('data-tag');
+          if (tag === 'Case_No') updatePersistentContextBar();
+          if (tag === 'ARM_Date' || tag === 'RM_Date') updateInspectionOrdinals();
           updateTagPreviewTable();
         });
       });
