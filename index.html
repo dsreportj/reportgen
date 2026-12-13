@@ -243,7 +243,7 @@
               </div>
               <div>
                 <label class="block text-xs font-medium text-sage-700 mb-1">Submission Date («Check_Date»)</label>
-                <input type="text" data-tag="Check_Date" placeholder="DD/MM/YYYY" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                <input type="date" data-tag="Check_Date" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
               </div>
             </div>
             <div>
@@ -252,7 +252,13 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-sage-700 mb-1">Technical Officer («TO»)</label>
-              <input type="text" data-tag="TO" placeholder="e.g., Chan Tai Man" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+              <select id="toSelect" onchange="handleTOSelectChange(this.value)" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                <option value="Wong Kam Man" selected>Wong Kam Man</option>
+                <option value="Yeung Wai Tung">Yeung Wai Tung</option>
+                <option value="__other__">Others (Type Name)</option>
+              </select>
+              <input type="text" id="toCustomInput" oninput="syncCustomTOValue(this.value)" placeholder="Enter Technical Officer name" class="hidden mt-2 w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+              <input type="hidden" data-tag="TO" value="Wong Kam Man">
             </div>
             <input type="hidden" data-tag="Agreement_No" value="5OM128">
           </div>
@@ -354,7 +360,7 @@
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («M_1st_Date»)</label>
-                  <input type="text" data-tag="M_1st_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                  <input type="date" data-tag="M_1st_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                 </div>
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («M_1st_Time»)</label>
@@ -376,7 +382,7 @@
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («PT_Date»)</label>
-                  <input type="text" data-tag="PT_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                  <input type="date" data-tag="PT_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («PT_Time»)</label>
@@ -405,7 +411,7 @@
                 <div class="grid grid-cols-3 gap-2">
                   <div>
                     <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («ARM_Date»)</label>
-                    <input type="text" data-tag="ARM_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                    <input type="date" data-tag="ARM_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                   </div>
                   <div>
                     <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («ARM_Time»)</label>
@@ -433,7 +439,7 @@
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («RM_Date»)</label>
-                  <input type="text" data-tag="RM_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                  <input type="date" data-tag="RM_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                 </div>
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («RM_Time»)</label>
@@ -442,77 +448,6 @@
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_RM_time&gt;)</label>
                   <input type="text" data-tag="MC_RM_time" placeholder="11:45" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
-                </div>
-              </div>
-            </div>
-
-            <!-- 2nd Inspection -->
-            <div id="inspCard-2nd" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-sage-700">2nd Inspection • PT / ST</span>
-                <span class="text-[11px] text-sage-600">Suspected Premises</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («PT_Date»)</label>
-                  <input type="text" data-tag="PT_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-                </div>
-                <div>
-                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («PT_Time»)</label>
-                  <input type="text" data-tag="PT_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-                </div>
-              </div>
-            </div>
-
-            <!-- Optional Additional Inspection (Add RM) -->
-            <div id="inspCard-addrm" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" id="toggleAddRMCheckbox" onchange="toggleAddRM(this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
-                  <span class="text-xs font-bold text-amber-800">Include Add RM (Additional Inspection)</span>
-                </label>
-                <div id="addRMQtyWrapper" class="hidden flex items-center gap-1.5">
-                  <label for="addRMQtyInput" class="text-[11px] font-semibold text-sage-700">Qty:</label>
-                  <input type="number" id="addRMQtyInput" min="1" max="10" value="1" oninput="setAddRMCount(this.value)" class="w-14 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-bold text-center text-amber-800">
-                </div>
-              </div>
-              <div id="addRMFieldsWrapper" class="hidden space-y-2.5">
-                <div class="flex items-center justify-between text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-                  <span id="addRMPrimaryOrdinal" class="font-semibold">3rd Inspection • Add RM #1</span>
-                  <span>Affected Premises</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («ARM_Date»)</label>
-                    <input type="text" data-tag="ARM_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («ARM_Time»)</label>
-                    <input type="text" data-tag="ARM_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-                  </div>
-                </div>
-                <!-- Dynamic container for Add RM #2, #3... (4th, 5th+ Inspections) -->
-                <div id="extraAddRMContainer" class="space-y-2"></div>
-              </div>
-              <p id="addRMOffHint" class="text-[11px] text-sage-600">
-                Unchecked: Add RM column and sections will be automatically removed from the generated report.
-              </p>
-            </div>
-
-            <!-- Final Inspection: Result Monitoring (RM) -->
-            <div id="inspCard-rm" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span id="rmCardOrdinalTitle" class="text-xs font-bold text-sage-800">3rd Inspection • MC Monitoring (RM)</span>
-                <span class="text-[11px] text-sage-600">Affected Premises</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («RM_Date»)</label>
-                  <input type="text" data-tag="RM_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-                </div>
-                <div>
-                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («RM_Time»)</label>
-                  <input type="text" data-tag="RM_Time" placeholder="11:30" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
               </div>
             </div>
@@ -945,6 +880,50 @@
     // =========================================================================
     // 2. LOGIN, DISTRICT, REPORT TYPE, ADD RM & AF LOCATION LOGIC
     // =========================================================================
+    function handleTOSelectChange(val) {
+      const customInput = document.getElementById('toCustomInput');
+      if (val === '__other__') {
+        if (customInput) {
+          customInput.classList.remove('hidden');
+          customInput.focus();
+          setTagVal('TO', customInput.value);
+        }
+      } else {
+        if (customInput) customInput.classList.add('hidden');
+        setTagVal('TO', val);
+      }
+      updateTagPreviewTable();
+    }
+
+    function syncCustomTOValue(val) {
+      setTagVal('TO', val);
+      updateTagPreviewTable();
+    }
+
+    function applyTOUIValue(val) {
+      const selectEl = document.getElementById('toSelect');
+      const customInput = document.getElementById('toCustomInput');
+      const cleanVal = String(val ?? '').trim();
+      if (!selectEl || !customInput) return;
+
+      if (!cleanVal || cleanVal === 'Wong Kam Man') {
+        selectEl.value = 'Wong Kam Man';
+        customInput.classList.add('hidden');
+        customInput.value = '';
+        setTagVal('TO', 'Wong Kam Man');
+      } else if (cleanVal === 'Yeung Wai Tung') {
+        selectEl.value = 'Yeung Wai Tung';
+        customInput.classList.add('hidden');
+        customInput.value = '';
+        setTagVal('TO', 'Yeung Wai Tung');
+      } else {
+        selectEl.value = '__other__';
+        customInput.classList.remove('hidden');
+        customInput.value = cleanVal;
+        setTagVal('TO', cleanVal);
+      }
+    }
+
     function revealPasswordForm() {
       const cardBtn = document.getElementById('joeyUserCardBtn');
       const form = document.getElementById('loginPasswordForm');
@@ -1231,7 +1210,7 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[10px] font-medium text-sage-700 mb-0.5">Date</label>
-                <input type="text" value="${escapeHtml(rec.date)}" oninput="updateExtraAddRMField(${idx}, 'date', this.value)" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs">
+                <input type="date" value="${escapeHtml(toISODateForInput(rec.date))}" oninput="updateExtraAddRMField(${idx}, 'date', normalizeDateValue(this.value))" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs">
               </div>
               <div>
                 <label class="block text-[10px] font-medium text-sage-700 mb-0.5">Time</label>
@@ -1745,6 +1724,9 @@
       extraAFRecords.forEach((rec, idx) => {
         payload[`AF${idx + 5}`] = rec.location || '';
       });
+      ['Check_Date', 'M_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date'].forEach(dateTag => {
+        payload[dateTag] = normalizeDateValue(payload[dateTag]);
+      });
       return payload;
     }
 
@@ -1821,7 +1803,7 @@
                 const ord = getOrdinal(i + 4);
                 return tc
                   .replace(/>3rd</g, `>${ord}<`)
-                  .replace(/«ARM_Date»/g, escapeXml(rec.date || ''))
+                  .replace(/«ARM_Date»/g, escapeXml(normalizeDateValue(rec.date)))
                   .replace(/«ARM_Time»/g, escapeXml(rec.time || ''));
               }).join('');
               return tc + extras;
@@ -2005,6 +1987,9 @@
           enterGeneratorPage();
           if (parsed.tags) {
             Object.entries(parsed.tags).forEach(([k, v]) => setTagVal(k, v));
+            if (parsed.tags.TO !== undefined) {
+              applyTOUIValue(parsed.tags.TO);
+            }
           }
           if (parsed.invSummaryNote !== undefined) {
             document.getElementById('invSummaryNote').value = parsed.invSummaryNote;
@@ -2031,7 +2016,7 @@
       setTagVal('Attn', 'Mr. K. W. Cheung');
       setTagVal('Check_Date', '15/12/2026');
       setTagVal('Email', 'jo4_ssp@bd.gov.hk');
-      setTagVal('TO', 'Chan Tai Man');
+      applyTOUIValue('Wong Kam Man');
 
       setTagVal('CP_Address', 'Flat B, 8/F, Wing Fai Building, 128 Cheung Sha Wan Road, Sham Shui Po, Kowloon');
       setTagVal('CP_Usage', 'Domestic');
@@ -2094,6 +2079,8 @@
           el.value = 'Domestic';
         } else if (tag === 'Agreement_No') {
           el.value = currentContractCode;
+        } else if (tag === 'TO') {
+          applyTOUIValue('Wong Kam Man');
         } else {
           el.value = '';
         }
@@ -2151,13 +2138,50 @@
 
     function setTagVal(tag, val) {
       const el = document.querySelector(`[data-tag="${tag}"]`);
-      if (el) el.value = val;
+      if (el) {
+        el.value = el.type === 'date' ? toISODateForInput(val) : val;
+      }
       if (tag === 'Case_No') updatePersistentContextBar();
     }
 
     function getVal(tag) {
       const el = document.querySelector(`[data-tag="${tag}"]`);
-      return el ? el.value : '';
+      if (!el) return '';
+      return el.type === 'date' ? normalizeDateValue(el.value) : el.value;
+    }
+
+    function normalizeDateValue(val) {
+      const s = String(val ?? '').trim();
+      if (!s) return '';
+      // ISO YYYY-MM-DD -> DD/MM/YYYY
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (isoMatch) {
+        return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+      }
+      // Compact 8-digit DDMMYYYY (e.g. 01012026) -> 01/01/2026
+      const compactMatch = s.match(/^(\d{2})(\d{2})(\d{4})$/);
+      if (compactMatch) {
+        return `${compactMatch[1]}/${compactMatch[2]}/${compactMatch[3]}`;
+      }
+      // Slash D/M/YYYY or DD/MM/YYYY -> DD/MM/YYYY
+      const slashMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (slashMatch) {
+        return `${slashMatch[1].padStart(2, '0')}/${slashMatch[2].padStart(2, '0')}/${slashMatch[3]}`;
+      }
+      return s;
+    }
+
+    function formatDateFromInput(isoStr) {
+      return normalizeDateValue(isoStr);
+    }
+
+    function toISODateForInput(dateStr) {
+      const normalized = normalizeDateValue(dateStr);
+      const m = normalized.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (m) {
+        return `${m[3]}-${m[2]}-${m[1]}`;
+      }
+      return normalized;
     }
 
     function escapeHtml(str) {
