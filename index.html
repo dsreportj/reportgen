@@ -715,6 +715,50 @@
             <textarea id="invConclusionText" rows="3" placeholder="e.g., Water infiltration through the bathroom floor slab of Suspected Premises to Affected Premises is identified." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
           </div>
         </div>
+
+        <!-- Section 3.2: Analytical Report from Government Laboratory Hong Kong -->
+        <div class="pt-4 border-t border-sage-200 space-y-3">
+          <div>
+            <h4 class="text-sm font-bold text-sage-950">Section 3.2: Analytical Report from Government Laboratory Hong Kong</h4>
+            <p class="text-xs text-sage-600">Select whether a Government Laboratory analytical report is included and specify any detected dye colour(s).</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-3">
+            <!-- Lab Report? (Default: No) -->
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="text-xs font-bold text-sage-900">Lab Report?</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
+                <input type="radio" name="sec32LabReport" value="No" checked onchange="setSec32LabReport('No')" class="text-sage-700">
+                <span>No</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
+                <input type="radio" name="sec32LabReport" value="Yes" onchange="setSec32LabReport('Yes')" class="text-sage-700">
+                <span>Yes</span>
+              </label>
+            </div>
+
+            <!-- Further ask: Colour? (Shown when Lab Report = Yes) -->
+            <div id="sec32ColourQuestionWrapper" class="hidden pt-2.5 border-t border-sage-200/80 space-y-3">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="text-xs font-bold text-sage-900">Colour?</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
+                  <input type="radio" name="sec32HasColour" value="No" checked onchange="setSec32HasColour('No')" class="text-sage-700">
+                  <span>No <span class="font-normal text-sage-600">(Yes, without color dye detected)</span></span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
+                  <input type="radio" name="sec32HasColour" value="Yes" onchange="setSec32HasColour('Yes')" class="text-sage-700">
+                  <span>Yes <span class="font-normal text-sage-600">(Yes, with color dye detected)</span></span>
+                </label>
+              </div>
+
+              <!-- Multi-select Colour Checkboxes (Shown when Colour? = Yes) -->
+              <div id="sec32ColourPickerWrapper" class="hidden p-3 rounded-lg border border-sage-200 bg-white space-y-2">
+                <span class="block text-xs font-semibold text-sage-800">Choose Colour(s) (select one or more):</span>
+                <div id="sec32ColourCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Reminder Banner for Manual Photo & MC Table Attachment -->
@@ -872,6 +916,12 @@
       kitchenRow: { dye: '', sign: 'No', afKey: 'AF1' },
       balconyRow: { dye: '', sign: 'No', afKey: 'AF1' },
       otherRow: { dye: '', sign: 'No', afKey: 'AF1' }
+    };
+
+    const SEC32_STATE = {
+      hasLabReport: false,
+      hasColour: false,
+      selectedColours: []
     };
 
     let uploadedTemplateBuffer = null;
@@ -1487,7 +1537,7 @@
         const cfg = row.data;
         const afOptionsHtml = activeAFs.map(k => {
           const label = getAFDisplayValue(k);
-          return `<option value="${k}" ${cfg.afKey === k ? 'selected' : ''}>${escapeHtml(k)} (${escapeHtml(label)})</option>`;
+          return `<option value="${k}" ${cfg.afKey === k ? 'selected' : ''}>${escapeHtml(label)}</option>`;
         }).join('');
 
         const dyeOptionsHtml = [`<option value="">— Select Dye —</option>`]
@@ -1535,6 +1585,58 @@
       if (field === 'sign') {
         renderSec31Table();
       }
+    }
+
+    function setSec32LabReport(val) {
+      SEC32_STATE.hasLabReport = (val === 'Yes');
+      const radio = document.querySelector(`input[name="sec32LabReport"][value="${SEC32_STATE.hasLabReport ? 'Yes' : 'No'}"]`);
+      if (radio) radio.checked = true;
+
+      document.getElementById('sec32ColourQuestionWrapper')?.classList.toggle('hidden', !SEC32_STATE.hasLabReport);
+      if (!SEC32_STATE.hasLabReport) {
+        setSec32HasColour('No');
+      } else {
+        renderSec32ColourCheckboxes();
+      }
+    }
+
+    function setSec32HasColour(val) {
+      SEC32_STATE.hasColour = (val === 'Yes');
+      const radio = document.querySelector(`input[name="sec32HasColour"][value="${SEC32_STATE.hasColour ? 'Yes' : 'No'}"]`);
+      if (radio) radio.checked = true;
+
+      document.getElementById('sec32ColourPickerWrapper')?.classList.toggle('hidden', !SEC32_STATE.hasColour);
+      if (SEC32_STATE.hasColour) {
+        renderSec32ColourCheckboxes();
+      } else {
+        SEC32_STATE.selectedColours = [];
+      }
+    }
+
+    function renderSec32ColourCheckboxes() {
+      const container = document.getElementById('sec32ColourCheckboxes');
+      if (!container) return;
+      container.innerHTML = DYE_OPTIONS.map(d => {
+        const clean = d.replace('*', '');
+        const checked = SEC32_STATE.selectedColours.includes(clean);
+        return `
+          <label class="inline-flex items-center gap-1.5 cursor-pointer p-1.5 rounded-lg border ${checked ? 'border-sage-600 bg-sage-100/80 font-semibold text-sage-950' : 'border-sage-200 bg-sage-50/50 text-sage-800'}">
+            <input type="checkbox" value="${escapeHtml(clean)}" ${checked ? 'checked' : ''} onchange="toggleSec32Colour('${escapeHtml(clean)}', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+            <span>${escapeHtml(d)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleSec32Colour(colour, checked) {
+      if (checked) {
+        if (!SEC32_STATE.selectedColours.includes(colour)) {
+          SEC32_STATE.selectedColours.push(colour);
+        }
+      } else {
+        SEC32_STATE.selectedColours = SEC32_STATE.selectedColours.filter(c => c !== colour);
+      }
+      renderSec32ColourCheckboxes();
     }
 
     // =========================================================================
@@ -1673,6 +1775,32 @@
         }
 
         return parts.join('');
+      });
+
+      // 3. Section 3.2: Analytical Report from Government Laboratory Hong Kong
+      const sec32BlockRegex = /(<w:p\b[\s\S]*?3\.2\s+Analytical Report from Government Laboratory[\s\S]*?)(?=<w:p\b[\s\S]*?(?:3\.3|3\.4|3\.5|4\.|Part\s+II))/;
+      xml = xml.replace(sec32BlockRegex, (sec32Block) => {
+        // Clear any pre-ticked checkboxes inside Section 3.2
+        sec32Block = sec32Block.replace(/[\u2611☑■]/g, '\u2610');
+
+        if (!SEC32_STATE.hasLabReport) {
+          // Tick "No"
+          sec32Block = tickCheckboxBeforeLabel(sec32Block, '\\bNo\\b');
+        } else if (!SEC32_STATE.hasColour) {
+          // Tick "Yes, without color dye detected"
+          sec32Block = tickCheckboxBeforeLabel(sec32Block, 'Yes,\\s*without\\s+colou?r\\s+dye\\s+detected');
+        } else {
+          // Tick "Yes, with color dye detected" and insert chosen colour(s)
+          sec32Block = tickCheckboxBeforeLabel(sec32Block, 'Yes,\\s*with\\s+colou?r\\s+dye\\s+detected');
+          const colourText = SEC32_STATE.selectedColours.join(', ');
+          if (colourText) {
+            sec32Block = sec32Block.replace(
+              /(Yes,\s*with\s+colou?r\s+dye\s+detected[\s\S]{0,200}?)(?:_{3,}|(?=<\/w:t>))/,
+              `$1 (${escapeXml(colourText)})`
+            );
+          }
+        }
+        return sec32Block;
       });
 
       return xml;
@@ -1945,6 +2073,7 @@
         extraAddRMRecords,
         afCount,
         extraAFRecords,
+        sec32State: SEC32_STATE,
         tags: buildTagPayload(),
         invSummaryNote: document.getElementById('invSummaryNote').value,
         invConclusionText: document.getElementById('invConclusionText').value
@@ -1983,6 +2112,11 @@
           }
           if (parsed.reportType) {
             setReportType(parsed.reportType, { updateQuantities: false });
+          }
+          if (parsed.sec32State) {
+            SEC32_STATE.selectedColours = Array.isArray(parsed.sec32State.selectedColours) ? [...parsed.sec32State.selectedColours] : [];
+            setSec32LabReport(parsed.sec32State.hasLabReport ? 'Yes' : 'No');
+            setSec32HasColour(parsed.sec32State.hasColour ? 'Yes' : 'No');
           }
           enterGeneratorPage();
           if (parsed.tags) {
@@ -2112,6 +2246,8 @@
       SEC31_STATE.balconyRow = { dye: '', sign: 'No', afKey: 'AF1' };
       SEC31_STATE.otherRow = { dye: '', sign: 'No', afKey: 'AF1' };
       renderSec31Table();
+      SEC32_STATE.selectedColours = [];
+      setSec32LabReport('No');
       toggleAddRM(false);
       setAFCount(1);
       setReportType(currentReportType, { updateQuantities: true });
@@ -2222,6 +2358,7 @@
       setDistrict('SSP');
       setAFCount(1);
       renderSec31Table();
+      renderSec32ColourCheckboxes();
       setReportType('Positive', { updateQuantities: true });
 
       document.querySelectorAll('[data-tag]').forEach(el => {
