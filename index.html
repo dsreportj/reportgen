@@ -351,14 +351,97 @@
                 <span class="text-xs font-bold text-sage-800">1st Inspection • Initial Assessment</span>
                 <span class="text-[11px] text-sage-600">Affected Premises</span>
               </div>
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («M_1st_Date»)</label>
-                  <input type="text" data-tag="M_1st_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                  <input type="text" data-tag="M_1st_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                 </div>
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («M_1st_Time»)</label>
-                  <input type="text" data-tag="M_1st_Time" placeholder="10:30" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                  <input type="text" data-tag="M_1st_Time" placeholder="10:30" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_1st_time&gt;)</label>
+                  <input type="text" data-tag="MC_1st_time" placeholder="10:45" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                </div>
+              </div>
+            </div>
+
+            <!-- 2nd Inspection -->
+            <div id="inspCard-2nd" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-sage-700">2nd Inspection • PT / ST</span>
+                <span class="text-[11px] text-sage-600">Suspected Premises</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («PT_Date»)</label>
+                  <input type="text" data-tag="PT_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («PT_Time»)</label>
+                  <input type="text" data-tag="PT_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Additional Inspection (Add RM) -->
+            <div id="inspCard-addrm" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="toggleAddRMCheckbox" onchange="toggleAddRM(this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+                  <span class="text-xs font-bold text-amber-800">Include Add RM (Additional Inspection)</span>
+                </label>
+                <div id="addRMQtyWrapper" class="hidden flex items-center gap-1.5">
+                  <label for="addRMQtyInput" class="text-[11px] font-semibold text-sage-700">Qty:</label>
+                  <input type="number" id="addRMQtyInput" min="1" max="10" value="1" oninput="setAddRMCount(this.value)" class="w-14 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-bold text-center text-amber-800">
+                </div>
+              </div>
+              <div id="addRMFieldsWrapper" class="hidden space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+                  <span id="addRMPrimaryOrdinal" class="font-semibold">3rd Inspection • Add RM #1</span>
+                  <span>Affected Premises</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («ARM_Date»)</label>
+                    <input type="text" data-tag="ARM_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («ARM_Time»)</label>
+                    <input type="text" data-tag="ARM_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_ARM_time&gt;)</label>
+                    <input type="text" data-tag="MC_ARM_time" placeholder="11:15" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                  </div>
+                </div>
+                <!-- Dynamic container for Add RM #2, #3... (4th, 5th+ Inspections) -->
+                <div id="extraAddRMContainer" class="space-y-2"></div>
+              </div>
+              <p id="addRMOffHint" class="text-[11px] text-sage-600">
+                Unchecked: Add RM column and sections will be automatically removed from the generated report.
+              </p>
+            </div>
+
+            <!-- Final Inspection: Result Monitoring (RM) -->
+            <div id="inspCard-rm" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span id="rmCardOrdinalTitle" class="text-xs font-bold text-sage-800">3rd Inspection • MC Monitoring (RM)</span>
+                <span class="text-[11px] text-sage-600">Affected Premises</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («RM_Date»)</label>
+                  <input type="text" data-tag="RM_Date" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («RM_Time»)</label>
+                  <input type="text" data-tag="RM_Time" placeholder="11:30" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_RM_time&gt;)</label>
+                  <input type="text" data-tag="MC_RM_time" placeholder="11:45" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                 </div>
               </div>
             </div>
@@ -879,7 +962,51 @@
     }
 
     function handleLoginSubmit(event) {
-// ... existing code ... -->
+      event.preventDefault();
+      const pwInput = document.getElementById('loginPasswordInput');
+      const errorMsg = document.getElementById('loginErrorMsg');
+      const password = pwInput ? pwInput.value : '';
+
+      if (password === 'jj') {
+        if (errorMsg) errorMsg.classList.add('hidden');
+        if (pwInput) pwInput.value = '';
+        enterGeneratorPage();
+        showToast('Welcome back, Joey!');
+      } else {
+        if (errorMsg) errorMsg.classList.remove('hidden');
+        if (pwInput) {
+          pwInput.focus();
+          pwInput.select();
+        }
+      }
+    }
+
+    function enterGeneratorPage() {
+      document.getElementById('loginPage')?.classList.add('hidden');
+      document.getElementById('generatorWorkspace')?.classList.remove('hidden');
+      document.getElementById('headerWorkspaceActions')?.classList.remove('hidden');
+      updatePersistentContextBar();
+    }
+
+    function logoutUser() {
+      document.getElementById('generatorWorkspace')?.classList.add('hidden');
+      document.getElementById('headerWorkspaceActions')?.classList.add('hidden');
+      document.getElementById('loginPage')?.classList.remove('hidden');
+      document.getElementById('loginPasswordForm')?.classList.add('hidden');
+      const cardBtn = document.getElementById('joeyUserCardBtn');
+      const hint = document.getElementById('clickToUnlockHint');
+      if (cardBtn) {
+        cardBtn.classList.remove('border-sage-600', 'bg-sage-50/80');
+        cardBtn.classList.add('border-sage-200');
+      }
+      if (hint) hint.textContent = 'Click icon to enter password';
+    }
+
+    function updatePersistentContextBar() {
+      const caseNoEl = document.getElementById('persistentCaseNo');
+      const districtEl = document.getElementById('persistentDistrict');
+      const typeEl = document.getElementById('persistentReportType');
+
       if (caseNoEl) {
         const val = getVal('Case_No').trim();
         caseNoEl.textContent = val || '—';
@@ -900,7 +1027,30 @@
     }
 
     function setDistrict(district) {
-// ... existing code ... -->
+      const cfg = DISTRICT_CONFIG[district] || DISTRICT_CONFIG.SSP;
+      currentDistrict = cfg.label;
+      currentContractCode = cfg.contractCode;
+
+      const tab1Select = document.getElementById('tab1DistrictSelect');
+      if (tab1Select) tab1Select.value = currentDistrict;
+
+      const tab1Code = document.getElementById('tab1ContractCode');
+      if (tab1Code) tab1Code.value = currentContractCode;
+
+      const badge = document.getElementById('districtSummaryBadge');
+      if (badge) badge.textContent = `${currentDistrict} • ${currentContractCode}`;
+
+      const exportCode = document.getElementById('exportContractCodeLabel');
+      if (exportCode) exportCode.textContent = currentContractCode;
+
+      const summaryRuleDistrict = document.getElementById('summaryRuleDistrict');
+      if (summaryRuleDistrict) summaryRuleDistrict.textContent = `${currentDistrict} (${currentContractCode})`;
+
+      setTagVal('Agreement_No', currentContractCode);
+      updatePersistentContextBar();
+      updateTagPreviewTable();
+    }
+
     function switchTab(tabId) {
       currentTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(panel => {
@@ -1576,8 +1726,8 @@
         'Consultant_No', 'Case_No', 'JO_Ref', 'Attn', 'Check_Date', 'Email', 'TO', 'Agreement_No',
         'CP_Address', 'CP_Usage', 'CP_Name', 'CP_Tel',
         'UCP_Address', 'UCP_Usage', 'UCP_Name', 'UCP_Tel',
-        'M_1st_Date', 'M_1st_Time', 'PT_Date', 'PT_Time',
-        'ARM_Date', 'ARM_Time', 'RM_Date', 'RM_Time',
+        'M_1st_Date', 'M_1st_Time', 'MC_1st_time', 'PT_Date', 'PT_Time',
+        'ARM_Date', 'ARM_Time', 'MC_ARM_time', 'RM_Date', 'RM_Time', 'MC_RM_time',
         'A', 'B', 'C1', 'C2', 'D',
         'AF1', 'AF2', 'AF3', 'AF4'
       ];
@@ -1589,6 +1739,7 @@
       if (!includeAddRM) {
         payload.ARM_Date = '';
         payload.ARM_Time = '';
+        payload.MC_ARM_time = '';
         payload.B = '0';
       }
       extraAFRecords.forEach((rec, idx) => {
@@ -1728,6 +1879,13 @@
         if (currentContractCode) {
           xml = xml.replace(/5OM132/g, currentContractCode);
         }
+
+        // Support <MC_1st_time>, <MC_ARM_time>, <MC_RM_time> angle-bracket placeholders in Word XML
+        ['MC_1st_time', 'MC_ARM_time', 'MC_RM_time'].forEach((mcTag) => {
+          const val = escapeXml(tagData[mcTag] || '');
+          const xmlEscapedPattern = new RegExp(`&lt;(?:<[^>]+>)*${mcTag}(?:<[^>]+>)*&gt;`, 'g');
+          xml = xml.replace(xmlEscapedPattern, val);
+        });
 
         zip.file('word/document.xml', xml);
 
@@ -1887,15 +2045,15 @@
 
       setTagVal('M_1st_Date', '01/12/2026');
       setTagVal('M_1st_Time', '10:15');
+      setTagVal('MC_1st_time', '10:30');
       setTagVal('PT_Date', '05/12/2026');
       setTagVal('PT_Time', '11:00');
       setTagVal('ARM_Date', '08/12/2026');
       setTagVal('ARM_Time', '11:20');
+      setTagVal('MC_ARM_time', '11:35');
       setTagVal('RM_Date', '12/12/2026');
       setTagVal('RM_Time', '11:30');
-
-      setAFCount(1);
-      setTagVal('AF1', 'Bathroom Ceiling');
+      setTagVal('MC_RM_time', '11:45');
       updateAFMeta(1, 'severity', currentReportType === 'Cease' ? '<35' : '35-80');
       updateAFMeta(1, 'symptom', 'no_dripping');
 
@@ -1977,6 +2135,20 @@
     // =========================================================================
     // 5. UTILITY HELPERS
     // =========================================================================
+    function getActiveAFKeys() {
+      const keys = [];
+      for (let i = 1; i <= afCount; i++) {
+        keys.push(`AF${i}`);
+      }
+      return keys;
+    }
+
+    function getOrdinal(n) {
+      const s = ['th', 'st', 'nd', 'rd'];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
     function setTagVal(tag, val) {
       const el = document.querySelector(`[data-tag="${tag}"]`);
       if (el) el.value = val;
