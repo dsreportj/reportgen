@@ -783,16 +783,24 @@
           <div class="border-b border-sage-100 pb-3">
             <h3 class="text-sm font-bold text-sage-950">Generate Microsoft Word Report (.docx)</h3>
             <p class="text-xs text-sage-600 mt-0.5">
-              Upload your matching P2H Word template (<span id="expectedTemplateHint" class="font-semibold text-sage-800">Positive Report Template</span>) to populate all merge fields, apply contract code <strong id="exportContractCodeLabel">5OM128</strong>, and adjust AF / Add RM tables.
+              A default template (<span id="expectedTemplateHint" class="font-semibold text-sage-800">SSP PT Report Template Positive.docx</span>) is active and ready. You can download immediately or optionally replace the saved default template below.
             </p>
           </div>
 
-          <div class="p-5 rounded-2xl border-2 border-dashed border-sage-300 bg-sage-50/70 text-center space-y-3">
-            <p class="text-xs font-medium text-sage-800" id="templateStatusText">No .docx template uploaded yet.</p>
-            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-sage-300 text-xs font-semibold text-sage-900 hover:bg-sage-100 shadow-sm cursor-pointer transition">
-              <span>Choose Word Template (.docx)</span>
-              <input type="file" accept=".docx" onchange="handleTemplateUpload(event)" class="hidden">
-            </label>
+          <div class="p-4 rounded-2xl border border-sage-200 bg-sage-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <p class="text-xs font-medium text-sage-800" id="templateStatusText">Active Default Template: <strong class="text-sage-800">Built-in SSP PT Report Template (Positive)</strong></p>
+              <p class="text-[11px] text-sage-600">Any uploaded .docx is saved automatically in your browser as the default for this report type.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-sage-300 text-xs font-semibold text-sage-900 hover:bg-sage-100 shadow-sm cursor-pointer transition">
+                <span>Replace Default (.docx)</span>
+                <input type="file" accept=".docx" onchange="handleTemplateUpload(event)" class="hidden">
+              </label>
+              <button type="button" id="clearCustomTemplateBtn" onclick="clearSavedDefaultTemplate()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium transition">
+                Restore Built-in
+              </button>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-2">
@@ -926,6 +934,149 @@
 
     let uploadedTemplateBuffer = null;
     let uploadedTemplateName = '';
+    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ssp_pt_default_docx_v1_';
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function buildBuiltInDefaultTemplateBuffer(reportType) {
+      const zip = new PizZip();
+      zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`);
+      zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`);
+
+      const p = (text, bold = false) => `<w:p><w:r>${bold ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
+      const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    ${p(`JOINT OFFICE FOR INVESTIGATION OF WATER SEEPAGE COMPLAINTS — ${reportType.toUpperCase()} INVESTIGATION REPORT`, true)}
+    ${p('Agreement No.: «Agreement_No»   |   Consultant Case No.: «Consultant_No»')}
+    ${p('Works Order / Case No.: «Case_No»   |   JO File Ref.: «JO_Ref»')}
+    ${p('Attn: «Attn»   |   Submission Date: «Check_Date»   |   Email: «Email»   |   Technical Officer: «TO»')}
+    ${p('1. Case Particulars', true)}
+    ${p('Affected Premises (CP): «CP_Address» (Usage: «CP_Usage») — Contact: «CP_Name» («CP_Tel»)')}
+    ${p('Suspected Premises (UCP): «UCP_Address» (Usage: «UCP_Usage») — Contact: «UCP_Name» («UCP_Tel»)')}
+    ${p('Date of Investigation Schedule:', true)}
+    <w:tbl>
+      <w:tblGrid><w:gridCol w:w="2200"/><w:gridCol w:w="2200"/><w:gridCol w:w="2200"/><w:gridCol w:w="2200"/></w:tblGrid>
+      <w:tr>
+        <w:tc>${p('1st Inspection (Initial)', true)}${p('Date: «M_1st_Date»')}${p('Time: «M_1st_Time»')}${p('MC Time: &lt;MC_1st_time&gt;')}</w:tc>
+        <w:tc>${p('2nd Inspection (PT/ST)', true)}${p('Date: «PT_Date»')}${p('Time: «PT_Time»')}</w:tc>
+        <w:tc>${p('3rd Inspection (Additional MC Monitoring)', true)}${p('Date: «ARM_Date»')}${p('Time: «ARM_Time»')}${p('MC Time: &lt;MC_ARM_time&gt;')}</w:tc>
+        <w:tc>${p('4th Inspection (RM)', true)}${p('Date: «RM_Date»')}${p('Time: «RM_Time»')}${p('MC Time: &lt;MC_RM_time&gt;')}</w:tc>
+      </w:tr>
+    </w:tbl>
+    ${p('Testing Quantities Claimed: Item (a)=«A», Item (b)=«B», Item (c1)=«C1», Item (c2)=«C2», Item (d)=«D»')}
+    ${p('2. Initial Assessment', true)}
+    <w:tbl>
+      <w:tr><w:tc>${p('Location 1: «AF1» — ☐ MC &lt; 35%  ☐ 35% ≤ MC ≤ 80%  ☐ MC &gt; 80% | ☐ water dripping  ☐ no dripping  ☐ water droplet')}</w:tc></w:tr>
+      <w:tr><w:tc>${p('Location 2: «AF2» — ☐ MC &lt; 35%  ☐ 35% ≤ MC ≤ 80%  ☐ MC &gt; 80% | ☐ water dripping  ☐ no dripping  ☐ water droplet')}</w:tc></w:tr>
+      <w:tr><w:tc>${p('Location 3: «AF3» — ☐ MC &lt; 35%  ☐ 35% ≤ MC ≤ 80%  ☐ MC &gt; 80% | ☐ water dripping  ☐ no dripping  ☐ water droplet')}</w:tc></w:tr>
+      <w:tr><w:tc>${p('Location 4: «AF4» — ☐ MC &lt; 35%  ☐ 35% ≤ MC ≤ 80%  ☐ MC &gt; 80% | ☐ water dripping  ☐ no dripping  ☐ water droplet')}</w:tc></w:tr>
+    </w:tbl>
+    ${p('All concerned areas are available for inspection.')}
+    ${p('3.1 Record of Ponding Test (PT) / Spraying Test (ST)', true)}
+    ${p('(i) Bathroom', true)}
+    <w:tbl>
+      <w:tr><w:tc>${p('Shower Area (PT + ST) | Dye: ☐ SRB ☐ BS ☐ EY ☐ FS ☐ OII ☐ RB ☐ RWT | Sign: ☐ No ☐ Yes: Location:')}</w:tc></w:tr>
+      <w:tr><w:tc>${p('Bathtub (ST) | Dye: ☐ SRB ☐ BS ☐ EY ☐ FS ☐ OII ☐ RB ☐ RWT | Sign: ☐ No ☐ Yes: Location:')}</w:tc></w:tr>
+      <w:tr><w:tc>${p('Floor Slab (PT) | Dye: ☐ SRB ☐ BS ☐ EY ☐ FS ☐ OII ☐ RB ☐ RWT | Sign: ☐ No ☐ Yes: Location:')}</w:tc></w:tr>
+    </w:tbl>
+    ${p('(ii) Kitchen', true)}
+    <w:tbl>
+      <w:tr><w:tc>${p('Floor Slab (PT) | Dye: ☐ SRB ☐ BS ☐ EY ☐ FS ☐ OII ☐ RB ☐ RWT | Sign: ☐ No ☐ Yes: Location:')}</w:tc></w:tr>
+    </w:tbl>
+    ${p('(iii) Other Areas', true)}
+    <w:tbl>
+      <w:tr><w:tc>${p('Floor Slab (PT) | Dye: ☐ SRB ☐ BS ☐ EY ☐ FS ☐ OII ☐ RB ☐ RWT | Sign: ☐ No ☐ Yes: Location:')}</w:tc></w:tr>
+    </w:tbl>
+    ${p('Abbreviations: PT = Ponding Test; ST = Spraying Test')}
+    ${p('3.2 Analytical Report from Government Laboratory Hong Kong', true)}
+    ${p('☐ No   ☐ Yes, without color dye detected   ☐ Yes, with color dye detected')}
+    ${p('4. Layout Plan &amp; 5. Record Photos (Attach Photos Below)', true)}
+    ${p('Initial Inspection Record with Checkpoint at «AF1»')}
+    ${p('Initial Inspection Record with Checkpoint at «AF2»')}
+    ${p('Initial Inspection Record with Checkpoint at «AF3»')}
+    ${p('Initial Inspection Record with Checkpoint at «AF4»')}
+    ${p('After Test on «ARM_Date»')}
+    ${p('Affected Premises - Result Monitoring on «RM_Date»')}
+    ${p('6. Moisture Content (MC) Record', true)}
+    ${p('Seepage Location: «AF1»')}
+    ${p('Seepage Location: «AF2»')}
+    ${p('Seepage Location: «AF3»')}
+    ${p('Seepage Location: «AF4»')}
+    ${p('Record taken on: «ARM_Date»')}
+    ${p('Record taken on: «RM_Date»')}
+    ${p('Part II — Conclusion', true)}
+  </w:body>
+</w:document>`;
+      zip.file('word/document.xml', docXml);
+      return zip.generate({ type: 'arraybuffer' });
+    }
+
+    function loadDefaultTemplateForType(type) {
+      const storageKey = `${DEFAULT_TEMPLATE_STORAGE_PREFIX}${type}`;
+      const statusEl = document.getElementById('templateStatusText');
+      const clearBtn = document.getElementById('clearCustomTemplateBtn');
+      try {
+        const savedRaw = localStorage.getItem(storageKey);
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && parsed.base64) {
+            uploadedTemplateBuffer = base64ToArrayBuffer(parsed.base64);
+            uploadedTemplateName = parsed.name || `SSP PT Report Template ${type}.docx`;
+            if (statusEl) {
+              statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(uploadedTemplateName)}</strong> <span class="text-[11px] text-sage-600">(Saved in browser)</span>`;
+            }
+            if (clearBtn) clearBtn.classList.remove('hidden');
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read saved template from localStorage:', e);
+      }
+
+      uploadedTemplateBuffer = buildBuiltInDefaultTemplateBuffer(type);
+      uploadedTemplateName = `Built-in SSP PT Report Template (${type}).docx`;
+      if (statusEl) {
+        statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(uploadedTemplateName)}</strong>`;
+      }
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
+    function clearSavedDefaultTemplate() {
+      try {
+        localStorage.removeItem(`${DEFAULT_TEMPLATE_STORAGE_PREFIX}${currentReportType}`);
+      } catch (e) {
+        console.warn(e);
+      }
+      loadDefaultTemplateForType(currentReportType);
+      showToast(`Restored built-in default template for ${currentReportType}.`);
+    }
 
     // =========================================================================
     // 2. LOGIN, DISTRICT, REPORT TYPE, ADD RM & AF LOCATION LOGIC
@@ -1174,6 +1325,7 @@
         updateAFMeta(1, 'severity', '35-80');
       }
 
+      loadDefaultTemplateForType(type);
       updatePersistentContextBar();
       updateTagPreviewTable();
     }
@@ -1952,19 +2104,34 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         uploadedTemplateBuffer = e.target.result;
-        const statusEl = document.getElementById('templateStatusText');
-        if (statusEl) {
-          statusEl.innerHTML = `Uploaded Template: <strong class="text-sage-800">${escapeHtml(file.name)}</strong>`;
+        let savedToStorage = false;
+        try {
+          const base64 = arrayBufferToBase64(uploadedTemplateBuffer);
+          localStorage.setItem(
+            `${DEFAULT_TEMPLATE_STORAGE_PREFIX}${currentReportType}`,
+            JSON.stringify({ name: file.name, base64 })
+          );
+          savedToStorage = true;
+        } catch (storageErr) {
+          console.warn('Template exceeds localStorage quota, active for current session only:', storageErr);
         }
-        showToast(`Template "${file.name}" loaded.`);
+
+        const statusEl = document.getElementById('templateStatusText');
+        const clearBtn = document.getElementById('clearCustomTemplateBtn');
+        if (statusEl) {
+          statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(file.name)}</strong>${savedToStorage ? ' <span class="text-[11px] text-sage-600">(Saved as default)</span>' : ''}`;
+        }
+        if (clearBtn && savedToStorage) clearBtn.classList.remove('hidden');
+        showToast(savedToStorage
+          ? `Saved "${file.name}" as your default ${currentReportType} template!`
+          : `Loaded "${file.name}" for this session.`);
       };
       reader.readAsArrayBuffer(file);
     }
 
     function generateDocxReport() {
       if (!uploadedTemplateBuffer) {
-        showToast('Please upload a .docx template first!', 'error');
-        return;
+        loadDefaultTemplateForType(currentReportType);
       }
 
       try {
