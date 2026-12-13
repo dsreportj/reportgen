@@ -37,8 +37,6 @@
   <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
   <!-- 2. 載入 Docxtemplater -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.42.0/docxtemplater.js"></script>
-  <!-- 3. 載入 FileSaver (用來觸發瀏覽器下載檔案) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <script>
     // 載入後就可以直接在這裡寫 JS 程式使用 PizZip 與 window.docxtemplater
     console.log('Docxtemplater loaded:', window.docxtemplater);
@@ -91,9 +89,6 @@
         <div id="headerWorkspaceActions" class="hidden flex flex-wrap items-center gap-2">
           <button type="button" onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sage-100 text-sage-800 hover:bg-sage-200 border border-sage-300 transition">
             Load Sample Data
-          </button>
-          <button type="button" onclick="exportDraftJSON()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sage-50 text-sage-800 hover:bg-sage-100 border border-sage-200 transition">
-            Save Draft (.json)
           </button>
           <label class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sage-50 text-sage-800 hover:bg-sage-100 border border-sage-200 transition cursor-pointer">
             Load Draft
@@ -161,7 +156,7 @@
             2. Seepage &amp; Investigation
           </button>
           <button type="button" onclick="switchTab('tab3')" id="nav-tab3" class="nav-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-sage-700 hover:bg-sage-100 hover:text-sage-950 transition">
-            3. Generate &amp; Export
+            3. Preview &amp; Rules
           </button>
         </div>
 
@@ -781,15 +776,15 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: GENERATE & EXPORT ==================== -->
+    <!-- ==================== TAB 3: PREVIEW & RULES ==================== -->
     <section id="panel-tab3" class="tab-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Upload Template & Generate .docx -->
+        <!-- Upload Template -->
         <div class="lg:col-span-2 bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
           <div class="border-b border-sage-100 pb-3">
-            <h3 class="text-sm font-bold text-sage-950">Generate Microsoft Word Report (.docx)</h3>
+            <h3 class="text-sm font-bold text-sage-950">Word Template Configuration (.docx)</h3>
             <p class="text-xs text-sage-600 mt-0.5">
-              A default template (<span id="expectedTemplateHint" class="font-semibold text-sage-800">SSP PT Report Template Positive.docx</span>) is active and ready. You can download immediately or optionally replace the saved default template below.
+              A default template (<span id="expectedTemplateHint" class="font-semibold text-sage-800">SSP PT Report Template Positive.docx</span>) is active and ready. You can optionally replace the saved default template below.
             </p>
           </div>
 
@@ -843,15 +838,6 @@
               </div>
             </div>
           </details>
-
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button type="button" onclick="generateDocxReport()" class="px-5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-              Download Generated Report (.docx)
-            </button>
-            <button type="button" onclick="exportTagValuesCSV()" class="px-4 py-2.5 rounded-xl bg-sage-100 hover:bg-sage-200 text-sage-800 text-xs sm:text-sm font-medium border border-sage-200 transition">
-              Export Merge Tags (.csv)
-            </button>
-          </div>
         </div>
 
         <!-- Active Configuration Summary -->
@@ -988,7 +974,79 @@
 
     function arrayBufferToBase64(buffer) {
       const bytes = new Uint8Array(buffer);
-// ... existing code ... -->
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function buildBuiltInDefaultTemplateBuffer(type) {
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+      const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>Water Seepage Investigation Report (${escapeXml(type)}) — Agreement No. «Agreement_No»</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Case No.: «Case_No» | Consultant Ref.: «Consultant_No» | JO Ref.: «JO_Ref» | Date: «Check_Date» | TO: «TO»</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Affected Premises (CP): «CP_Address» («CP_Usage») | Contact: «CP_Name» («CP_Tel»)</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Suspected Premises (UCP): «UCP_Address» («UCP_Usage») | Contact: «UCP_Name» («UCP_Tel»)</w:t></w:r></w:p>
+    <w:p><w:r><w:t>1.2 Date of Investigation</w:t></w:r></w:p>
+    <w:tbl>
+      <w:tr>
+        <w:tc><w:p><w:r><w:t>Inspection</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>1st Inspection</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>2nd Inspection</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>3rd Inspection (Add RM)</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>4th Inspection (RM)</w:t></w:r></w:p></w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc><w:p><w:r><w:t>Date</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>«M_1st_Date»</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>«PT_Date»</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>«ARM_Date»</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>«RM_Date»</w:t></w:r></w:p></w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc><w:p><w:r><w:t>Time</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>«M_1st_Time» (&lt;MC_1st_time&gt;)</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>«PT_Time»</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>«ARM_Time» (&lt;MC_ARM_time&gt;)</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>«RM_Time» (&lt;MC_RM_time&gt;)</w:t></w:r></w:p></w:tc>
+      </w:tr>
+    </w:tbl>
+    <w:p><w:r><w:t>Quantities: (a) «A» | (b) «B» | (c1) «C1» | (c2) «C2» | (d) «D»</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Section 2 — Seepage Location AF1: «AF1» — Severity: ☐ MC &lt; 35%  ☑ 35% &lt;= MC &lt;= 80%  ☐ MC &gt; 80% | Symptom: ☑ no dripping  ☐ water dripping  ☐ water droplet</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Section 2 — Seepage Location AF2: «AF2» — Severity: ☐ MC &lt; 35%  ☑ 35% &lt;= MC &lt;= 80%  ☐ MC &gt; 80% | Symptom: ☑ no dripping  ☐ water dripping  ☐ water droplet</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Section 2 — Seepage Location AF3: «AF3» — Severity: ☐ MC &lt; 35%  ☑ 35% &lt;= MC &lt;= 80%  ☐ MC &gt; 80% | Symptom: ☑ no dripping  ☐ water dripping  ☐ water droplet</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Section 2 — Seepage Location AF4: «AF4» — Severity: ☐ MC &lt; 35%  ☑ 35% &lt;= MC &lt;= 80%  ☐ MC &gt; 80% | Symptom: ☑ no dripping  ☐ water dripping  ☐ water droplet</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Section 3.2 — Lab Report: ☑ No  ☐ Yes, without color dye detected  ☐ Yes, with color dye detected</w:t></w:r></w:p>
+  </w:body>
+</w:document>`;
+
+      const zip = new PizZip();
+      zip.file('[Content_Types].xml', contentTypesXml);
+      zip.file('_rels/.rels', relsXml);
       zip.file('word/document.xml', docXml);
       return zip.generate({ type: 'arraybuffer' });
     }
@@ -1917,100 +1975,122 @@
         .replace(/'/g, '&apos;');
     }
 
-    function applySection2And3CheckboxesInDocxXml(docXml) {
+    /**
+     * Converts checkbox characters (☐, ☑, , □, ■) inside Word XML into native interactive
+     * Word checkbox content controls (<w:sdt> with <w14:checkbox>) while preserving merge tags.
+     */
+    function convertBoxesToInteractiveWordCheckboxes(docXml) {
       try {
         const parser = new DOMParser();
         const xmlDoc = parser.parseFromString(docXml, 'application/xml');
         if (xmlDoc.getElementsByTagName('parsererror').length > 0) return docXml;
 
-        const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
+        const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+        const W14_NS = 'http://schemas.microsoft.com/office/word/2010/wordml';
 
-        // Update Section 2 Severity & Symptom checkboxes
-        for (let i = 1; i <= afCount; i++) {
-          const meta = afMeta[i] || { severity: currentReportType === 'Cease' ? '<35' : '35-80', symptom: 'no_dripping' };
-          const afTag = `«AF${i}»`;
-          const afVal = getAFDisplayValue(`AF${i}`);
-
-          tables.forEach(tbl => {
-            const tblText = tbl.textContent || '';
-            if (tblText.includes('Severity:') && tblText.includes('Symptom:') && (tblText.includes(afTag) || tblText.includes(afVal))) {
-              const tElements = Array.from(tbl.getElementsByTagName('w:t'));
-              tElements.forEach(tEl => {
-                let txt = tEl.textContent || '';
-                if (txt.includes('MC < 35%')) {
-                  txt = txt.replace(/[☐☑]/g, meta.severity === '<35' ? '☑' : '☐');
-                }
-                if (txt.includes('35%') && txt.includes('80%') && !txt.includes('<') && !txt.includes('>')) {
-                  txt = txt.replace(/[☐☑]/g, meta.severity === '35-80' ? '☑' : '☐');
-                }
-                if (txt.includes('MC >') && txt.includes('80%')) {
-                  txt = txt.replace(/[☐☑]/g, meta.severity === '>80' ? '☑' : '☐');
-                }
-                if (txt.includes('water dripping')) {
-                  txt = txt.replace(/[☐☑]/g, meta.symptom === 'dripping' ? '☑' : '☐');
-                }
-                if (txt.includes('no dripping')) {
-                  txt = txt.replace(/[☐☑]/g, meta.symptom === 'no_dripping' ? '☑' : '☐');
-                }
-                if (txt.includes('water droplet')) {
-                  txt = txt.replace(/[☐☑]/g, meta.symptom === 'droplet' ? '☑' : '☐');
-                }
-                tEl.textContent = txt;
-              });
-            }
-          });
+        const root = xmlDoc.documentElement;
+        if (!root.getAttribute('xmlns:w14')) {
+          root.setAttribute('xmlns:w14', W14_NS);
         }
 
-        // Update Section 3.2 Analytical Report checkboxes
-        tables.forEach(tbl => {
-          const tblText = tbl.textContent || '';
-          if (tblText.includes('without color dye detected') && tblText.includes('with color dye detected')) {
-            const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-            rows.forEach(tr => {
-              const rowTxt = tr.textContent || '';
-              const tEls = Array.from(tr.getElementsByTagName('w:t'));
-              if (rowTxt.includes('with color dye detected')) {
-                const tickWithColor = SEC32_STATE.hasLabReport && SEC32_STATE.hasColour;
-                tEls.forEach(tEl => {
-                  if ((tEl.textContent || '').includes('with color dye detected')) {
-                    tEl.textContent = tEl.textContent.replace(/[☐☑]/g, tickWithColor ? '☑' : '☐');
-                  }
-                  DYE_OPTIONS.forEach(dye => {
-                    const cleanDye = dye.replace('*', '');
-                    if ((tEl.textContent || '').includes(cleanDye)) {
-                      const isPicked = tickWithColor && SEC32_STATE.selectedColours.some(c => c.replace('*', '') === cleanDye);
-                      tEl.textContent = tEl.textContent.replace(/[☐☑]/g, isPicked ? '☑' : '☐');
-                    }
-                  });
-                });
-              } else if (rowTxt.includes('without color dye detected')) {
-                const tickWithoutColor = SEC32_STATE.hasLabReport && !SEC32_STATE.hasColour;
-                tEls.forEach(tEl => {
-                  if ((tEl.textContent || '').includes('without color dye detected')) {
-                    tEl.textContent = tEl.textContent.replace(/[☐☑]/g, tickWithoutColor ? '☑' : '☐');
-                  }
-                });
-              } else if (rowTxt.trim().startsWith('☐ No') || rowTxt.trim().startsWith('☑ No') || rowTxt.trim() === 'No') {
-                const tickNo = !SEC32_STATE.hasLabReport;
-                tEls.forEach(tEl => {
-                  if ((tEl.textContent || '').includes('No')) {
-                    tEl.textContent = tEl.textContent.replace(/[☐☑]/g, tickNo ? '☑' : '☐');
-                  }
-                });
+        const checkboxRegex = /([☐☑□■])/;
+        const runs = Array.from(xmlDoc.getElementsByTagName('w:r'));
+
+        runs.forEach(run => {
+          // Skip runs already wrapped inside a checkbox content control
+          let parent = run.parentNode;
+          while (parent && parent.nodeType === 1) {
+            if (parent.nodeName === 'w:sdt') return;
+            parent = parent.parentNode;
+          }
+
+          const tNodes = Array.from(run.getElementsByTagName('w:t'));
+          if (tNodes.length === 0) return;
+
+          const hasBox = tNodes.some(t => checkboxRegex.test(t.textContent || ''));
+          if (!hasBox) return;
+
+          const rPr = run.getElementsByTagName('w:rPr')[0] || null;
+          const fragment = xmlDoc.createDocumentFragment();
+
+          tNodes.forEach(tNode => {
+            const parts = (tNode.textContent || '').split(/([☐☑□■])/);
+            parts.forEach(part => {
+              if (!part) return;
+              if (checkboxRegex.test(part)) {
+                const isChecked = (part === '☑' || part === '' || part === '■');
+                const sdt = xmlDoc.createElementNS(W_NS, 'w:sdt');
+                const sdtPr = xmlDoc.createElementNS(W_NS, 'w:sdtPr');
+
+                const idEl = xmlDoc.createElementNS(W_NS, 'w:id');
+                idEl.setAttribute('w:val', String(Math.floor(10000000 + Math.random() * 89999999)));
+                sdtPr.appendChild(idEl);
+
+                const cbEl = xmlDoc.createElementNS(W14_NS, 'w14:checkbox');
+                const checkedEl = xmlDoc.createElementNS(W14_NS, 'w14:checked');
+                checkedEl.setAttribute('w14:val', isChecked ? '1' : '0');
+
+                const checkedState = xmlDoc.createElementNS(W14_NS, 'w14:checkedState');
+                checkedState.setAttribute('w14:val', '2611');
+                checkedState.setAttribute('w14:font', 'MS Gothic');
+
+                const uncheckedState = xmlDoc.createElementNS(W14_NS, 'w14:uncheckedState');
+                uncheckedState.setAttribute('w14:val', '2610');
+                uncheckedState.setAttribute('w14:font', 'MS Gothic');
+
+                cbEl.appendChild(checkedEl);
+                cbEl.appendChild(checkedState);
+                cbEl.appendChild(uncheckedState);
+                sdtPr.appendChild(cbEl);
+                sdt.appendChild(sdtPr);
+
+                const sdtContent = xmlDoc.createElementNS(W_NS, 'w:sdtContent');
+                const boxRun = xmlDoc.createElementNS(W_NS, 'w:r');
+                const boxRPr = rPr ? rPr.cloneNode(true) : xmlDoc.createElementNS(W_NS, 'w:rPr');
+                let rFonts = boxRPr.getElementsByTagName('w:rFonts')[0];
+                if (!rFonts) {
+                  rFonts = xmlDoc.createElementNS(W_NS, 'w:rFonts');
+                  boxRPr.insertBefore(rFonts, boxRPr.firstChild);
+                }
+                rFonts.setAttribute('w:ascii', 'MS Gothic');
+                rFonts.setAttribute('w:eastAsia', 'MS Gothic');
+                rFonts.setAttribute('w:hAnsi', 'MS Gothic');
+                boxRun.appendChild(boxRPr);
+
+                const boxT = xmlDoc.createElementNS(W_NS, 'w:t');
+                boxT.textContent = isChecked ? '☑' : '☐';
+                boxRun.appendChild(boxT);
+                sdtContent.appendChild(boxRun);
+                sdt.appendChild(sdtContent);
+
+                fragment.appendChild(sdt);
+              } else {
+                const textRun = xmlDoc.createElementNS(W_NS, 'w:r');
+                if (rPr) textRun.appendChild(rPr.cloneNode(true));
+                const textT = xmlDoc.createElementNS(W_NS, 'w:t');
+                if (/^\s|\s$/.test(part)) {
+                  textT.setAttribute('xml:space', 'preserve');
+                }
+                textT.textContent = part;
+                textRun.appendChild(textT);
+                fragment.appendChild(textRun);
               }
             });
+          });
+
+          if (run.parentNode) {
+            run.parentNode.replaceChild(fragment, run);
           }
         });
 
-        const serializer = new XMLSerializer();
-        return serializer.serializeToString(xmlDoc);
+        return new XMLSerializer().serializeToString(xmlDoc);
       } catch (e) {
-        console.warn('applySection2And3CheckboxesInDocxXml warning:', e);
+        console.warn('convertBoxesToInteractiveWordCheckboxes warning:', e);
         return docXml;
       }
     }
 
-    function generateDocxReport() {
+    function downloadNewTemplateDocx() {
       try {
         if (typeof PizZip === 'undefined') {
           showToast('PizZip library is still loading. Please try again in a moment.', 'error');
@@ -2026,25 +2106,7 @@
         }
 
         let docXml = docFile.asText();
-        const payload = buildTagPayload();
-
-        // Update contract agreement code (5OM132 -> 5OM128 for SSP)
-        docXml = docXml.replace(/5OM132/g, escapeXml(currentContractCode));
-
-        // Apply Section 2 and Section 3.2 checkboxes before replacing AF tags
-        docXml = applySection2And3CheckboxesInDocxXml(docXml);
-
-        // Replace «Tag» placeholders (even if split across Word XML runs)
-        Object.entries(payload).forEach(([key, val]) => {
-          const safeVal = escapeXml(val);
-          if (key.startsWith('MC_')) {
-            const angleRegex = new RegExp(`&lt;(?:<[^>]+>)*${key}(?:<[^>]+>)*&gt;`, 'g');
-            docXml = docXml.replace(angleRegex, safeVal);
-          } else {
-            const guillemetRegex = new RegExp(`«(?:<[^>]+>)*${key}(?:<[^>]+>)*»`, 'g');
-            docXml = docXml.replace(guillemetRegex, safeVal);
-          }
-        });
+        docXml = convertBoxesToInteractiveWordCheckboxes(docXml);
 
         zip.file('word/document.xml', docXml);
         const outBlob = zip.generate({
@@ -2052,9 +2114,7 @@
           mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         });
 
-        const caseNoSafe = (payload.Case_No || 'Draft').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const filename = `${currentDistrict}_PT_Report_${currentReportType}_${caseNoSafe}.docx`;
-
+        const filename = `SSP_PT_Report_Template_${currentReportType}_Interactive.docx`;
         if (typeof saveAs !== 'undefined') {
           saveAs(outBlob, filename);
         } else {
@@ -2066,15 +2126,127 @@
           URL.revokeObjectURL(url);
         }
 
-        showToast(`Generated and downloaded "${filename}".`);
+        showToast(`Downloaded new interactive template "${filename}".`);
       } catch (err) {
-        console.error('Report generation error:', err);
-        showToast('Error generating .docx report. Check console for details.', 'error');
+        console.error('Template download error:', err);
+        showToast('Error downloading new template .docx.', 'error');
+      }
+    }
+
+    function pruneUnusedAFSectionsInDocxXml(docXml) {
+      try {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(docXml, 'application/xml');
+        if (xmlDoc.getElementsByTagName('parsererror').length > 0) return docXml;
+
+        const body = xmlDoc.getElementsByTagName('w:body')[0];
+        if (!body) return docXml;
+
+        const unusedTags = [];
+        for (let i = afCount + 1; i <= 10; i++) {
+          unusedTags.push(`«AF${i}»`);
+        }
+        if (unusedTags.length === 0) return docXml;
+
+        const containsUnusedAF = (text) => unusedTags.some(tag => text.includes(tag));
+
+        // 1. Remove any tables that belong to unused AFs (e.g., Section 2 Severity/Symptom tables,
+        //    Section 5.1 Control Photo tables, Section 5.2 Before/After/Result Monitoring Photo tables,
+        //    and Section 6 Moisture Content tables for AF2–AF4 when afCount === 1).
+        const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
+        tables.forEach(tbl => {
+          const tblText = tbl.textContent || '';
+          if (containsUnusedAF(tblText)) {
+            // Check if this is a multi-AF shared table (e.g., Section 2 table containing AF1 AND AF2)
+            const hasActiveAF = Array.from({ length: afCount }, (_, idx) => `«AF${idx + 1}»`)
+              .some(activeTag => tblText.includes(activeTag));
+
+            if (!hasActiveAF) {
+              if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
+            } else {
+              // Remove only the rows inside this shared table that reference unused AFs
+              const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+              let removingSubRows = false;
+              rows.forEach(tr => {
+                const rowText = tr.textContent || '';
+                const rowHasActive = Array.from({ length: afCount }, (_, idx) => `«AF${idx + 1}»`)
+                  .some(activeTag => rowText.includes(activeTag));
+                const rowHasUnused = containsUnusedAF(rowText);
+
+                if (rowHasUnused) {
+                  removingSubRows = true;
+                  if (tr.parentNode) tr.parentNode.removeChild(tr);
+                } else if (rowHasActive || rowText.includes('All concerned areas')) {
+                  removingSubRows = false;
+                } else if (removingSubRows && (rowText.includes('Severity:') || rowText.includes('Symptom:'))) {
+                  if (tr.parentNode) tr.parentNode.removeChild(tr);
+                }
+              });
+            }
+          }
+        });
+
+        // 2. Remove standalone paragraphs referencing unused AFs (e.g., AF2: «AF2», Section 5.2 subheadings
+        //    right above deleted photo tables, Section 6 "Seepage Location: «AF2»" / "Control Photo No. 2" /
+        //    "** 3 sets of moisture meter readings", and Appendix E Witness Statement lines for unused AFs).
+        const children = Array.from(body.childNodes);
+        for (let idx = 0; idx < children.length; idx++) {
+          const node = children[idx];
+          if (node.nodeName !== 'w:p') continue;
+          const pText = node.textContent || '';
+
+          if (containsUnusedAF(pText)) {
+            // In Section 6, "Seepage Location: «AF2»" is followed by "Control Photo No. 2" and
+            // later "** 3 sets of moisture meter readings" after its tables were removed.
+            if (pText.includes('Seepage Location:')) {
+              for (let j = idx + 1; j < children.length; j++) {
+                const nextNode = children[j];
+                if (nextNode.nodeName === 'w:tbl') continue;
+                if (nextNode.nodeName === 'w:p') {
+                  const nextTxt = (nextNode.textContent || '').trim();
+                  if (
+                    nextTxt.startsWith('Control Photo No.') ||
+                    nextTxt.startsWith('Record taken on:') ||
+                    nextTxt.startsWith('** 3 sets of moisture meter readings') ||
+                    nextTxt === ''
+                  ) {
+                    if (nextNode.parentNode) nextNode.parentNode.removeChild(nextNode);
+                    if (nextTxt.startsWith('** 3 sets of moisture meter readings')) break;
+                  } else {
+                    break;
+                  }
+                }
+              }
+            }
+
+            // In Section 5.2, a category heading like "Affected Premises - Before Test" immediately precedes
+            // the AF2 photo table that was just removed. Remove that orphaned heading if no table follows it.
+            if (idx > 0 && children[idx - 1].nodeName === 'w:p') {
+              const prevTxt = (children[idx - 1].textContent || '').trim();
+              if (
+                prevTxt.startsWith('Affected Premises -') &&
+                !prevTxt.includes('«AF')
+              ) {
+                if (children[idx - 1].parentNode) {
+                  children[idx - 1].parentNode.removeChild(children[idx - 1]);
+                }
+              }
+            }
+
+            if (node.parentNode) node.parentNode.removeChild(node);
+          }
+        }
+
+        const serializer = new XMLSerializer();
+        return serializer.serializeToString(xmlDoc);
+      } catch (e) {
+        console.warn('applySection2And3CheckboxesInDocxXml warning:', e);
+        return docXml;
       }
     }
 
     // =========================================================================
-    // 6. SAMPLE DATA, DRAFT JSON, CSV EXPORT & UTILITIES
+    // 6. SAMPLE DATA, DRAFT JSON & UTILITIES
     // =========================================================================
     function loadSampleData() {
       setDistrict('SSP');
@@ -2129,34 +2301,6 @@
       showToast('Loaded sample SSP Positive report data.');
     }
 
-    function exportDraftJSON() {
-      const draft = {
-        district: currentDistrict,
-        contractCode: currentContractCode,
-        reportType: currentReportType,
-        includeAddRM,
-        addRMCount,
-        extraAddRMRecords,
-        afCount,
-        extraAFRecords,
-        afMeta,
-        sec31: SEC31_STATE,
-        sec32: SEC32_STATE,
-        fields: {}
-      };
-      document.querySelectorAll('[data-tag]').forEach(el => {
-        const tag = el.getAttribute('data-tag');
-        if (tag) draft.fields[tag] = el.value;
-      });
-
-      const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
-      const caseNoSafe = (draft.fields.Case_No || 'Draft').replace(/[^a-zA-Z0-9_-]/g, '_');
-      if (typeof saveAs !== 'undefined') {
-        saveAs(blob, `ReportGenerator_Draft_${caseNoSafe}.json`);
-      }
-      showToast('Draft JSON saved.');
-    }
-
     function importDraftJSON(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -2203,21 +2347,6 @@
         }
       };
       reader.readAsText(file);
-    }
-
-    function exportTagValuesCSV() {
-      const payload = buildTagPayload();
-      const lines = ['MergeTag,Value'];
-      Object.entries(payload).forEach(([k, v]) => {
-        const tag = k.startsWith('MC_') ? `<${k}>` : `«${k}»`;
-        const escaped = `"${String(v || '').replace(/"/g, '""')}"`;
-        lines.push(`"${tag}",${escaped}`);
-      });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      if (typeof saveAs !== 'undefined') {
-        saveAs(blob, `Merge_Tags_${currentDistrict}_${currentReportType}.csv`);
-      }
-      showToast('Exported merge tags CSV.');
     }
 
     function resetAllFields() {
