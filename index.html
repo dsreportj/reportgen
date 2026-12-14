@@ -2513,8 +2513,6 @@
           if (!fileObj) return;
           let xml = fileObj.asText();
           if (fileName === 'word/document.xml') {
-            xml = pruneUnusedAFSectionsInDocxXml(xml);
-            xml = applyInspectionScheduleInDocxXml(xml);
             xml = applySectionCheckboxesInDocxXml(xml);
           }
           xml = replaceMergeTagsAcrossXml(xml, payload);
