@@ -840,7 +840,7 @@
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
                     <label for="urlTemplateDryCase" class="w-24 font-semibold text-sage-800 shrink-0">Dry Case URL:</label>
-                    <input type="url" id="urlTemplateDryCase" value="https://github.com/dsreportj/reportgen/blob/adc80e899f31bc5fe56132bb53999704ffa2c292/RYT_Dry%20with%20Add%20Mon.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                    <input type="url" id="urlTemplateDryCase" value="https://github.com/dsreportj/reportgen/blob/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                   </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -992,9 +992,9 @@
 
     let uploadedTemplateBuffer = null;
     let uploadedTemplateName = '';
-    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v3_';
+    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v4_';
 
-    const DEFAULT_DRY_CASE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/adc80e899f31bc5fe56132bb53999704ffa2c292/RYT_Dry%20with%20Add%20Mon.docx';
+    const DEFAULT_DRY_CASE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
 
     const GITHUB_TEMPLATE_URLS = {
       Positive: '',
@@ -1189,7 +1189,7 @@
       const dryEl = document.getElementById('urlTemplateDryCase');
       if (posEl) posEl.value = '';
       if (negEl) negEl.value = '';
-      if (dryEl) dryEl.value = 'https://github.com/dsreportj/reportgen/blob/adc80e899f31bc5fe56132bb53999704ffa2c292/RYT_Dry%20with%20Add%20Mon.docx';
+      if (dryEl) dryEl.value = 'https://github.com/dsreportj/reportgen/blob/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
 
       loadDefaultTemplateForType(currentReportType);
       showToast('Reset to default template links.');
@@ -2579,7 +2579,7 @@
 
       const dryUrlInput = document.getElementById('urlTemplateDryCase');
       if (dryUrlInput && !dryUrlInput.value) {
-        dryUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/adc80e899f31bc5fe56132bb53999704ffa2c292/RYT_Dry%20with%20Add%20Mon.docx';
+        dryUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
       }
 
       for (let i = 1; i <= 4; i++) {
