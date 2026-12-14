@@ -37,6 +37,8 @@
   <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
   <!-- 2. Docxtemplater -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.42.0/docxtemplater.js"></script>
+  <!-- 3. FileSaver -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <style>
     body {
       font-family: 'Inter', sans-serif;
@@ -827,6 +829,21 @@
                 </div>
               </div>
             </details>
+
+            <!-- Generate & Download .docx Action Bar -->
+            <div class="pt-3 border-t border-sage-100 flex flex-wrap items-center justify-between gap-3">
+              <p class="text-xs text-sage-600">
+                Merges all entered fields into the active Word template and downloads the <code class="bg-sage-100 px-1 rounded">.docx</code> report.
+              </p>
+              <button type="button" onclick="generateDocxReport()" class="px-5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Generate &amp; Download .docx</span>
+              </button>
+            </div>
           </div>
 
           <!-- Active Configuration Summary -->
@@ -1959,6 +1976,184 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&apos;');
+    }
+
+    function pruneUnusedAFSectionsInDocxXml(docXml) {
+      try {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(docXml, 'application/xml');
+        if (xmlDoc.getElementsByTagName('parsererror').length > 0) return docXml;
+
+        const body = xmlDoc.getElementsByTagName('w:body')[0];
+        if (!body) return docXml;
+
+        const unusedTags = [];
+        for (let i = afCount + 1; i <= 10; i++) {
+          unusedTags.push(`«AF${i}»`);
+          unusedTags.push(`<AF${i}>`);
+        }
+        if (unusedTags.length === 0) return docXml;
+
+        const containsUnusedAF = (text) => unusedTags.some(tag => text.includes(tag));
+
+        const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
+        tables.forEach(tbl => {
+          const tblText = tbl.textContent || '';
+          if (containsUnusedAF(tblText)) {
+            const hasActiveAF = Array.from({ length: afCount }, (_, idx) => [`«AF${idx + 1}»`, `<AF${idx + 1}>`])
+              .flat()
+              .some(activeTag => tblText.includes(activeTag));
+
+            if (!hasActiveAF) {
+              if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
+            } else {
+              const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+              let removingSubRows = false;
+              rows.forEach(tr => {
+                const rowText = tr.textContent || '';
+                const rowHasActive = Array.from({ length: afCount }, (_, idx) => [`«AF${idx + 1}»`, `<AF${idx + 1}>`])
+                  .flat()
+                  .some(activeTag => rowText.includes(activeTag));
+                const rowHasUnused = containsUnusedAF(rowText);
+
+                if (rowHasUnused) {
+                  removingSubRows = true;
+                  if (tr.parentNode) tr.parentNode.removeChild(tr);
+                } else if (rowHasActive || rowText.includes('All concerned areas')) {
+                  removingSubRows = false;
+                } else if (removingSubRows && (rowText.includes('Severity:') || rowText.includes('Symptom:'))) {
+                  if (tr.parentNode) tr.parentNode.removeChild(tr);
+                }
+              });
+            }
+          }
+        });
+
+        const children = Array.from(body.childNodes);
+        for (let idx = 0; idx < children.length; idx++) {
+          const node = children[idx];
+          if (node.nodeName !== 'w:p') continue;
+          const pText = node.textContent || '';
+          if (containsUnusedAF(pText)) {
+            if (node.parentNode) node.parentNode.removeChild(node);
+          }
+        }
+
+        return new XMLSerializer().serializeToString(xmlDoc);
+      } catch (e) {
+        console.warn('pruneUnusedAFSectionsInDocxXml warning:', e);
+        return docXml;
+      }
+    }
+
+    function applyInspectionScheduleInDocxXml(docXml) {
+      try {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(docXml, 'application/xml');
+        if (xmlDoc.getElementsByTagName('parsererror').length > 0) return docXml;
+
+        const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
+        tables.forEach(tbl => {
+          const tblText = tbl.textContent || '';
+          if (!tblText.includes('M_1st_Date') && !tblText.includes('ARM_Date')) return;
+
+          const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+          if (rows.length === 0) return;
+
+          const headerCells = Array.from(rows[0].getElementsByTagName('w:tc'));
+          const addRmColIndices = [];
+          headerCells.forEach((tc, idx) => {
+            const txt = (tc.textContent || '').toLowerCase();
+            if (txt.includes('add rm') || txt.includes('additional')) {
+              addRmColIndices.push(idx);
+            }
+          });
+
+          if (!includeAddRM && addRmColIndices.length > 0) {
+            rows.forEach(tr => {
+              const cells = Array.from(tr.getElementsByTagName('w:tc'));
+              for (let i = addRmColIndices.length - 1; i >= 0; i--) {
+                const colIdx = addRmColIndices[i];
+                if (cells[colIdx] && cells[colIdx].parentNode) {
+                  cells[colIdx].parentNode.removeChild(cells[colIdx]);
+                }
+              }
+            });
+          }
+        });
+
+        return new XMLSerializer().serializeToString(xmlDoc);
+      } catch (e) {
+        console.warn('applyInspectionScheduleInDocxXml warning:', e);
+        return docXml;
+      }
+    }
+
+    function replaceMergeTagsAcrossXml(xmlStr, payload) {
+      let updated = xmlStr;
+      Object.entries(payload).forEach(([key, val]) => {
+        const safeVal = escapeXml(val);
+        const guillemetRegex = new RegExp(`«\\s*${key}\\s*»`, 'g');
+        const angleRegex = new RegExp(`&lt;\\s*${key}\\s*&gt;`, 'g');
+        updated = updated.replace(guillemetRegex, safeVal).replace(angleRegex, safeVal);
+      });
+      return updated;
+    }
+
+    function generateDocxReport() {
+      try {
+        if (typeof PizZip === 'undefined') {
+          showToast('PizZip library is still loading. Please try again in a moment.', 'error');
+          return;
+        }
+
+        const buffer = uploadedTemplateBuffer || buildBuiltInDefaultTemplateBuffer(currentReportType);
+        const zip = new PizZip(buffer);
+        const payload = buildTagPayload();
+
+        const xmlTargets = Object.keys(zip.files).filter(
+          name => /^word\/(document|header\d*|footer\d*)\.xml$/.test(name)
+        );
+
+        xmlTargets.forEach(fileName => {
+          const fileObj = zip.file(fileName);
+          if (!fileObj) return;
+          let xml = fileObj.asText();
+          if (fileName === 'word/document.xml') {
+            xml = pruneUnusedAFSectionsInDocxXml(xml);
+            xml = applyInspectionScheduleInDocxXml(xml);
+          }
+          xml = replaceMergeTagsAcrossXml(xml, payload);
+          zip.file(fileName, xml);
+        });
+
+        const outBlob = zip.generate({
+          type: 'blob',
+          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        });
+
+        const safeCaseNo = (payload.Case_No || 'Draft').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeType = currentReportType.replace(/\s+/g, '_');
+        const filename = `${currentDistrict}_${safeCaseNo}_${safeType}_Report.docx`;
+
+        if (typeof saveAs !== 'undefined') {
+          saveAs(outBlob, filename);
+        } else {
+          const url = URL.createObjectURL(outBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        showToast(`Downloaded "${filename}".`);
+      } catch (err) {
+        console.error('Error generating .docx report:', err);
+        showToast('Error generating .docx report.', 'error');
+      }
     }
 
     function loadSampleData() {
