@@ -344,1138 +344,105 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <!-- 1st Inspection -->
-              <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-sage-800">1st Inspection • Initial Assessment</span>
-                  <span class="text-[11px] text-sage-600">Affected Premises</span>
+            <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-sage-800">1st Inspection • Initial Assessment</span>
+                <span class="text-[11px] text-sage-600">Affected Premises</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («M_1st_Date»)</label>
+                  <input type="date" data-tag="M_1st_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («M_1st_Time»)</label>
+                  <input type="text" data-tag="M_1st_Time" placeholder="10:30" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_1st_time&gt;)</label>
+                  <input type="text" data-tag="MC_1st_time" oninput="syncMCTimeFrom1st(this.value)" placeholder="10:45" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                </div>
+              </div>
+            </div>
+
+            <!-- 2nd Inspection -->
+            <div id="inspCard-2nd" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-sage-700">2nd Inspection • PT / ST</span>
+                <span class="text-[11px] text-sage-600">Suspected Premises</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («PT_Date»)</label>
+                  <input type="date" data-tag="PT_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («PT_Time»)</label>
+                  <input type="text" data-tag="PT_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Additional Inspection (Add RM) -->
+            <div id="inspCard-addrm" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="toggleAddRMCheckbox" onchange="toggleAddRM(this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+                  <span class="text-xs font-bold text-amber-800">Include Add RM (Additional Inspection)</span>
+                </label>
+                <div id="addRMQtyWrapper" class="hidden flex items-center gap-1.5">
+                  <label for="addRMQtyInput" class="text-[11px] font-semibold text-sage-700">Qty:</label>
+                  <input type="number" id="addRMQtyInput" min="1" max="10" value="1" oninput="setAddRMCount(this.value)" class="w-14 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-bold text-center text-amber-800">
+                </div>
+              </div>
+              <div id="addRMFieldsWrapper" class="hidden space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+                  <span id="addRMPrimaryOrdinal" class="font-semibold">3rd Inspection • Add RM #1</span>
+                  <span>Affected Premises</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                   <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («M_1st_Date»)</label>
-                    <input type="date" data-tag="M_1st_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («ARM_Date»)</label>
+                    <input type="date" data-tag="ARM_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                   </div>
                   <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («M_1st_Time»)</label>
-                    <input type="text" data-tag="M_1st_Time" placeholder="10:30" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («ARM_Time»)</label>
+                    <input type="text" data-tag="ARM_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                   </div>
                   <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_1st_time&gt;)</label>
-                    <input type="text" data-tag="MC_1st_time" placeholder="10:45" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_ARM_time&gt;)</label>
+                    <input type="text" data-tag="MC_ARM_time" oninput="syncARMMCTimeFromSchedule(this.value)" placeholder="11:15" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                   </div>
                 </div>
+                <!-- Dynamic container for Add RM #2, #3... -->
+                <div id="extraAddRMContainer" class="space-y-2"></div>
               </div>
-
-              <!-- 2nd Inspection -->
-              <div id="inspCard-2nd" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-sage-700">2nd Inspection • PT / ST</span>
-                  <span class="text-[11px] text-sage-600">Suspected Premises</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («PT_Date»)</label>
-                    <input type="date" data-tag="PT_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («PT_Time»)</label>
-                    <input type="text" data-tag="PT_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-                  </div>
-                </div>
-              </div>
-
-              <!-- Optional Additional Inspection (Add RM) -->
-              <div id="inspCard-addrm" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" id="toggleAddRMCheckbox" onchange="toggleAddRM(this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
-                    <span class="text-xs font-bold text-amber-800">Include Add RM (Additional Inspection)</span>
-                  </label>
-                  <div id="addRMQtyWrapper" class="hidden flex items-center gap-1.5">
-                    <label for="addRMQtyInput" class="text-[11px] font-semibold text-sage-700">Qty:</label>
-                    <input type="number" id="addRMQtyInput" min="1" max="10" value="1" oninput="setAddRMCount(this.value)" class="w-14 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-bold text-center text-amber-800">
-                  </div>
-                </div>
-                <div id="addRMFieldsWrapper" class="hidden space-y-2.5">
-                  <div class="flex items-center justify-between text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-                    <span id="addRMPrimaryOrdinal" class="font-semibold">3rd Inspection • Add RM #1</span>
-                    <span>Affected Premises</span>
-                  </div>
-                  <div class="grid grid-cols-3 gap-2">
-                    <div>
-                      <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («ARM_Date»)</label>
-                      <input type="date" data-tag="ARM_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
-                    </div>
-                    <div>
-                      <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («ARM_Time»)</label>
-                      <input type="text" data-tag="ARM_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
-                    </div>
-                    <div>
-                      <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_ARM_time&gt;)</label>
-                      <input type="text" data-tag="MC_ARM_time" placeholder="11:15" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
-                    </div>
-                  </div>
-                  <div id="extraAddRMContainer" class="space-y-2"></div>
-                </div>
-                <p id="addRMOffHint" class="text-[11px] text-sage-600">
-                  Unchecked: Add RM column and sections will be automatically removed from the report.
-                </p>
-              </div>
-
-              <!-- Final Inspection: Result Monitoring (RM) -->
-              <div id="inspCard-rm" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span id="rmCardOrdinalTitle" class="text-xs font-bold text-sage-800">3rd Inspection • MC Monitoring (RM)</span>
-                  <span class="text-[11px] text-sage-600">Affected Premises</span>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                  <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («RM_Date»)</label>
-                    <input type="date" data-tag="RM_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («RM_Time»)</label>
-                    <input type="text" data-tag="RM_Time" placeholder="11:30" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_RM_time&gt;)</label>
-                    <input type="text" data-tag="MC_RM_time" placeholder="11:45" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Testing Quantities (Schedule of Rates) -->
-          <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
-            <h3 class="text-sm font-bold text-sage-950 border-b border-sage-100 pb-2">Testing Quantities to be Claimed</h3>
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-sage-800">Item (a) Initial Assessment («A»)</label>
-                <input type="number" min="0" data-tag="A" value="1" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-sage-800">Item (b) Add MC Monitoring («B»)</label>
-                <input type="number" min="0" data-tag="B" id="qtyItemB" value="0" oninput="syncAddRMFromItemB(this.value)" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-sage-800">Item (c1) Spraying Test («C1»)</label>
-                <input type="number" min="0" data-tag="C1" value="1" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-sage-800">Item (c2) Color Water Test («C2»)</label>
-                <input type="number" min="0" data-tag="C2" value="0" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-sage-800">Item (d) Ponding Test («D»)</label>
-                <input type="number" min="0" data-tag="D" value="1" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
-              </div>
-            </div>
-            <p class="text-[11px] text-sage-600 pt-1 border-t border-sage-100">
-              Items E–I and Abortive Visits default to 0 in the template.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 2: SEEPAGE & INVESTIGATION ==================== -->
-      <section id="panel-tab2" class="tab-panel hidden space-y-6">
-        <!-- Section 2: Seepage Locations (AF1 - AFn) -->
-        <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sage-100 pb-3">
-            <div>
-              <h3 class="text-sm font-bold text-sage-950">Section 2: Initial Assessment — Seepage Locations (AF)</h3>
-              <p class="text-xs text-sage-600">Standard 1 location (AF1). Increase count to add AF2, AF3, AF4, or AF5+ rows/sections in Word.</p>
-            </div>
-            <div class="flex items-center gap-2 bg-sage-50 px-3 py-1.5 rounded-xl border border-sage-200">
-              <label for="afCountInput" class="text-xs font-semibold text-sage-800">No. of AF Locations:</label>
-              <input type="number" id="afCountInput" min="1" max="10" value="1" oninput="setAFCount(this.value)" class="w-16 rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs font-bold text-center text-sage-800">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- AF1 -->
-            <div id="afCard-1" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 1 («AF1»)</label>
-              <input type="text" data-tag="AF1" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bathroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
-                <div>
-                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
-                  <div class="space-y-1">
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_1" value="<35" onchange="updateAFMeta(1, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_1" value="35-80" checked onchange="updateAFMeta(1, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_1" value=">80" onchange="updateAFMeta(1, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
-                  </div>
-                </div>
-                <div>
-                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
-                  <div class="space-y-1">
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_1" value="dripping" onchange="updateAFMeta(1, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_1" value="no_dripping" checked onchange="updateAFMeta(1, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_1" value="droplet" onchange="updateAFMeta(1, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- AF2 -->
-            <div id="afCard-2" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 2 («AF2»)</label>
-              <input type="text" data-tag="AF2" oninput="syncAFOptionsInSec3()" placeholder="e.g., Kitchen Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
-                <div>
-                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
-                  <div class="space-y-1">
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_2" value="<35" onchange="updateAFMeta(2, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_2" value="35-80" checked onchange="updateAFMeta(2, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_2" value=">80" onchange="updateAFMeta(2, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
-                  </div>
-                </div>
-                <div>
-                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
-                  <div class="space-y-1">
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_2" value="dripping" onchange="updateAFMeta(2, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_2" value="no_dripping" checked onchange="updateAFMeta(2, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_2" value="droplet" onchange="updateAFMeta(2, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- AF3 -->
-            <div id="afCard-3" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 3 («AF3»)</label>
-              <input type="text" data-tag="AF3" oninput="syncAFOptionsInSec3()" placeholder="e.g., Living Room Wall" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
-                <div>
-                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
-                  <div class="space-y-1">
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_3" value="<35" onchange="updateAFMeta(3, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_3" value="35-80" checked onchange="updateAFMeta(3, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_3" value=">80" onchange="updateAFMeta(3, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
-                  </div>
-                </div>
-                <div>
-                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
-                  <div class="space-y-1">
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_3" value="dripping" onchange="updateAFMeta(3, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_3" value="no_dripping" checked onchange="updateAFMeta(3, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_3" value="droplet" onchange="updateAFMeta(3, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- AF4 -->
-            <div id="afCard-4" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 4 («AF4»)</label>
-              <input type="text" data-tag="AF4" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bedroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
-                <div>
-                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
-                  <div class="space-y-1">
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_4" value="<35" onchange="updateAFMeta(4, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_4" value="35-80" checked onchange="updateAFMeta(4, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_4" value=">80" onchange="updateAFMeta(4, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
-                  </div>
-                </div>
-                <div>
-                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
-                  <div class="space-y-1">
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_4" value="dripping" onchange="updateAFMeta(4, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_4" value="no_dripping" checked onchange="updateAFMeta(4, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
-                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_4" value="droplet" onchange="updateAFMeta(4, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="extraAFContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </div>
-
-        <!-- Section 3: Detailed Investigation Notes & Dyes -->
-        <div id="detailedInvestigationCard" class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sage-100 pb-3">
-            <div>
-              <h3 class="text-sm font-bold text-sage-950">Section 3.1: Record of Ponding Test (PT) / Spraying Test (ST)</h3>
-              <p class="text-xs text-sage-600">Select tested areas below. Unselected areas and unused bathroom rows are automatically removed from the generated Word report.</p>
-            </div>
-            <span id="ceaseSec3Hint" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-              Dry Case Mode: MC &lt; 35%
-            </span>
-          </div>
-
-          <!-- Area Selection Checkboxes -->
-          <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-3">
-            <div class="flex flex-wrap items-center gap-4">
-              <span class="text-xs font-bold text-sage-800">Areas Tested:</span>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
-                <input type="checkbox" id="sec31AreaBathroom" checked onchange="toggleSec31Area('bathroom', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
-                <span>Bathroom</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
-                <input type="checkbox" id="sec31AreaKitchen" onchange="toggleSec31Area('kitchen', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
-                <span>Kitchen</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
-                <input type="checkbox" id="sec31AreaBalcony" onchange="toggleSec31Area('balcony', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
-                <span>Balcony</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
-                <input type="checkbox" id="sec31AreaOther" onchange="toggleSec31Area('other', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
-                <span>Other Areas</span>
-              </label>
-            </div>
-
-            <!-- Bathroom Configuration -->
-            <div id="sec31BathroomConfig" class="pt-2.5 border-t border-sage-200/80 space-y-2.5">
-              <div class="flex flex-wrap items-center gap-4">
-                <span class="text-xs font-semibold text-sage-800">Number of Bathrooms:</span>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-sage-800">
-                  <input type="radio" name="sec31BathCount" value="1" checked onchange="setSec31BathroomCount(1)" class="text-sage-700">
-                  <span>1 Bathroom (Title: <strong>Bathroom</strong>)</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-sage-800">
-                  <input type="radio" name="sec31BathCount" value="2" onchange="setSec31BathroomCount(2)" class="text-sage-700">
-                  <span>2 Bathrooms (Titles: <strong>Master Bathroom</strong> &amp; <strong>Guest Bathroom</strong>)</span>
-                </label>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="p-2.5 rounded-lg border border-sage-200 bg-white flex flex-wrap items-center justify-between gap-2">
-                  <span id="sec31Bath1TitleLabel" class="text-xs font-bold text-sage-900">Bathroom Fixture:</span>
-                  <div class="flex items-center gap-3 text-xs">
-                    <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input type="radio" name="sec31Bath1Fixture" value="shower" checked onchange="setSec31BathroomFixture(0, 'shower')" class="text-sage-700">
-                      <span>Shower Area (PT + ST)</span>
-                    </label>
-                    <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input type="radio" name="sec31Bath1Fixture" value="bathtub" onchange="setSec31BathroomFixture(0, 'bathtub')" class="text-sage-700">
-                      <span>Bathtub (ST)</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div id="sec31Bath2ConfigCard" class="hidden p-2.5 rounded-lg border border-sage-200 bg-white flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-sage-900">Guest Bathroom Fixture:</span>
-                  <div class="flex items-center gap-3 text-xs">
-                    <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input type="radio" name="sec31Bath2Fixture" value="shower" checked onchange="setSec31BathroomFixture(1, 'shower')" class="text-sage-700">
-                      <span>Shower Area (PT + ST)</span>
-                    </label>
-                    <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input type="radio" name="sec31Bath2Fixture" value="bathtub" onchange="setSec31BathroomFixture(1, 'bathtub')" class="text-sage-700">
-                      <span>Bathtub (ST)</span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Other Areas Custom Name Input -->
-            <div id="sec31OtherAreaConfig" class="hidden pt-2.5 border-t border-sage-200/80 flex flex-wrap items-center gap-2">
-              <label for="sec31OtherAreaName" class="text-xs font-semibold text-sage-800">Specify Other Area Name:</label>
-              <input type="text" id="sec31OtherAreaName" oninput="updateSec31OtherAreaName(this.value)" placeholder="e.g., Flat Roof / Utility Platform" class="flex-1 min-w-[200px] rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
-            </div>
-          </div>
-
-          <div class="overflow-x-auto border border-sage-200 rounded-xl">
-            <table class="min-w-full divide-y divide-sage-200 text-xs">
-              <thead class="bg-sage-50">
-                <tr>
-                  <th class="px-3 py-2 text-left font-bold text-sage-800">Area</th>
-                  <th class="px-3 py-2 text-left font-bold text-sage-800">Test Location (Suspected Premises)</th>
-                  <th class="px-3 py-2 text-left font-bold text-sage-800">Dye Used</th>
-                  <th class="px-3 py-2 text-left font-bold text-sage-800">Sign Noted on Affected Premises</th>
-                </tr>
-              </thead>
-              <tbody id="sec31TestRowsTbody" class="divide-y divide-sage-100 bg-white"></tbody>
-            </table>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div>
-              <label class="block text-xs font-semibold text-sage-800 mb-1">Test Summary &amp; Dye Observation Notes</label>
-              <textarea id="invSummaryNote" rows="3" placeholder="e.g., Ponding test with FS* at bathroom floor slab and spraying test with SRB at shower wall..." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-sage-800 mb-1">Section 3.5 / 2.5 Conclusion Statement</label>
-              <textarea id="invConclusionText" rows="3" placeholder="e.g., Water infiltration through the bathroom floor slab of Suspected Premises to Affected Premises is identified." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
-            </div>
-          </div>
-
-          <!-- Section 3.2: Analytical Report from Government Laboratory Hong Kong -->
-          <div class="pt-4 border-t border-sage-200 space-y-3">
-            <div>
-              <h4 class="text-sm font-bold text-sage-950">Section 3.2: Analytical Report from Government Laboratory Hong Kong</h4>
-              <p class="text-xs text-sage-600">Select whether a Government Laboratory analytical report is included and specify any detected dye colour(s).</p>
-            </div>
-
-            <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-3">
-              <div class="flex flex-wrap items-center gap-4">
-                <span class="text-xs font-bold text-sage-900">Lab Report?</span>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
-                  <input type="radio" name="sec32LabReport" value="No" checked onchange="setSec32LabReport('No')" class="text-sage-700">
-                  <span>No</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
-                  <input type="radio" name="sec32LabReport" value="Yes" onchange="setSec32LabReport('Yes')" class="text-sage-700">
-                  <span>Yes</span>
-                </label>
-              </div>
-
-              <div id="sec32ColourQuestionWrapper" class="hidden pt-2.5 border-t border-sage-200/80 space-y-3">
-                <div class="flex flex-wrap items-center gap-4">
-                  <span class="text-xs font-bold text-sage-900">Colour?</span>
-                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
-                    <input type="radio" name="sec32HasColour" value="No" checked onchange="setSec32HasColour('No')" class="text-sage-700">
-                    <span>No <span class="font-normal text-sage-600">(Yes, without color dye detected)</span></span>
-                  </label>
-                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
-                    <input type="radio" name="sec32HasColour" value="Yes" onchange="setSec32HasColour('Yes')" class="text-sage-700">
-                    <span>Yes <span class="font-normal text-sage-600">(Yes, with color dye detected)</span></span>
-                  </label>
-                </div>
-
-                <div id="sec32ColourPickerWrapper" class="hidden p-3 rounded-lg border border-sage-200 bg-white space-y-2">
-                  <span class="block text-xs font-semibold text-sage-800">Choose Colour(s) (select one or more):</span>
-                  <div id="sec32ColourCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Reminder Banner -->
-        <div class="p-4 rounded-2xl border border-sage-300 bg-sage-100/70 flex items-start gap-3">
-          <div class="w-8 h-8 rounded-lg bg-sage-700 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
-            INFO
-          </div>
-          <div class="text-xs text-sage-800 space-y-1">
-            <p class="font-bold text-sage-950">Sections 4, 5 &amp; 6 Spaces Preserved Automatically</p>
-            <p>
-              Layout plan placeholders, record photo slots, and Moisture Content tables are automatically kept blank and scaled to your selected <strong>AF location count</strong> and <strong>Add RM inspections</strong> so you can attach your photos and MC readings directly in Microsoft Word.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 3: PREVIEW & RULES ==================== -->
-      <section id="panel-tab3" class="tab-panel hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Template Configuration -->
-          <div class="lg:col-span-2 bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
-            <div class="border-b border-sage-100 pb-3">
-              <h3 class="text-sm font-bold text-sage-950">Word Template Configuration (.docx)</h3>
-              <p class="text-xs text-sage-600 mt-0.5">
-                Active template (<span id="expectedTemplateHint" class="font-semibold text-sage-800">RYT_Dry with Add Mon.docx</span>) is loaded automatically. You can optionally replace the saved default template below.
+              <p id="addRMOffHint" class="text-[11px] text-sage-600">
+                Unchecked: Add RM column and sections will be automatically removed from the generated report.
               </p>
             </div>
 
-            <div class="p-4 rounded-2xl border border-sage-200 bg-sage-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="space-y-0.5">
-                <p class="text-xs font-medium text-sage-800" id="templateStatusText">Active Default Template: <strong class="text-sage-800">RYT_Dry with Add Mon.docx</strong></p>
-                <p class="text-[11px] text-sage-600">Any uploaded .docx or configured URL is saved automatically in your browser as the default for this report type.</p>
+            <!-- Final Inspection: Result Monitoring (RM) -->
+            <div id="inspCard-rm" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span id="rmCardOrdinalTitle" class="text-xs font-bold text-sage-800">3rd Inspection • MC Monitoring (RM)</span>
+                <span class="text-[11px] text-sage-600">Affected Premises</span>
               </div>
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-sage-300 text-xs font-semibold text-sage-900 hover:bg-sage-100 shadow-sm cursor-pointer transition">
-                  <span>Replace Default (.docx)</span>
-                  <input type="file" accept=".docx" onchange="handleTemplateUpload(event)" class="hidden">
-                </label>
-                <button type="button" id="clearCustomTemplateBtn" onclick="clearSavedDefaultTemplate()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium transition">
-                  Restore Default
-                </button>
-              </div>
-            </div>
-
-            <!-- Template URLs -->
-            <details class="rounded-2xl border border-sage-200 bg-white p-3.5 group">
-              <summary class="text-xs font-bold text-sage-900 cursor-pointer select-none flex items-center justify-between">
-                <span>Template URLs (Positive / Negative / Dry Case)</span>
-                <span class="text-[11px] font-medium text-sage-600 group-open:hidden">Configure URLs</span>
-              </summary>
-              <div class="mt-3 pt-3 border-t border-sage-100 space-y-2.5 text-xs">
-                <div class="grid grid-cols-1 gap-2">
-                  <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
-                    <label for="urlTemplatePositive" class="w-20 font-semibold text-sage-800 shrink-0">Positive:</label>
-                    <input type="url" id="urlTemplatePositive" placeholder="https://github.com/.../Positive.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
-                  </div>
-                  <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
-                    <label for="urlTemplateNegative" class="w-20 font-semibold text-sage-800 shrink-0">Negative:</label>
-                    <input type="url" id="urlTemplateNegative" placeholder="https://github.com/.../Negative.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
-                  </div>
-                  <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
-                    <label for="urlTemplateDryCase" class="w-20 font-semibold text-sage-800 shrink-0">Dry Case:</label>
-                    <input type="url" id="urlTemplateDryCase" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
-                  </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («RM_Date»)</label>
+                  <input type="date" data-tag="RM_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                 </div>
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="button" onclick="saveAndFetchTemplateUrls()" class="px-3.5 py-1.5 rounded-lg bg-sage-700 hover:bg-sage-800 text-white font-semibold transition">
-                    Save &amp; Fetch Links
-                  </button>
-                  <button type="button" onclick="clearSavedTemplateUrls()" class="px-3 py-1.5 rounded-lg bg-sage-100 hover:bg-sage-200 text-sage-800 font-medium transition">
-                    Reset Links
-                  </button>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («RM_Time»)</label>
+                  <input type="text" data-tag="RM_Time" placeholder="11:30" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_RM_time&gt;)</label>
+                  <input type="text" data-tag="MC_RM_time" placeholder="11:45" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                 </div>
               </div>
-            </details>
-          </div>
-
-          <!-- Active Configuration Summary -->
-          <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-3">
-            <h3 class="text-sm font-bold text-sage-950 border-b border-sage-100 pb-2">Active Generation Rules</h3>
-            <ul class="text-xs text-sage-700 space-y-2">
-              <li class="flex items-center justify-between">
-                <span>District &amp; Contract:</span>
-                <span id="summaryRuleDistrict" class="font-mono font-bold text-sage-800">RYT (5ON123)</span>
-              </li>
-              <li class="flex items-center justify-between">
-                <span>Report Type:</span>
-                <span id="summaryRuleType" class="font-bold text-sage-800">Dry Case</span>
-              </li>
-              <li class="flex items-center justify-between">
-                <span>Add RM Columns:</span>
-                <span id="summaryRuleAddRM" class="font-semibold text-sage-900">Excluded (0)</span>
-              </li>
-              <li class="flex items-center justify-between">
-                <span>AF Locations:</span>
-                <span id="summaryRuleAF" class="font-semibold text-sage-900">1 (AF1)</span>
-              </li>
-              <li class="flex items-center justify-between">
-                <span>MC &amp; Photo Spaces:</span>
-                <span class="font-semibold text-sage-900">Kept Blank for Attachment</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- Live Merge Tags Preview Table -->
-        <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between border-b border-sage-100 pb-2">
-            <h3 class="text-sm font-bold text-sage-950">Live Merge Tag Values Preview</h3>
-            <span class="text-xs text-sage-600">All «Tag» placeholders ready for Word replacement</span>
-          </div>
-          <div class="overflow-x-auto max-h-96">
-            <table class="min-w-full divide-y divide-sage-200 text-xs">
-              <thead class="bg-sage-50 sticky top-0">
-                <tr>
-                  <th class="px-3 py-2 text-left font-bold text-sage-800">Merge Tag</th>
-                  <th class="px-3 py-2 text-left font-bold text-sage-800">Current Value</th>
-                </tr>
-              </thead>
-              <tbody id="tagPreviewTbody" class="divide-y divide-sage-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-    </main>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
-
-  <script>
-    // =========================================================================
-    // 1. GLOBAL STATE & TEMPLATE CONFIGURATION
-    // =========================================================================
-    const DISTRICT_CONFIG = {
-      RYT: { label: 'RYT', contractCode: '5ON123', office: 'BD/FEHD Joint Office' },
-      RKT: { label: 'RKT', contractCode: '5ON123', office: 'BD/FEHD Joint Office' }
-    };
-
-    const DYE_OPTIONS = [
-      'SRB', 'BS', 'EY*', 'FS*', 'OII', 'RB', 'RWT',
-      'Allura Red AC', 'Fast Green FCF', 'Brilliant Blue FCF', 'Erythrosin B'
-    ];
-
-    let currentDistrict = 'RYT';
-    let currentContractCode = '5ON123';
-    let currentReportType = 'Dry Case';
-    let currentTab = 'tab1';
-
-    let includeAddRM = false;
-    let addRMCount = 1;
-    let extraAddRMRecords = [];
-
-    let afCount = 1;
-    let extraAFRecords = [];
-    const afMeta = {
-      1: { severity: '<35', symptom: 'no_dripping' },
-      2: { severity: '<35', symptom: 'no_dripping' },
-      3: { severity: '<35', symptom: 'no_dripping' },
-      4: { severity: '<35', symptom: 'no_dripping' }
-    };
-
-    const SEC31_STATE = {
-      areas: {
-        bathroom: true,
-        kitchen: false,
-        balcony: false,
-        other: false
-      },
-      bathroomCount: 1,
-      otherAreaName: '',
-      bathrooms: [
-        {
-          fixture: 'shower',
-          showerRow: { dye: '', sign: 'No', afKey: 'AF1' },
-          bathtubRow: { dye: '', sign: 'No', afKey: 'AF1' },
-          floorRow: { dye: '', sign: 'No', afKey: 'AF1' }
-        },
-        {
-          fixture: 'shower',
-          showerRow: { dye: '', sign: 'No', afKey: 'AF1' },
-          bathtubRow: { dye: '', sign: 'No', afKey: 'AF1' },
-          floorRow: { dye: '', sign: 'No', afKey: 'AF1' }
-        }
-      ],
-      kitchenRow: { dye: '', sign: 'No', afKey: 'AF1' },
-      balconyRow: { dye: '', sign: 'No', afKey: 'AF1' },
-      otherRow: { dye: '', sign: 'No', afKey: 'AF1' }
-    };
-
-    const SEC32_STATE = {
-      hasLabReport: false,
-      hasColour: false,
-      selectedColours: []
-    };
-
-    let uploadedTemplateBuffer = null;
-    let uploadedTemplateName = '';
-    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ssp_pt_default_docx_v3_';
-
-    // Purge any legacy cached template entries from earlier versions
-    (function purgeOldCachedTemplates() {
-      try {
-        Object.keys(localStorage).forEach(k => {
-          if (k.startsWith('ssp_pt_default_docx_v1_') || k.startsWith('ssp_pt_default_docx_v2_')) {
-            localStorage.removeItem(k);
-          }
-        });
-      } catch (e) {
-        console.warn('Could not clear legacy template storage:', e);
-      }
-    })();
-
-    const DEFAULT_GITHUB_URLS = {
-      Positive: '',
-      Negative: '',
-      'Dry Case': 'https://github.com/dsreportj/reportgen/blob/bea586ccee647526e80bf07f849ac9cc16b01b88/RYT_Dry%20with%20Add%20Mon.docx'
-    };
-
-    let activeTemplateUrls = { ...DEFAULT_GITHUB_URLS };
-    const templateCacheByType = {};
-    let activeTemplateLoadId = 0;
-
-    function getDefaultTemplateFileName(type) {
-      if (type === 'Dry Case') return 'RYT_Dry with Add Mon.docx';
-      return `SSP PT Report Template ${type}.docx`;
-    }
-
-    function getTemplateUrlInputId(type) {
-      return type === 'Dry Case' ? 'urlTemplateDryCase' : `urlTemplate${type}`;
-    }
-
-    function toRawDownloadUrl(url) {
-      if (!url) return '';
-      const trimmed = url.trim();
-      if (trimmed.includes('github.com/') && trimmed.includes('/blob/')) {
-        return trimmed
-          .replace('https://github.com/', 'https://raw.githubusercontent.com/')
-          .replace('/blob/', '/');
-      }
-      if (trimmed.includes('dropbox.com/')) {
-        return trimmed.replace(/([?&])dl=0\b/, '$1dl=1');
-      }
-      return trimmed;
-    }
-
-    function arrayBufferToBase64(buffer) {
-      const bytes = new Uint8Array(buffer);
-      let binary = '';
-      for (let i = 0; i < bytes.byteLength; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      return btoa(binary);
-    }
-
-    function base64ToArrayBuffer(base64) {
-      const binary = atob(base64);
-      const len = binary.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      return bytes.buffer;
-    }
-
-    function buildBuiltInDefaultTemplateBuffer(type) {
-      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
-</Types>`;
-
-      const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
-</Relationships>`;
-
-      const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-  <w:body>
-    <w:p><w:r><w:t>Water Seepage Investigation Report (${escapeXml(type)}) — Agreement No. «Agreement_No»</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Case No.: «Case_No» | Consultant Ref.: «Consultant_No» | JO Ref.: «JO_Ref» | Date: «Check_Date» | TO: &lt;TO&gt; | Tel: &lt;Tel&gt;</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Affected Premises (CP): «CP_Address» («CP_Usage») | Contact: «CP_Name» («CP_Tel»)</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Suspected Premises (UCP): «UCP_Address» («UCP_Usage») | Contact: «UCP_Name» («UCP_Tel»)</w:t></w:r></w:p>
-    <w:p><w:r><w:t>1.2 Date of Investigation</w:t></w:r></w:p>
-    <w:tbl>
-      <w:tr>
-        <w:tc><w:p><w:r><w:t>Inspection</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>1st Inspection</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>2nd Inspection</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>3rd Inspection (Add RM)</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>4th Inspection (RM)</w:t></w:r></w:p></w:tc>
-      </w:tr>
-      <w:tr>
-        <w:tc><w:p><w:r><w:t>Date</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>«M_1st_Date»</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>«PT_Date»</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>«ARM_Date»</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>«RM_Date»</w:t></w:r></w:p></w:tc>
-      </w:tr>
-      <w:tr>
-        <w:tc><w:p><w:r><w:t>Time</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>«M_1st_Time» (&lt;MC_1st_time&gt;)</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>«PT_Time»</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>«ARM_Time» (&lt;MC_ARM_time&gt;)</w:t></w:r></w:p></w:tc>
-        <w:tc><w:p><w:r><w:t>«RM_Time» (&lt;MC_RM_time&gt;)</w:t></w:r></w:p></w:tc>
-      </w:tr>
-    </w:tbl>
-    <w:p><w:r><w:t>Quantities: (a) «A» | (b) «B» | (c1) «C1» | (c2) «C2» | (d) «D»</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Section 2 — Seepage Location AF1: «AF1» — Severity:  MC &lt; 35%  ☐ 35% &lt;= MC &lt;= 80%  ☐ MC &gt; 80% | Symptom:  no dripping  ☐ water dripping  ☐ water droplet</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Section 2 — Seepage Location AF2: «AF2» — Severity:  MC &lt; 35%  ☐ 35% &lt;= MC &lt;= 80%  ☐ MC &gt; 80% | Symptom:  no dripping  ☐ water dripping  ☐ water droplet</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Section 2 — Seepage Location AF3: «AF3» — Severity:  MC &lt; 35%  ☐ 35% &lt;= MC &lt;= 80%  ☐ MC &gt; 80% | Symptom:  no dripping  ☐ water dripping  ☐ water droplet</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Section 2 — Seepage Location AF4: «AF4» — Severity:  MC &lt; 35%  ☐ 35% &lt;= MC &lt;= 80%  ☐ MC &gt; 80% | Symptom:  no dripping  ☐ water dripping  ☐ water droplet</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Section 3.2 — Lab Report:  No  ☐ Yes, without color dye detected  ☐ Yes, with color dye detected</w:t></w:r></w:p>
-  </w:body>
-</w:document>`;
-
-      const zip = new PizZip();
-      zip.file('[Content_Types].xml', contentTypesXml);
-      zip.file('_rels/.rels', relsXml);
-      zip.file('word/document.xml', docXml);
-      return zip.generate({ type: 'arraybuffer' });
-    }
-
-    async function loadDefaultTemplateForType(type) {
-      const loadId = ++activeTemplateLoadId;
-      const storageKey = `${DEFAULT_TEMPLATE_STORAGE_PREFIX}${type}`;
-      const statusEl = document.getElementById('templateStatusText');
-      const clearBtn = document.getElementById('clearCustomTemplateBtn');
-      const defaultFileName = getDefaultTemplateFileName(type);
-
-      // 1. Check user-uploaded template saved in localStorage
-      try {
-        const savedRaw = localStorage.getItem(storageKey);
-        if (savedRaw) {
-          const parsed = JSON.parse(savedRaw);
-          if (parsed && parsed.base64) {
-            uploadedTemplateBuffer = base64ToArrayBuffer(parsed.base64);
-            uploadedTemplateName = parsed.name || defaultFileName;
-            if (statusEl) {
-              statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(uploadedTemplateName)}</strong> <span class="text-[11px] text-sage-600">(Custom saved in browser)</span>`;
-            }
-            if (clearBtn) clearBtn.classList.remove('hidden');
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn('Could not read saved template from localStorage:', e);
-      }
-
-      if (clearBtn) clearBtn.classList.add('hidden');
-
-      // 2. Check in-memory cache of fetched URL template
-      if (templateCacheByType[type]) {
-        uploadedTemplateBuffer = templateCacheByType[type];
-        uploadedTemplateName = defaultFileName;
-        if (statusEl) {
-          statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(defaultFileName)}</strong> <span class="text-[11px] text-sage-600">(GitHub Repository)</span>`;
-        }
-        return;
-      }
-
-      // 3. Fetch template from configured URL
-      const rawUrl = toRawDownloadUrl(activeTemplateUrls[type]);
-      if (rawUrl) {
-        if (statusEl) {
-          statusEl.innerHTML = `Loading template: <strong class="text-sage-800">${escapeHtml(defaultFileName)}</strong>...`;
-        }
-        try {
-          const response = await fetch(rawUrl);
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const arrayBuffer = await response.arrayBuffer();
-          templateCacheByType[type] = arrayBuffer;
-          if (loadId !== activeTemplateLoadId) return;
-          uploadedTemplateBuffer = arrayBuffer;
-          uploadedTemplateName = defaultFileName;
-          if (statusEl) {
-            statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(defaultFileName)}</strong> <span class="text-[11px] text-sage-600">(GitHub Repository)</span>`;
-          }
-          return;
-        } catch (err) {
-          console.warn(`Failed to fetch ${defaultFileName} from URL, falling back to built-in template:`, err);
-        }
-      }
-
-      // 4. Built-in fallback
-      if (loadId !== activeTemplateLoadId) return;
-      uploadedTemplateBuffer = buildBuiltInDefaultTemplateBuffer(type);
-      uploadedTemplateName = `Built-in ${defaultFileName}`;
-      if (statusEl) {
-        statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(uploadedTemplateName)}</strong> <span class="text-[11px] text-sage-600">(Built-in default)</span>`;
-      }
-    }
-
-    function clearSavedDefaultTemplate() {
-      try {
-        localStorage.removeItem(`${DEFAULT_TEMPLATE_STORAGE_PREFIX}${currentReportType}`);
-      } catch (e) {
-        console.warn(e);
-      }
-      loadDefaultTemplateForType(currentReportType);
-      showToast(`Restored default template for ${currentReportType}.`);
-    }
-
-    async function saveAndFetchTemplateUrls() {
-      ['Positive', 'Negative', 'Dry Case'].forEach(type => {
-        const inputEl = document.getElementById(getTemplateUrlInputId(type));
-        const val = (inputEl ? inputEl.value : '').trim();
-        activeTemplateUrls[type] = val;
-        delete templateCacheByType[type];
-      });
-      await loadDefaultTemplateForType(currentReportType);
-      showToast('Template URLs updated.');
-    }
-
-    function clearSavedTemplateUrls() {
-      activeTemplateUrls = { ...DEFAULT_GITHUB_URLS };
-      ['Positive', 'Negative', 'Dry Case'].forEach(t => {
-        delete templateCacheByType[t];
-        const el = document.getElementById(getTemplateUrlInputId(t));
-        if (el) el.value = activeTemplateUrls[t];
-      });
-      loadDefaultTemplateForType(currentReportType);
-      showToast('Reset template URLs to default.');
-    }
-
-    // =========================================================================
-    // 2. LOGIN, DISTRICT, REPORT TYPE, ADD RM & SCHEDULE ORDERING
-    // =========================================================================
-    function revealPasswordForm() {
-      const form = document.getElementById('loginPasswordForm');
-      const hint = document.getElementById('clickToUnlockHint');
-      const input = document.getElementById('loginPasswordInput');
-      if (form) form.classList.remove('hidden');
-      if (hint) hint.textContent = 'Enter password below';
-      if (input) {
-        input.focus();
-        input.select();
-      }
-    }
-
-    function handleLoginSubmit(event) {
-      if (event) event.preventDefault();
-      const input = document.getElementById('loginPasswordInput');
-      const errorMsg = document.getElementById('loginErrorMsg');
-      const pwd = input ? input.value : '';
-
-      if (pwd === 'jj') {
-        if (errorMsg) errorMsg.classList.add('hidden');
-        if (input) input.value = '';
-        enterGeneratorPage();
-      } else {
-        if (errorMsg) errorMsg.classList.remove('hidden');
-        if (input) {
-          input.focus();
-          input.select();
-        }
-      }
-    }
-
-    function enterGeneratorPage() {
-      const loginPage = document.getElementById('loginPage');
-      const workspace = document.getElementById('generatorWorkspace');
-      const headerActions = document.getElementById('headerWorkspaceActions');
-      if (loginPage) loginPage.classList.add('hidden');
-      if (workspace) workspace.classList.remove('hidden');
-      if (headerActions) headerActions.classList.remove('hidden');
-      updatePersistentContextBar();
-      updateTagPreviewTable();
-    }
-
-    function logoutUser() {
-      const loginPage = document.getElementById('loginPage');
-      const workspace = document.getElementById('generatorWorkspace');
-      const headerActions = document.getElementById('headerWorkspaceActions');
-      const form = document.getElementById('loginPasswordForm');
-      const hint = document.getElementById('clickToUnlockHint');
-      if (workspace) workspace.classList.add('hidden');
-      if (headerActions) headerActions.classList.add('hidden');
-      if (loginPage) loginPage.classList.remove('hidden');
-      if (form) form.classList.add('hidden');
-      if (hint) hint.textContent = 'Click icon to enter password';
-    }
-
-    function updatePersistentContextBar() {
-      const caseInput = document.querySelector('[data-tag="Case_No"]');
-      const caseVal = caseInput && caseInput.value.trim() ? caseInput.value.trim() : '—';
-      const caseEl = document.getElementById('persistentCaseNo');
-      const distEl = document.getElementById('persistentDistrict');
-      const typeEl = document.getElementById('persistentReportType');
-      if (caseEl) caseEl.textContent = caseVal;
-      if (distEl) distEl.textContent = `${currentDistrict} (${currentContractCode})`;
-      if (typeEl) typeEl.textContent = currentReportType;
-    }
-
-    function setDistrict(district) {
-      const cfg = DISTRICT_CONFIG[district] || DISTRICT_CONFIG.RYT;
-      currentDistrict = cfg.label;
-      currentContractCode = cfg.contractCode;
-
-      const tab1Select = document.getElementById('tab1DistrictSelect');
-      if (tab1Select) tab1Select.value = currentDistrict;
-
-      const tab1Code = document.getElementById('tab1ContractCode');
-      if (tab1Code) tab1Code.value = currentContractCode;
-
-      const hiddenAgreement = document.querySelector('[data-tag="Agreement_No"]');
-      if (hiddenAgreement) hiddenAgreement.value = currentContractCode;
-
-      const distBadge = document.getElementById('districtSummaryBadge');
-      if (distBadge) distBadge.textContent = `${currentDistrict} • ${currentContractCode}`;
-
-      const ruleDist = document.getElementById('summaryRuleDistrict');
-      if (ruleDist) ruleDist.textContent = `${currentDistrict} (${currentContractCode})`;
-
-      updatePersistentContextBar();
-      updateTagPreviewTable();
-    }
-
-    function getActiveAFKeys() {
-      const keys = [];
-      for (let i = 1; i <= afCount; i++) {
-        keys.push(`AF${i}`);
-      }
-      return keys;
-    }
-
-    function getOrdinal(n) {
-      const s = ['th', 'st', 'nd', 'rd'];
-      const v = n % 100;
-      return n + (s[(v - 20) % 10] || s[v] || s[0]);
-    }
-
-    function parseDateToComparable(val) {
-      if (!val) return null;
-      const trimmed = String(val).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-        return trimmed.replace(/-/g, '');
-      }
-      if (/^\d{2}\/\d{2}\/\d{4}$/.test(trimmed)) {
-        const [dd, mm, yyyy] = trimmed.split('/');
-        return `${yyyy}${mm}${dd}`;
-      }
-      if (/^\d{8}$/.test(trimmed)) {
-        const dd = trimmed.slice(0, 2);
-        const mm = trimmed.slice(2, 4);
-        const yyyy = trimmed.slice(4, 8);
-        return `${yyyy}${mm}${dd}`;
-      }
-      return null;
-    }
-
-    function isAddRMLaterThanRM() {
-      if (!includeAddRM) return false;
-      const armEl = document.querySelector('[data-tag="ARM_Date"]');
-      const rmEl = document.querySelector('[data-tag="RM_Date"]');
-      const armCmp = parseDateToComparable(armEl ? armEl.value : '');
-      const rmCmp = parseDateToComparable(rmEl ? rmEl.value : '');
-      if (!armCmp || !rmCmp) return false;
-      return armCmp > rmCmp;
-    }
-
-    function setReportType(type) {
-      const normalizedType = type === 'Cease' ? 'Dry Case' : type;
-      currentReportType = normalizedType;
-      const badge = document.getElementById('reportTypeBadge');
-      const desc = document.getElementById('reportTypeDesc');
-      const schedDesc = document.getElementById('scheduleHelperDesc');
-      const tab1Select = document.getElementById('tab1ReportTypeSelect');
-      if (tab1Select) tab1Select.value = normalizedType;
-
-      const ruleType = document.getElementById('summaryRuleType');
-      if (ruleType) ruleType.textContent = normalizedType;
-
-      const expectedHint = document.getElementById('expectedTemplateHint');
-      if (expectedHint) expectedHint.textContent = getDefaultTemplateFileName(normalizedType);
-
-      if (normalizedType === 'Positive') {
-        if (badge) badge.textContent = 'POSITIVE REPORT';
-        if (desc) desc.textContent = 'Full investigation report where water seepage source is identified. Standard inspections (1st, 2nd PT/ST, RM) with optional Add RM.';
-        if (schedDesc) schedDesc.textContent = 'Dates automatically order Add RM and RM columns/ordinals (e.g., Add RM after RM makes RM 3rd and Add RM 4th+).';
-      } else if (normalizedType === 'Negative') {
-        if (badge) badge.textContent = 'NEGATIVE REPORT';
-        if (desc) desc.textContent = 'Full investigation report where water seepage source remains uncertain after PT/ST and Result Monitoring. Standard inspections with optional Add RM.';
-        if (schedDesc) schedDesc.textContent = 'Dates automatically order Add RM and RM columns/ordinals (e.g., Add RM after RM makes RM 3rd and Add RM 4th+).';
-      } else {
-        if (badge) badge.textContent = 'DRY CASE REPORT';
-        if (desc) desc.textContent = 'Dry case report (RYT_Dry with Add Mon) where initial Moisture Content < 35% (1st inspection only; add Add RM as 2nd, 3rd+ inspection if required).';
-        if (schedDesc) schedDesc.textContent = 'Dry Case: 1st Inspection only. Add Add RM as 2nd, 3rd, or upcoming inspection when required.';
-      }
-
-      const isDryCase = normalizedType === 'Dry Case';
-      const insp2nd = document.getElementById('inspCard-2nd');
-      const inspRM = document.getElementById('inspCard-rm');
-      const inspAddRM = document.getElementById('inspCard-addrm');
-      if (insp2nd) insp2nd.classList.toggle('hidden', isDryCase);
-      if (inspRM) inspRM.classList.toggle('hidden', isDryCase);
-      if (inspAddRM) inspAddRM.classList.remove('hidden', 'opacity-50');
-
-      const ceaseSchedBadge = document.getElementById('ceaseScheduleBadge');
-      if (ceaseSchedBadge) ceaseSchedBadge.classList.toggle('hidden', !isDryCase);
-
-      const ceaseSec3Hint = document.getElementById('ceaseSec3Hint');
-      if (ceaseSec3Hint) ceaseSec3Hint.classList.toggle('hidden', !isDryCase);
-
-      for (let i = 1; i <= Math.max(4, afCount); i++) {
-        const defaultSev = isDryCase ? '<35' : '35-80';
-        if (!afMeta[i]) afMeta[i] = { severity: defaultSev, symptom: 'no_dripping' };
-        afMeta[i].severity = defaultSev;
-        const radio = document.querySelector(`input[name="af_sev_${i}"][value="${defaultSev}"]`);
-        if (radio) radio.checked = true;
-      }
-
-      syncTestQuantitiesFromSec31();
-      refreshScheduleOrdinals();
-      loadDefaultTemplateForType(normalizedType);
-      updatePersistentContextBar();
-      updateTagPreviewTable();
-    }
-
-    /**
-     * Helper to normalize any ticked box glyph ('•', '☑', '✓', '✔') to ''
-     * and unticked box glyphs to '☐'.
-     */
-    function setCheckboxGlyph(str, isChecked) {
-      if (!str) return str;
-      const targetGlyph = isChecked ? '' : '☐';
-      return str.replace(/[•☑✓✔☐□■]/g, targetGlyph);
-    }
-
-    function toggleAddRM(checked) {
-      includeAddRM = !!checked;
-      const qtyWrap = document.getElementById('addRMQtyWrapper');
-      const fieldsWrap = document.getElementById('addRMFieldsWrapper');
-      const offHint = document.getElementById('addRMOffHint');
-      const qtyItemB = document.getElementById('qtyItemB');
-
-      if (qtyWrap) qtyWrap.classList.toggle('hidden', !includeAddRM);
-      if (fieldsWrap) fieldsWrap.classList.toggle('hidden', !includeAddRM);
-      if (offHint) offHint.classList.toggle('hidden', includeAddRM);
-
-      if (includeAddRM) {
-        const currentQty = parseInt(document.getElementById('addRMQtyInput')?.value || '1', 10) || 1;
-        setAddRMCount(currentQty);
-      } else {
-        if (qtyItemB) qtyItemB.value = 0;
-        refreshScheduleOrdinals();
-      }
-      updateTagPreviewTable();
-    }
-
-    function setAddRMCount(val) {
-      const count = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
-      addRMCount = count;
-      const qtyInput = document.getElementById('addRMQtyInput');
-      if (qtyInput && parseInt(qtyInput.value, 10) !== count) qtyInput.value = count;
-
-      const qtyItemB = document.getElementById('qtyItemB');
-      if (qtyItemB && includeAddRM) qtyItemB.value = count;
-
-      while (extraAddRMRecords.length < count - 1) {
-        extraAddRMRecords.push({ date: '', time: '', mcTime: '' });
-      }
-      if (extraAddRMRecords.length > count - 1) {
-        extraAddRMRecords = extraAddRMRecords.slice(0, count - 1);
-      }
-
-      renderExtraAddRMInputs();
-      refreshScheduleOrdinals();
-      updateTagPreviewTable();
-    }
-
-    function syncAddRMFromItemB(val) {
-      const num = Math.max(0, parseInt(val, 10) || 0);
-      const cb = document.getElementById('toggleAddRMCheckbox');
-      if (num > 0) {
-        if (cb) cb.checked = true;
-        includeAddRM = true;
-        const qtyWrap = document.getElementById('addRMQtyWrapper');
-        const fieldsWrap = document.getElementById('addRMFieldsWrapper');
-        const offHint = document.getElementById('addRMOffHint');
-        if (qtyWrap) qtyWrap.classList.remove('hidden');
-        if (fieldsWrap) fieldsWrap.classList.remove('hidden');
-        if (offHint) offHint.classList.add('hidden');
-        const qtyInput = document.getElementById('addRMQtyInput');
-        if (qtyInput) qtyInput.value = num;
-        addRMCount = num;
-        while (extraAddRMRecords.length < num - 1) {
-          extraAddRMRecords.push({ date: '', time: '', mcTime: '' });
-        }
-        extraAddRMRecords = extraAddRMRecords.slice(0, num - 1);
-        renderExtraAddRMInputs();
-      } else {
-        if (cb) cb.checked = false;
-        toggleAddRM(false);
-      }
-      refreshScheduleOrdinals();
-      updateTagPreviewTable();
-    }
-
-    function renderExtraAddRMInputs() {
-      const container = document.getElementById('extraAddRMContainer');
-      if (!container) return;
-      if (extraAddRMRecords.length === 0) {
-        container.innerHTML = '';
-        return;
-      }
-      const isDryCase = currentReportType === 'Dry Case';
-      const swapped = !isDryCase && isAddRMLaterThanRM();
-      container.innerHTML = extraAddRMRecords.map((rec, idx) => {
-        const inspNum = isDryCase ? (idx + 3) : (swapped ? (idx + 5) : (idx + 4));
-        return `
-          <div class="p-2.5 rounded-lg border border-amber-200 bg-white space-y-2">
-            <div class="flex items-center justify-between text-[11px] text-amber-800">
-              <span class="font-semibold">${getOrdinal(inspNum)} Inspection • Add RM #${idx + 2}</span>
-              <span>Affected Premises</span>
             </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[10px] font-medium text-sage-700 mb-0.5">Date</label>
-                <input type="date" value="${escapeHtml(rec.date || '')}" oninput="extraAddRMRecords[${idx}].date = this.value; refreshScheduleOrdinals(); updateTagPreviewTable();" class="w-full rounded-lg border border-sage-300 px-2 py-1 text-xs">
-              </div>
-              <div>
-                <label class="block text-[10px] font-medium text-sage-700 mb-0.5">Time</label>
-                <input type="text" value="${escapeHtml(rec.time || '')}" placeholder="11:00" oninput="extraAddRMRecords[${idx}].time = this.value; updateTagPreviewTable();" class="w-full rounded-lg border border-sage-300 px-2 py-1 text-xs">
-              </div>
-              <div>
-                <label class="block text-[10px] font-medium text-sage-700 mb-0.5">MC Time</label>
-                <input type="text" value="${escapeHtml(rec.mcTime || '')}" placeholder="11:15" oninput="extraAddRMRecords[${idx}].mcTime = this.value; updateTagPreviewTable();" class="w-full rounded-lg border border-sage-300 px-2 py-1 text-xs">
-              </div>
             </div>
           </div>
         `;
@@ -1722,6 +689,87 @@
       updateTagPreviewTable();
     }
 
+    function syncMCTimeFrom1st(val) {
+      const sec2MCTimeEl = document.getElementById('sec2MCTimeInput');
+      if (sec2MCTimeEl && (!sec2MCTimeEl.value || sec2MCTimeEl.dataset.autoSynced !== 'false')) {
+        sec2MCTimeEl.value = val;
+        sec2MCTimeEl.dataset.autoSynced = 'true';
+      }
+    }
+
+    function syncARMMCTimeFromSchedule(val) {
+      const sec2ArmEl = document.getElementById('sec2ARMMCTimeInput');
+      if (sec2ArmEl && (!sec2ArmEl.value || sec2ArmEl.dataset.autoSynced !== 'false')) {
+        sec2ArmEl.value = val;
+        sec2ArmEl.dataset.autoSynced = 'true';
+      }
+    }
+
+    function syncScheduleFromARMMCTime(val) {
+      const schedArmEl = document.querySelector('[data-tag="MC_ARM_time"]');
+      if (schedArmEl && (!schedArmEl.value || schedArmEl.dataset.autoSynced !== 'false')) {
+        schedArmEl.value = val;
+        schedArmEl.dataset.autoSynced = 'true';
+      }
+    }
+
+    function toggleAddRM(checked) {
+      includeAddRM = !!checked;
+      const qtyWrap = document.getElementById('addRMQtyWrapper');
+      const fieldsWrap = document.getElementById('addRMFieldsWrapper');
+      const offHint = document.getElementById('addRMOffHint');
+      const qtyItemB = document.getElementById('qtyItemB');
+      const sec2ArmWrap = document.getElementById('sec2ARMMCTimeWrapper');
+
+      if (qtyWrap) qtyWrap.classList.toggle('hidden', !includeAddRM);
+      if (fieldsWrap) fieldsWrap.classList.toggle('hidden', !includeAddRM);
+      if (offHint) offHint.classList.toggle('hidden', includeAddRM);
+      if (sec2ArmWrap) sec2ArmWrap.classList.toggle('hidden', !includeAddRM);
+
+      if (includeAddRM) {
+        const currentQty = parseInt(document.getElementById('addRMQtyInput')?.value || '1', 10) || 1;
+        setAddRMCount(currentQty);
+      } else {
+        if (qtyItemB) qtyItemB.value = 0;
+        const sec2ArmEl = document.getElementById('sec2ARMMCTimeInput');
+        if (sec2ArmEl) {
+          sec2ArmEl.value = '';
+          sec2ArmEl.dataset.autoSynced = 'true';
+        }
+        refreshScheduleOrdinals();
+      }
+      updateTagPreviewTable();
+    }
+    function syncAddRMFromItemB(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      const cb = document.getElementById('toggleAddRMCheckbox');
+      if (num > 0) {
+        if (cb) cb.checked = true;
+        includeAddRM = true;
+        const qtyWrap = document.getElementById('addRMQtyWrapper');
+        const fieldsWrap = document.getElementById('addRMFieldsWrapper');
+        const offHint = document.getElementById('addRMOffHint');
+        const sec2ArmWrap = document.getElementById('sec2ARMMCTimeWrapper');
+        if (qtyWrap) qtyWrap.classList.remove('hidden');
+        if (fieldsWrap) fieldsWrap.classList.remove('hidden');
+        if (offHint) offHint.classList.add('hidden');
+        if (sec2ArmWrap) sec2ArmWrap.classList.remove('hidden');
+        const qtyInput = document.getElementById('addRMQtyInput');
+        if (qtyInput) qtyInput.value = num;
+        addRMCount = num;
+        while (extraAddRMRecords.length < num - 1) {
+          extraAddRMRecords.push({ date: '', time: '', mcTime: '' });
+        }
+        extraAddRMRecords = extraAddRMRecords.slice(0, num - 1);
+        renderExtraAddRMInputs();
+      } else {
+        if (cb) cb.checked = false;
+        toggleAddRM(false);
+      }
+      refreshScheduleOrdinals();
+      updateTagPreviewTable();
+    }
+
     function setSec31BathroomFixture(bathIdx, fixture) {
       if (SEC31_STATE.bathrooms[bathIdx]) {
         SEC31_STATE.bathrooms[bathIdx].fixture = fixture;
@@ -1883,6 +931,9 @@
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
         if (!tag) return;
+        if (!includeAddRM && (tag === 'ARM_Date' || tag === 'ARM_Time' || tag === 'MC_ARM_time' || tag === 'ARM_MC_Time')) {
+          return;
+        }
         let val = el.value || '';
         if (dateTags.has(tag)) {
           val = normalizeDateValue(val);
@@ -1904,7 +955,7 @@
       const payload = buildTagPayload();
       const entries = Object.entries(payload);
       tbody.innerHTML = entries.map(([key, val]) => {
-        const displayTag = (key.startsWith('MC_') || key === 'TO' || key === 'Tel') ? `<${key}>` : `«${key}»`;
+        const displayTag = (key.startsWith('MC_') || key === 'ARM_MC_Time' || key === 'TO' || key === 'Tel') ? `<${key}>` : `«${key}»`;
         return `
           <tr>
             <td class="px-3 py-1.5 font-mono font-semibold text-sage-800">${escapeHtml(displayTag)}</td>
@@ -2231,5 +1282,27 @@
         checkDateEl.value = getTodayIsoDate();
       }
 
+      const sec2MCTimeEl = document.getElementById('sec2MCTimeInput');
+      if (sec2MCTimeEl) {
+        sec2MCTimeEl.addEventListener('input', () => {
+          sec2MCTimeEl.dataset.autoSynced = sec2MCTimeEl.value ? 'false' : 'true';
+        });
+      }
+
+      const sec2ArmMCTimeEl = document.getElementById('sec2ARMMCTimeInput');
+      if (sec2ArmMCTimeEl) {
+        sec2ArmMCTimeEl.addEventListener('input', () => {
+          sec2ArmMCTimeEl.dataset.autoSynced = sec2ArmMCTimeEl.value ? 'false' : 'true';
+        });
+      }
+
+      const schedArmMCTimeEl = document.querySelector('[data-tag="MC_ARM_time"]');
+      if (schedArmMCTimeEl) {
+        schedArmMCTimeEl.addEventListener('input', () => {
+          schedArmMCTimeEl.dataset.autoSynced = schedArmMCTimeEl.value ? 'false' : 'true';
+        });
+      }
+
       document.querySelectorAll('[data-tag]').forEach(el => {
 // ... existing code ... -->
+                
