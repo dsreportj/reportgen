@@ -2016,6 +2016,14 @@
       if (payload.TO !== undefined) {
         payload.TO_No = payload.TO;
       }
+      if (payload.CP_Contact !== undefined) {
+        payload.CP_Name = payload.CP_Contact;
+        payload.CP_Tel = '';
+      }
+      if (payload.UCP_Contact !== undefined) {
+        payload.UCP_Name = payload.UCP_Contact;
+        payload.UCP_Tel = '';
+      }
 
       for (let i = 5; i <= afCount; i++) {
         const rec = extraAFRecords[i - 5];
@@ -2390,7 +2398,15 @@
         if (xmlDoc.getElementsByTagName('parsererror').length === 0) {
           const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
           paragraphs.forEach(p => {
-            const tNodes = Array.from(p.getElementsByTagName('w:t'));
+            // Only collect w:t nodes belonging directly to this paragraph (exclude nested w:txbxContent paragraphs)
+            const tNodes = Array.from(p.getElementsByTagName('w:t')).filter(t => {
+              let parent = t.parentNode;
+              while (parent && parent !== p) {
+                if (parent.nodeName === 'w:p') return false;
+                parent = parent.parentNode;
+              }
+              return true;
+            });
             if (tNodes.length === 0) return;
             const fullText = tNodes.map(t => t.textContent || '').join('');
             if (!fullText.includes('«') && !fullText.includes('<')) return;
