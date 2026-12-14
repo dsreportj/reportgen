@@ -203,7 +203,7 @@
               </select>
             </div>
             <div class="flex items-center gap-1.5">
-              <label for="tab1ContractCode" class="text-xs font-semibold text-sage-800">Contract:</label>
+              <label for="tab1ContractCode" class="text-xs font-semibold text-sage-800">Contract (&lt;Contract_No&gt;):</label>
               <input type="text" id="tab1ContractCode" value="5ON123" readonly class="w-24 rounded-xl border border-sage-300 bg-sage-100 px-2.5 py-2 text-xs font-mono font-bold text-sage-800 text-center shadow-sm">
             </div>
             <div class="flex items-center gap-1.5">
@@ -223,16 +223,16 @@
             <h3 class="text-sm font-bold text-sage-950 border-b border-sage-100 pb-2">Case Identifiers &amp; Submission</h3>
             <div class="space-y-3">
               <div>
-                <label class="block text-xs font-medium text-sage-700 mb-1">Works Order / Assignment No. («Case_No» / &lt;Assignment_No&gt;)</label>
+                <label class="block text-xs font-medium text-sage-700 mb-1">Works Order / Assignment No. (&lt;Assignment_No&gt; / «Case_No»)</label>
                 <input type="text" data-tag="Case_No" placeholder="e.g., WO-2026-0456" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
               </div>
               <div>
                 <label class="block text-xs font-medium text-sage-700 mb-1">Joint Office File Ref. (&lt;JO_Ref&gt; / «JO_Ref»)</label>
-                <input type="text" data-tag="JO_Ref" placeholder="e.g., JO/SSP/2026/7890" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                <input type="text" data-tag="JO_Ref" placeholder="e.g., JO/RYT/2026/7890" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-medium text-sage-700 mb-1">Attn («Attn»)</label>
+                  <label class="block text-xs font-medium text-sage-700 mb-1">Attn (&lt;Attn&gt;)</label>
                   <input type="text" data-tag="Attn" placeholder="Officer Name" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
                 <div>
@@ -242,7 +242,7 @@
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-medium text-sage-700 mb-1">TO (&lt;TO&gt; / &lt;TO_No&gt;)</label>
+                  <label class="block text-xs font-medium text-sage-700 mb-1">TO (&lt;TO_No&gt; / &lt;TO&gt;)</label>
                   <input type="text" data-tag="TO" placeholder="Enter TO" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
                 <div>
@@ -250,7 +250,7 @@
                   <input type="text" data-tag="Tel" placeholder="Enter Tel" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
               </div>
-              <input type="hidden" data-tag="Agreement_No" value="5ON123">
+              <input type="hidden" data-tag="Contract_No" value="5ON123">
             </div>
           </div>
 
@@ -264,11 +264,11 @@
               </div>
               <div class="space-y-3">
                 <div>
-                  <label class="block text-xs font-medium text-sage-700 mb-1">Address («CP_Address»)</label>
-                  <textarea rows="2" data-tag="CP_Address" placeholder="Flat A, 9/F, Block 1, Example Court, Sham Shui Po, Kowloon" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
+                  <label class="block text-xs font-medium text-sage-700 mb-1">Address (&lt;CP_Address&gt;)</label>
+                  <textarea rows="2" data-tag="CP_Address" placeholder="Flat A, 9/F, Block 1, Example Court, Kowloon" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-sage-700 mb-1">Existing Usage («CP_Usage»)</label>
+                  <label class="block text-xs font-medium text-sage-700 mb-1">Existing Usage (&lt;CP_Usage&gt;)</label>
                   <select data-tag="CP_Usage" onchange="updateTagPreviewTable()" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                     <option value="Residential Use" selected>Residential Use</option>
                     <option value="Industrial Use">Industrial Use</option>
@@ -292,11 +292,11 @@
               </div>
               <div class="space-y-3">
                 <div>
-                  <label class="block text-xs font-medium text-sage-700 mb-1">Address («UCP_Address»)</label>
-                  <textarea rows="2" data-tag="UCP_Address" placeholder="Flat A, 10/F, Block 1, Example Court, Sham Shui Po, Kowloon" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
+                  <label class="block text-xs font-medium text-sage-700 mb-1">Address (&lt;UCP_Address&gt;)</label>
+                  <textarea rows="2" data-tag="UCP_Address" placeholder="Flat A, 10/F, Block 1, Example Court, Kowloon" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-sage-700 mb-1">Existing Usage («UCP_Usage»)</label>
+                  <label class="block text-xs font-medium text-sage-700 mb-1">Existing Usage (&lt;UCP_Usage&gt;)</label>
                   <select data-tag="UCP_Usage" onchange="updateTagPreviewTable()" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                     <option value="Residential Use" selected>Residential Use</option>
                     <option value="Industrial Use">Industrial Use</option>
@@ -338,11 +338,11 @@
                 <div class="grid grid-cols-2 gap-2.5">
                   <div>
                     <label class="block text-[11px] font-medium text-sage-700 mb-1">Date (&lt;MC_1st_Date&gt;)</label>
-                    <input type="date" data-tag="M_1st_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                    <input type="date" data-tag="MC_1st_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                   </div>
                   <div>
                     <label class="block text-[11px] font-medium text-sage-700 mb-1">Time (&lt;MC_1st_Time&gt;)</label>
-                    <input type="text" data-tag="M_1st_Time" placeholder="10:30" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                    <input type="text" data-tag="MC_1st_Time" placeholder="10:30" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                   </div>
                 </div>
               </div>
@@ -384,11 +384,11 @@
                   </div>
                   <div class="grid grid-cols-3 gap-2">
                     <div>
-                      <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («ARM_Date»)</label>
+                      <label class="block text-[11px] font-medium text-sage-700 mb-1">Date (&lt;ARM_Date&gt;)</label>
                       <input type="date" data-tag="ARM_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                     </div>
                     <div>
-                      <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («ARM_Time»)</label>
+                      <label class="block text-[11px] font-medium text-sage-700 mb-1">Time (&lt;ARM_Time&gt;)</label>
                       <input type="text" data-tag="ARM_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                     </div>
                     <div>
@@ -400,7 +400,7 @@
                   <div id="extraAddRMContainer" class="space-y-2"></div>
                 </div>
                 <p id="addRMOffHint" class="text-[11px] text-sage-600">
-                  Unchecked: Add RM column and sections will be automatically removed from the generated report.
+                  Unchecked: Add RM fields remain blank in the generated report.
                 </p>
               </div>
 
@@ -433,19 +433,19 @@
             <h3 class="text-sm font-bold text-sage-950 border-b border-sage-100 pb-2">Testing Quantities to be Claimed</h3>
             <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-sage-800">Item (a) Initial Assessment («A»)</label>
+                <label class="text-xs font-medium text-sage-800">Item (a) Initial Assessment (&lt;A&gt;)</label>
                 <input type="number" min="0" data-tag="A" value="1" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
               </div>
               <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-sage-800">Item (b) Add MC Monitoring («B»)</label>
+                <label class="text-xs font-medium text-sage-800">Item (b) Add MC Monitoring (&lt;B&gt;)</label>
                 <input type="number" min="0" data-tag="B" id="qtyItemB" value="0" oninput="syncAddRMFromItemB(this.value)" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
               </div>
               <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-sage-800">Item (c1) Spraying Test («C1»)</label>
+                <label class="text-xs font-medium text-sage-800">Item (c1) Spraying Test (&lt;C1&gt;)</label>
                 <input type="number" min="0" data-tag="C1" value="0" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
               </div>
               <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-sage-800">Item (c2) Color Water Test («C2»)</label>
+                <label class="text-xs font-medium text-sage-800">Item (c2) Color Water Test (&lt;C2&gt;)</label>
                 <input type="number" min="0" data-tag="C2" value="0" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
               </div>
               <div class="flex items-center justify-between gap-2">
@@ -467,15 +467,15 @@
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sage-100 pb-3">
             <div>
               <h3 class="text-sm font-bold text-sage-950">Section 2: Initial Assessment — Seepage Locations (AF)</h3>
-              <p class="text-xs text-sage-600">Standard 1 location (AF1). Increase count to add AF2, AF3, AF4, or AF5+ rows/sections in Word.</p>
+              <p class="text-xs text-sage-600">Standard 1 location (AF1). Increase count to add AF2, AF3, AF4, or AF5+ locations in Word.</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
               <div class="flex items-center gap-1.5 bg-sage-50 px-3 py-1.5 rounded-xl border border-sage-200">
-                <label for="sec2MCTimeInput" class="text-xs font-semibold text-sage-800">Default MC Time (&lt;MC_Time&gt;):</label>
+                <label for="sec2MCTimeInput" class="text-xs font-semibold text-sage-800">Default MC Time:</label>
                 <input type="text" id="sec2MCTimeInput" data-tag="MC_Time" oninput="syncDefaultMCTimeToAFs(this.value)" placeholder="10:45" class="w-20 rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs font-semibold text-center text-sage-800">
               </div>
               <div id="sec2ARMMCTimeWrapper" class="hidden flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
-                <label for="sec2ARMMCTimeInput" class="text-xs font-semibold text-amber-900">Default Add RM MC (&lt;ARM_MC_Time&gt;):</label>
+                <label for="sec2ARMMCTimeInput" class="text-xs font-semibold text-amber-900">Default Add RM MC:</label>
                 <input type="text" id="sec2ARMMCTimeInput" data-tag="ARM_MC_Time" oninput="syncScheduleFromARMMCTime(this.value)" placeholder="11:15" class="w-20 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-semibold text-center text-amber-900">
               </div>
               <div class="flex items-center gap-2 bg-sage-50 px-3 py-1.5 rounded-xl border border-sage-200">
@@ -488,7 +488,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- AF1 -->
             <div id="afCard-1" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 1 («AF1»)</label>
+              <label class="block text-xs font-bold text-sage-800">Seepage Location 1 (&lt;AF1&gt;)</label>
               <input type="text" data-tag="AF1" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bathroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
               <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -522,7 +522,7 @@
 
             <!-- AF2 -->
             <div id="afCard-2" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 2 («AF2»)</label>
+              <label class="block text-xs font-bold text-sage-800">Seepage Location 2 (&lt;AF2&gt;)</label>
               <input type="text" data-tag="AF2" oninput="syncAFOptionsInSec3()" placeholder="e.g., Kitchen Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
               <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -556,7 +556,7 @@
 
             <!-- AF3 -->
             <div id="afCard-3" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 3 («AF3»)</label>
+              <label class="block text-xs font-bold text-sage-800">Seepage Location 3 (&lt;AF3&gt;)</label>
               <input type="text" data-tag="AF3" oninput="syncAFOptionsInSec3()" placeholder="e.g., Living Room Wall" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
               <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -590,7 +590,7 @@
 
             <!-- AF4 -->
             <div id="afCard-4" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 4 («AF4»)</label>
+              <label class="block text-xs font-bold text-sage-800">Seepage Location 4 (&lt;AF4&gt;)</label>
               <input type="text" data-tag="AF4" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bedroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
               <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -632,7 +632,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sage-100 pb-3">
             <div>
               <h3 class="text-sm font-bold text-sage-950">Section 3.1: Record of Ponding Test (PT) / Spraying Test (ST)</h3>
-              <p class="text-xs text-sage-600">Select tested areas below. Unselected areas and unused bathroom rows are automatically removed from the generated Word report.</p>
+              <p class="text-xs text-sage-600">Select tested areas below.</p>
             </div>
           </div>
 
@@ -785,7 +785,7 @@
           <div class="text-xs text-sage-800 space-y-1">
             <p class="font-bold text-sage-950">Layout Plan, Photo &amp; MC Table Spaces Preserved Automatically</p>
             <p>
-              Layout plan placeholders, record photo slots, and Moisture Content tables are automatically kept blank and scaled to your selected <strong>AF location count</strong> and <strong>Add RM inspections</strong>.
+              All template tables, photo slots, and Moisture Content reading tables are preserved intact when exporting your report.
             </p>
           </div>
         </div>
@@ -883,7 +883,7 @@
                 <span id="summaryRuleType" class="font-bold text-sage-800">Dry Case</span>
               </li>
               <li class="flex items-center justify-between">
-                <span>Add RM Columns:</span>
+                <span>Add RM Inspections:</span>
                 <span id="summaryRuleAddRM" class="font-semibold text-sage-900">Excluded (0)</span>
               </li>
               <li class="flex items-center justify-between">
@@ -891,8 +891,8 @@
                 <span id="summaryRuleAF" class="font-semibold text-sage-900">1 (AF1)</span>
               </li>
               <li class="flex items-center justify-between">
-                <span>MC &amp; Photo Spaces:</span>
-                <span class="font-semibold text-sage-900">Kept Blank for Attachment</span>
+                <span>Template Tables:</span>
+                <span class="font-semibold text-sage-900">All Preserved Intact</span>
               </li>
             </ul>
           </div>
@@ -902,7 +902,7 @@
         <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between border-b border-sage-100 pb-2">
             <h3 class="text-sm font-bold text-sage-950">Live Merge Tag Values Preview</h3>
-            <span class="text-xs text-sage-600">All «Tag» &amp; &lt;Tag&gt; placeholders ready for Word replacement</span>
+            <span class="text-xs text-sage-600">All &lt;Tag&gt; &amp; «Tag» placeholders ready for Word replacement</span>
           </div>
           <div class="overflow-x-auto max-h-96">
             <table class="min-w-full divide-y divide-sage-200 text-xs">
@@ -1040,11 +1040,13 @@
       const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:body>
-    <w:p><w:r><w:t>Water Seepage Investigation Report (${escapeXml(type)}) — Agreement No. «Agreement_No»</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Case No.: «Case_No» | JO Ref.: «JO_Ref» | Date: «Check_Date» | TO: &lt;TO&gt; | Tel: &lt;Tel&gt;</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Affected Premises (CP): «CP_Address» («CP_Usage») | Contact: &lt;CP_Contact&gt;</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Suspected Premises (UCP): «UCP_Address» («UCP_Usage») | Contact: &lt;UCP_Contact&gt;</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Section 2 — AF1: «AF1» (MC Time: &lt;MC_Time_AF1&gt;, Add RM MC: &lt;ARM_MC_Time_AF1&gt;) | AF2: «AF2» (MC Time: &lt;MC_Time_AF2&gt;, Add RM MC: &lt;ARM_MC_Time_AF2&gt;)</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Water Seepage Investigation Report (${escapeXml(type)}) — Contract No. &lt;Contract_No&gt;</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Assignment No.: &lt;Assignment_No&gt; | JO Ref.: &lt;JO_Ref&gt; | Date: &lt;Check_Date&gt; | Attn: &lt;Attn&gt; | TO: &lt;TO_No&gt; | Tel: &lt;Tel&gt;</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Affected Premises (CP): &lt;CP_Address&gt; (&lt;CP_Usage&gt;) | Contact: &lt;CP_Contact&gt;</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Suspected Premises (UCP): &lt;UCP_Address&gt; (&lt;UCP_Usage&gt;) | Contact: &lt;UCP_Contact&gt;</w:t></w:r></w:p>
+    <w:p><w:r><w:t>1st Inspection: &lt;MC_1st_Date&gt; &lt;MC_1st_Time&gt; | Add RM: &lt;ARM_Date&gt; &lt;ARM_Time&gt;</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Quantities: A=&lt;A&gt;, B=&lt;B&gt;, C1=&lt;C1&gt;, C2=&lt;C2&gt;</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Section 2 — AF1: &lt;AF1&gt; (MC Time: &lt;MC_Time_AF1&gt;, Add RM MC: &lt;ARM_MC_Time_AF1&gt;) | AF2: &lt;AF2&gt; (MC Time: &lt;MC_Time_AF2&gt;, Add RM MC: &lt;ARM_MC_Time_AF2&gt;)</w:t></w:r></w:p>
   </w:body>
 </w:document>`;
 
@@ -1273,8 +1275,8 @@
       const tab1Code = document.getElementById('tab1ContractCode');
       if (tab1Code) tab1Code.value = currentContractCode;
 
-      const hiddenAgreement = document.querySelector('[data-tag="Agreement_No"]');
-      if (hiddenAgreement) hiddenAgreement.value = currentContractCode;
+      const hiddenContract = document.querySelector('[data-tag="Contract_No"]');
+      if (hiddenContract) hiddenContract.value = currentContractCode;
 
       const attnInput = document.querySelector('[data-tag="Attn"]');
       if (attnInput) attnInput.value = cfg.attn || '';
@@ -1516,7 +1518,7 @@
         const armMcVal = typeof rec === 'object' && rec ? (rec.armMcTime || '') : '';
         return `
           <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-            <label class="block text-xs font-bold text-sage-800">Seepage Location ${afNum} («AF${afNum}»)</label>
+            <label class="block text-xs font-bold text-sage-800">Seepage Location ${afNum} (&lt;AF${afNum}&gt;)</label>
             <input type="text" value="${escapeHtml(locVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: this.value, mcTime: '', armMcTime: '' }; else extraAFRecords[${idx}].location = this.value; syncAFOptionsInSec3(); updateTagPreviewTable();" placeholder="e.g., Corridor Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -1632,16 +1634,6 @@
           afMcInput.dataset.autoSynced = 'true';
         }
       }
-      updateTagPreviewTable();
-    }
-
-    function syncMCTimeFrom1st(val) {
-      const sec2Input = document.getElementById('sec2MCTimeInput');
-      if (sec2Input && (!sec2Input.value || sec2Input.dataset.autoSynced === 'true')) {
-        sec2Input.value = val;
-        sec2Input.dataset.autoSynced = 'true';
-      }
-      syncDefaultMCTimeToAFs(val);
       updateTagPreviewTable();
     }
 
@@ -1985,16 +1977,29 @@
 
     function buildTagPayload() {
       const payload = {
+        Contract_No: currentContractCode,
         Agreement_No: currentContractCode
       };
 
-      const dateTags = new Set(['Check_Date', 'M_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date']);
+      const dateTags = new Set(['Check_Date', 'MC_1st_Date', 'M_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date']);
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
         if (!tag) return;
-        if ((tag === 'ARM_MC_Time' || tag.startsWith('ARM_MC_Time_AF')) && !includeAddRM) return;
+
+        const isAddRMTag =
+          tag === 'ARM_Date' ||
+          tag === 'ARM_Time' ||
+          tag === 'MC_ARM_time' ||
+          tag === 'ARM_MC_Time' ||
+          tag.startsWith('ARM_MC_Time_AF');
+
         const afMatch = tag.match(/^(?:AF|MC_Time_AF|ARM_MC_Time_AF)(\d+)$/);
-        if (afMatch && parseInt(afMatch[1], 10) > afCount) return;
+        const isInactiveAF = afMatch && parseInt(afMatch[1], 10) > afCount;
+
+        if ((isAddRMTag && !includeAddRM) || isInactiveAF) {
+          payload[tag] = '';
+          return;
+        }
 
         let val = el.value || '';
         if (dateTags.has(tag)) {
@@ -2003,19 +2008,22 @@
         payload[tag] = val;
       });
 
-      // Useful aliases for templates that use alternative date/assignment tag names
-      if (payload.Case_No !== undefined) {
-        payload.Assignment_No = payload.Case_No;
+      // Exact variable aliases matching all requested template tags
+      payload.TO_No = payload.TO || '';
+      payload.Assignment_No = payload.Case_No || '';
+      payload.Contract_No = currentContractCode;
+      payload.Agreement_No = currentContractCode;
+      payload.M_1st_Date = payload.MC_1st_Date || '';
+      payload.M_1st_Time = payload.MC_1st_Time || '';
+      payload.MC_1st_time = payload.MC_1st_Time || '';
+
+      if (!includeAddRM) {
+        payload.ARM_Date = '';
+        payload.ARM_Time = '';
+        payload.MC_ARM_time = '';
+        payload.ARM_MC_Time = '';
       }
-      if (payload.M_1st_Date !== undefined) {
-        payload.MC_1st_Date = payload.M_1st_Date;
-      }
-      if (payload.MC_1st_time !== undefined) {
-        payload.MC_1st_Time = payload.MC_1st_time;
-      }
-      if (payload.TO !== undefined) {
-        payload.TO_No = payload.TO;
-      }
+
       if (payload.CP_Contact !== undefined) {
         payload.CP_Name = payload.CP_Contact;
         payload.CP_Tel = '';
@@ -2025,12 +2033,16 @@
         payload.UCP_Tel = '';
       }
 
-      for (let i = 5; i <= afCount; i++) {
-        const rec = extraAFRecords[i - 5];
-        payload[`AF${i}`] = typeof rec === 'string' ? rec : (rec && rec.location ? rec.location : '');
-        payload[`MC_Time_AF${i}`] = typeof rec === 'object' && rec ? (rec.mcTime || '') : '';
-        if (includeAddRM) {
-          payload[`ARM_MC_Time_AF${i}`] = typeof rec === 'object' && rec ? (rec.armMcTime || '') : '';
+      for (let i = 5; i <= 10; i++) {
+        if (i <= afCount) {
+          const rec = extraAFRecords[i - 5];
+          payload[`AF${i}`] = typeof rec === 'string' ? rec : (rec && rec.location ? rec.location : '');
+          payload[`MC_Time_AF${i}`] = typeof rec === 'object' && rec ? (rec.mcTime || '') : '';
+          payload[`ARM_MC_Time_AF${i}`] = includeAddRM && typeof rec === 'object' && rec ? (rec.armMcTime || '') : '';
+        } else {
+          payload[`AF${i}`] = '';
+          payload[`MC_Time_AF${i}`] = '';
+          payload[`ARM_MC_Time_AF${i}`] = '';
         }
       }
 
@@ -2042,19 +2054,48 @@
       const tbody = document.getElementById('tagPreviewTbody');
       if (!tbody) return;
       const payload = buildTagPayload();
-      const entries = Object.entries(payload);
-      const angleTags = new Set([
-        'TO', 'TO_No', 'Tel', 'CP_Contact', 'UCP_Contact',
-        'Assignment_No', 'MC_1st_Date', 'MC_1st_Time',
-        'MC_Time', 'ARM_MC_Time', 'MC_1st_time', 'MC_ARM_time', 'MC_RM_time'
-      ]);
-      tbody.innerHTML = entries.map(([key, val]) => {
-        const isAngle = angleTags.has(key) || /^(MC_Time_AF|ARM_MC_Time_AF)\d+$/.test(key);
-        const displayTag = isAngle ? `<${key}>` : `«${key}»`;
+
+      const primaryVariables = [
+        'TO_No',
+        'Assignment_No',
+        'Contract_No',
+        'JO_Ref',
+        'Attn',
+        'Tel',
+        'Check_Date',
+        'CP_Address',
+        'CP_Usage',
+        'CP_Contact',
+        'UCP_Address',
+        'UCP_Usage',
+        'UCP_Contact',
+        'A',
+        'B',
+        'C1',
+        'C2',
+        'MC_1st_Date',
+        'MC_1st_Time',
+        'ARM_Date',
+        'ARM_Time',
+        'AF1',
+        'AF2',
+        'MC_Time_AF1',
+        'MC_Time_AF2',
+        'ARM_MC_Time_AF1',
+        'ARM_MC_Time_AF2'
+      ];
+
+      for (let i = 3; i <= afCount; i++) {
+        primaryVariables.push(`AF${i}`, `MC_Time_AF${i}`, `ARM_MC_Time_AF${i}`);
+      }
+
+      tbody.innerHTML = primaryVariables.map(key => {
+        const val = payload[key] ?? '';
+        const displayTag = `<${key}>`;
         return `
           <tr>
             <td class="px-3 py-1.5 font-mono font-semibold text-sage-800">${escapeHtml(displayTag)}</td>
-            <td class="px-3 py-1.5 text-sage-900">${val ? escapeHtml(String(val)) : '<span class="text-sage-400 italic">(empty)</span>'}</td>
+            <td class="px-3 py-1.5 text-sage-900">${val !== '' ? escapeHtml(String(val)) : '<span class="text-sage-400 italic">(empty)</span>'}</td>
           </tr>
         `;
       }).join('');
@@ -2153,112 +2194,6 @@
       return xmlPrefix + originalOpenTag + innerXml + originalCloseTag;
     }
 
-    /**
-     * Keeps <w:tblGrid> (<w:gridCol>) synchronized whenever columns are removed from a table
-     * so Word never encounters mismatched grid column counts.
-     */
-    function removeTableColumnsSafely(tbl, colIndicesToRemove) {
-      if (!tbl || !colIndicesToRemove || colIndicesToRemove.length === 0) return;
-      const sortedDesc = Array.from(new Set(colIndicesToRemove)).sort((a, b) => b - a);
-
-      const tblGrid = tbl.getElementsByTagName('w:tblGrid')[0];
-      if (tblGrid) {
-        const gridCols = Array.from(tblGrid.getElementsByTagName('w:gridCol'));
-        sortedDesc.forEach(colIdx => {
-          if (gridCols[colIdx] && gridCols[colIdx].parentNode) {
-            gridCols[colIdx].parentNode.removeChild(gridCols[colIdx]);
-          }
-        });
-      }
-
-      const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-      rows.forEach(tr => {
-        const cells = Array.from(tr.getElementsByTagName('w:tc'));
-        sortedDesc.forEach(colIdx => {
-          if (cells[colIdx] && cells[colIdx].parentNode) {
-            cells[colIdx].parentNode.removeChild(cells[colIdx]);
-          }
-        });
-        // Ensure a table row never ends up with 0 cells (invalid in WordprocessingML)
-        if (tr.getElementsByTagName('w:tc').length === 0 && tr.parentNode) {
-          tr.parentNode.removeChild(tr);
-        }
-      });
-
-      if (tbl.getElementsByTagName('w:tr').length === 0 && tbl.parentNode) {
-        tbl.parentNode.removeChild(tbl);
-      }
-    }
-
-    function pruneUnusedAFSectionsInDocxXml(docXml) {
-      try {
-        const unusedTags = [];
-        for (let i = afCount + 1; i <= 10; i++) {
-          unusedTags.push(`«AF${i}»`);
-          unusedTags.push(`<AF${i}>`);
-          unusedTags.push(`<MC_Time_AF${i}>`);
-          unusedTags.push(`<ARM_MC_Time_AF${i}>`);
-        }
-        if (unusedTags.length === 0) return docXml;
-
-        const containsUnusedAF = (text) => unusedTags.some(tag => text.includes(tag));
-
-        return transformDocxXmlSafely(docXml, (xmlDoc) => {
-          const body = xmlDoc.getElementsByTagName('w:body')[0];
-          if (!body) return;
-
-          const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
-          tables.forEach(tbl => {
-            const tblText = tbl.textContent || '';
-            if (containsUnusedAF(tblText)) {
-              const hasActiveAF = Array.from({ length: afCount }, (_, idx) => [`«AF${idx + 1}»`, `<AF${idx + 1}>`, `<MC_Time_AF${idx + 1}>`])
-                .flat()
-                .some(activeTag => tblText.includes(activeTag));
-
-              if (!hasActiveAF) {
-                if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
-              } else {
-                const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-                let removingSubRows = false;
-                rows.forEach(tr => {
-                  const rowText = tr.textContent || '';
-                  const rowHasActive = Array.from({ length: afCount }, (_, idx) => [`«AF${idx + 1}»`, `<AF${idx + 1}>`, `<MC_Time_AF${idx + 1}>`])
-                    .flat()
-                    .some(activeTag => rowText.includes(activeTag));
-                  const rowHasUnused = containsUnusedAF(rowText);
-
-                  if (rowHasUnused) {
-                    removingSubRows = true;
-                    if (tr.parentNode) tr.parentNode.removeChild(tr);
-                  } else if (rowHasActive || rowText.includes('All concerned areas')) {
-                    removingSubRows = false;
-                  } else if (removingSubRows && (rowText.includes('Severity:') || rowText.includes('Symptom:'))) {
-                    if (tr.parentNode) tr.parentNode.removeChild(tr);
-                  }
-                });
-                if (tbl.getElementsByTagName('w:tr').length === 0 && tbl.parentNode) {
-                  tbl.parentNode.removeChild(tbl);
-                }
-              }
-            }
-          });
-
-          const children = Array.from(body.childNodes);
-          for (let idx = 0; idx < children.length; idx++) {
-            const node = children[idx];
-            if (node.nodeName !== 'w:p') continue;
-            const pText = node.textContent || '';
-            if (containsUnusedAF(pText)) {
-              if (node.parentNode) node.parentNode.removeChild(node);
-            }
-          }
-        });
-      } catch (e) {
-        console.warn('pruneUnusedAFSectionsInDocxXml warning:', e);
-        return docXml;
-      }
-    }
-
     function applySectionCheckboxesInDocxXml(docXml) {
       try {
         return transformDocxXmlSafely(docXml, (xmlDoc) => {
@@ -2345,104 +2280,6 @@
       }
     }
 
-    function applyInspectionScheduleInDocxXml(docXml) {
-      try {
-        if (includeAddRM) return docXml;
-
-        return transformDocxXmlSafely(docXml, (xmlDoc) => {
-          const isAddRMText = (txt) => {
-            const lower = (txt || '').toLowerCase();
-            return (
-              lower.includes('arm_date') ||
-              lower.includes('arm_time') ||
-              lower.includes('mc_arm_time') ||
-              lower.includes('arm_mc_time') ||
-              lower.includes('add rm') ||
-              lower.includes('additional rm') ||
-              lower.includes('additional result monitoring') ||
-              lower.includes('additional moisture content') ||
-              lower.includes('additional mc') ||
-              lower.includes('2nd inspection')
-            );
-          };
-
-          const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
-          tables.forEach(tbl => {
-            const tblText = tbl.textContent || '';
-            if (!isAddRMText(tblText)) return;
-
-            const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-            if (rows.length === 0) return;
-
-            // Only remove columns if every row in the table has the exact same cell count (no merged cells)
-            const firstRowCells = Array.from(rows[0].getElementsByTagName('w:tc'));
-            const uniformColumnCount = rows.every(r => r.getElementsByTagName('w:tc').length === firstRowCells.length);
-
-            const addRmColIndices = [];
-            if (uniformColumnCount) {
-              firstRowCells.forEach((tc, idx) => {
-                const txt = tc.textContent || '';
-                if (isAddRMText(txt) && !txt.toLowerCase().includes('1st inspection')) {
-                  addRmColIndices.push(idx);
-                }
-              });
-            }
-
-            if (uniformColumnCount && addRmColIndices.length > 0 && addRmColIndices.length < firstRowCells.length) {
-              removeTableColumnsSafely(tbl, addRmColIndices);
-            } else {
-              const has1stInspection = tblText.toLowerCase().includes('1st inspection') || tblText.includes('M_1st_Date') || tblText.includes('MC_Time_AF');
-              if (!has1stInspection) {
-                if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
-              } else {
-                rows.forEach(tr => {
-                  const rowText = tr.textContent || '';
-                  if (isAddRMText(rowText) && !rowText.includes('M_1st_Date') && !rowText.includes('MC_Time_AF')) {
-                    if (tr.parentNode) tr.parentNode.removeChild(tr);
-                  }
-                });
-                if (tbl.getElementsByTagName('w:tr').length === 0 && tbl.parentNode) {
-                  tbl.parentNode.removeChild(tbl);
-                }
-              }
-            }
-          });
-
-          const body = xmlDoc.getElementsByTagName('w:body')[0];
-          if (body) {
-            const children = Array.from(body.childNodes);
-            for (let idx = 0; idx < children.length; idx++) {
-              const node = children[idx];
-              if (node.nodeName !== 'w:p') continue;
-              const pText = node.textContent || '';
-              if (isAddRMText(pText)) {
-                for (let j = idx + 1; j < children.length; j++) {
-                  const nextNode = children[j];
-                  if (nextNode.nodeName === 'w:tbl') break;
-                  if (nextNode.nodeName === 'w:p') {
-                    const nextTxt = (nextNode.textContent || '').trim();
-                    if (
-                      nextTxt.startsWith('Record taken on:') ||
-                      nextTxt.startsWith('** 3 sets of moisture meter readings') ||
-                      isAddRMText(nextTxt)
-                    ) {
-                      if (nextNode.parentNode) nextNode.parentNode.removeChild(nextNode);
-                    } else if (nextTxt !== '') {
-                      break;
-                    }
-                  }
-                }
-                if (node.parentNode) node.parentNode.removeChild(node);
-              }
-            }
-          }
-        });
-      } catch (e) {
-        console.warn('applyInspectionScheduleInDocxXml warning:', e);
-        return docXml;
-      }
-    }
-
     function replaceMergeTagsAcrossXml(xmlStr, payload) {
       try {
         return transformDocxXmlSafely(xmlStr, (xmlDoc) => {
@@ -2524,7 +2361,7 @@
           mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         });
 
-        const safeCaseNo = (payload.Case_No || 'Draft').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeCaseNo = (payload.Assignment_No || 'Draft').replace(/[^a-zA-Z0-9_-]/g, '_');
         const safeType = currentReportType.replace(/\s+/g, '_');
         const filename = `${currentDistrict}_${safeCaseNo}_${safeType}_Report.docx`;
 
@@ -2568,9 +2405,8 @@
         UCP_Address: 'Flat B, 10/F, Block 2, Example Court, Kowloon',
         UCP_Usage: 'Residential Use',
         UCP_Contact: 'Ms. Lam (9876 5432)',
-        M_1st_Date: '2026-02-10',
-        M_1st_Time: '10:30',
-        MC_1st_time: '10:45',
+        MC_1st_Date: '2026-02-10',
+        MC_1st_Time: '10:30',
         MC_Time: '10:45',
         MC_Time_AF1: '10:45',
         ARM_MC_Time: '11:15',
@@ -2608,11 +2444,12 @@
           }
 
           if (draft.fields) {
-            const dateTags = new Set(['Check_Date', 'M_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date']);
+            const dateTags = new Set(['Check_Date', 'MC_1st_Date', 'M_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date']);
             Object.entries(draft.fields).forEach(([tag, val]) => {
-              const el = document.querySelector(`[data-tag="${tag}"]`);
+              const targetTag = tag === 'M_1st_Date' ? 'MC_1st_Date' : (tag === 'M_1st_Time' ? 'MC_1st_Time' : tag);
+              const el = document.querySelector(`[data-tag="${targetTag}"]`);
               if (el) {
-                el.value = dateTags.has(tag) ? toIsoDateForInput(val) : val;
+                el.value = dateTags.has(targetTag) ? toIsoDateForInput(val) : val;
               }
             });
           }
@@ -2649,7 +2486,7 @@
       const cfg = DISTRICT_CONFIG[currentDistrict] || DISTRICT_CONFIG.RYT;
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
-        if (tag === 'Agreement_No') el.value = currentContractCode;
+        if (tag === 'Contract_No' || tag === 'Agreement_No') el.value = currentContractCode;
         else if (tag === 'Attn') el.value = cfg.attn || '';
         else if (tag === 'Tel') el.value = cfg.tel || '';
         else if (tag === 'Check_Date') el.value = getTodayIsoDate();
