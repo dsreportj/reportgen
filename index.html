@@ -905,8 +905,8 @@
     // 1. GLOBAL STATE & CONFIGURATION
     // =========================================================================
     const DISTRICT_CONFIG = {
-      RYT: { label: 'RYT', contractCode: '5ON123', office: 'BD/FEHD Joint Office' },
-      RKT: { label: 'RKT', contractCode: '5ON123', office: 'BD/FEHD Joint Office' }
+      RYT: { label: 'RYT', contractCode: '5ON123', office: 'BD/FEHD Joint Office', attn: 'Mr. Ng King Hung', tel: '3156 2099' },
+      RKT: { label: 'RKT', contractCode: '5ON123', office: 'BD/FEHD Joint Office', attn: 'Mr. Cheung Pok Man', tel: '3156 2099' }
     };
 
     const DYE_OPTIONS = [
@@ -1251,6 +1251,12 @@
 
       const hiddenAgreement = document.querySelector('[data-tag="Agreement_No"]');
       if (hiddenAgreement) hiddenAgreement.value = currentContractCode;
+
+      const attnInput = document.querySelector('[data-tag="Attn"]');
+      if (attnInput) attnInput.value = cfg.attn || '';
+
+      const telInput = document.querySelector('[data-tag="Tel"]');
+      if (telInput) telInput.value = cfg.tel || '';
 
       const distBadge = document.getElementById('districtSummaryBadge');
       if (distBadge) distBadge.textContent = `${currentDistrict} • ${currentContractCode}`;
@@ -2093,8 +2099,8 @@
       let updated = xmlStr;
       Object.entries(payload).forEach(([key, val]) => {
         const safeVal = escapeXml(val);
-        const guillemetRegex = new RegExp(`«\\s*${key}\\s*»`, 'g');
-        const angleRegex = new RegExp(`&lt;\\s*${key}\\s*&gt;`, 'g');
+        const guillemetRegex = new RegExp(`«\\s*${key}\\s*»`, 'gi');
+        const angleRegex = new RegExp(`&lt;\\s*${key}\\s*&gt;`, 'gi');
         updated = updated.replace(guillemetRegex, safeVal).replace(angleRegex, safeVal);
       });
       return updated;
@@ -2163,10 +2169,10 @@
       const sampleValues = {
         Case_No: 'WO-2026-0891',
         JO_Ref: 'JO/RYT/2026/3319',
-        Attn: 'Mr. Chan Tai Man',
+        Attn: 'Mr. Ng King Hung',
         Check_Date: getTodayIsoDate(),
         TO: 'Wong Kam Man',
-        Tel: '2345 6789',
+        Tel: '3156 2099',
         CP_Address: 'Flat B, 9/F, Block 2, Example Court, Kowloon',
         CP_Usage: 'Residential Use',
         CP_Name: 'Mr. Cheung',
@@ -2250,9 +2256,12 @@
     }
 
     function resetAllFields() {
+      const cfg = DISTRICT_CONFIG[currentDistrict] || DISTRICT_CONFIG.RYT;
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
         if (tag === 'Agreement_No') el.value = currentContractCode;
+        else if (tag === 'Attn') el.value = cfg.attn || '';
+        else if (tag === 'Tel') el.value = cfg.tel || '';
         else if (tag === 'Check_Date') el.value = getTodayIsoDate();
         else if (tag === 'CP_Usage' || tag === 'UCP_Usage') el.value = 'Residential Use';
         else if (tag === 'A') el.value = '1';
