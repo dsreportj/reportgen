@@ -189,7 +189,7 @@
               <h2 class="text-sm font-bold text-sage-950">Report Mode, District &amp; Template Condition</h2>
             </div>
             <p id="reportTypeDesc" class="text-xs text-sage-700 mt-1">
-              Dry case report (RYT_Dry with Add Mon) where initial Moisture Content &lt; 35% with optional additional monitoring.
+              Dry case report (RYT_Dry with Add Mon) where initial Moisture Content &lt; 35% (1st inspection only; add Add RM as 2nd, 3rd+ inspection if required).
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-3 shrink-0">
@@ -241,19 +241,15 @@
                   <input type="date" data-tag="Check_Date" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-sage-700 mb-1">Fax / Email Address («Email»)</label>
-                <input type="text" data-tag="Email" placeholder="jo4_officer@bd.gov.hk" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-sage-700 mb-1">Technical Officer («TO»)</label>
-                <select id="toSelect" onchange="handleTOSelectChange(this.value)" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
-                  <option value="Wong Kam Man" selected>Wong Kam Man</option>
-                  <option value="Yeung Wai Tung">Yeung Wai Tung</option>
-                  <option value="__other__">Others (Type Name)</option>
-                </select>
-                <input type="text" id="toCustomInput" oninput="syncCustomTOValue(this.value)" placeholder="Enter Technical Officer name" class="hidden mt-2 w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
-                <input type="hidden" data-tag="TO" value="Wong Kam Man">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-sage-700 mb-1">TO (&lt;TO&gt;)</label>
+                  <input type="text" data-tag="TO" placeholder="Enter TO" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-sage-700 mb-1">Tel (&lt;Tel&gt;)</label>
+                  <input type="text" data-tag="Tel" placeholder="Enter Tel" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                </div>
               </div>
               <input type="hidden" data-tag="Agreement_No" value="5OM128">
             </div>
@@ -275,8 +271,8 @@
                 <div>
                   <label class="block text-xs font-medium text-sage-700 mb-1">Existing Usage («CP_Usage»)</label>
                   <select data-tag="CP_Usage" onchange="updateTagPreviewTable()" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
-                    <option value="Domestic" selected>Domestic</option>
-                    <option value="Industrial">Industrial</option>
+                    <option value="Residential Use" selected>Residential Use</option>
+                    <option value="Industrial Use">Industrial Use</option>
                   </select>
                 </div>
                 <div class="pt-2 border-t border-sage-100">
@@ -309,8 +305,8 @@
                 <div>
                   <label class="block text-xs font-medium text-sage-700 mb-1">Existing Usage («UCP_Usage»)</label>
                   <select data-tag="UCP_Usage" onchange="updateTagPreviewTable()" class="w-full rounded-xl border border-sage-300 bg-white px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
-                    <option value="Domestic" selected>Domestic</option>
-                    <option value="Industrial">Industrial</option>
+                    <option value="Residential Use" selected>Residential Use</option>
+                    <option value="Industrial Use">Industrial Use</option>
                   </select>
                 </div>
                 <div class="pt-2 border-t border-sage-100">
@@ -338,10 +334,10 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sage-100 pb-2">
               <div>
                 <h3 class="text-sm font-bold text-sage-950">Date of Investigation Schedule</h3>
-                <p class="text-xs text-sage-600">Dates automatically order Add RM and RM columns/ordinals (e.g., Add RM after RM makes RM 3rd and Add RM 4th+).</p>
+                <p id="scheduleHelperDesc" class="text-xs text-sage-600">Dry Case: 1st Inspection only. Add Add RM as 2nd, 3rd, or upcoming inspection when required.</p>
               </div>
               <span id="ceaseScheduleBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                Dry Case Mode: 1st Inspection &amp; Monitoring
+                Dry Case Mode: 1st Inspection Only (+ Optional Add RM)
               </span>
             </div>
 
@@ -963,7 +959,7 @@
     const DEFAULT_GITHUB_URLS = {
       Positive: '',
       Negative: '',
-      'Dry Case': 'https://github.com/dsreportj/reportgen/blob/017453d5077c8272e8b6f8aee071545ca4035a6b/RYT_Dry%20with%20Add%20Mon.docx'
+      'Dry Case': 'https://github.com/dsreportj/reportgen/blob/bea586ccee647526e80bf07f849ac9cc16b01b88/RYT_Dry%20with%20Add%20Mon.docx'
     };
 
     let activeTemplateUrls = { ...DEFAULT_GITHUB_URLS };
@@ -1029,7 +1025,7 @@
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:body>
     <w:p><w:r><w:t>Water Seepage Investigation Report (${escapeXml(type)}) — Agreement No. «Agreement_No»</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Case No.: «Case_No» | Consultant Ref.: «Consultant_No» | JO Ref.: «JO_Ref» | Date: «Check_Date» | TO: «TO»</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Case No.: «Case_No» | Consultant Ref.: «Consultant_No» | JO Ref.: «JO_Ref» | Date: «Check_Date» | TO: &lt;TO&gt; | Tel: &lt;Tel&gt;</w:t></w:r></w:p>
     <w:p><w:r><w:t>Affected Premises (CP): «CP_Address» («CP_Usage») | Contact: «CP_Name» («CP_Tel»)</w:t></w:r></w:p>
     <w:p><w:r><w:t>Suspected Premises (UCP): «UCP_Address» («UCP_Usage») | Contact: «UCP_Name» («UCP_Tel»)</w:t></w:r></w:p>
     <w:p><w:r><w:t>1.2 Date of Investigation</w:t></w:r></w:p>
@@ -1315,6 +1311,7 @@
       currentReportType = normalizedType;
       const badge = document.getElementById('reportTypeBadge');
       const desc = document.getElementById('reportTypeDesc');
+      const schedDesc = document.getElementById('scheduleHelperDesc');
       const tab1Select = document.getElementById('tab1ReportTypeSelect');
       if (tab1Select) tab1Select.value = normalizedType;
 
@@ -1327,21 +1324,24 @@
       if (normalizedType === 'Positive') {
         if (badge) badge.textContent = 'POSITIVE REPORT';
         if (desc) desc.textContent = 'Full investigation report where water seepage source is identified. Standard inspections (1st, 2nd PT/ST, RM) with optional Add RM.';
+        if (schedDesc) schedDesc.textContent = 'Dates automatically order Add RM and RM columns/ordinals (e.g., Add RM after RM makes RM 3rd and Add RM 4th+).';
       } else if (normalizedType === 'Negative') {
         if (badge) badge.textContent = 'NEGATIVE REPORT';
         if (desc) desc.textContent = 'Full investigation report where water seepage source remains uncertain after PT/ST and Result Monitoring. Standard inspections with optional Add RM.';
+        if (schedDesc) schedDesc.textContent = 'Dates automatically order Add RM and RM columns/ordinals (e.g., Add RM after RM makes RM 3rd and Add RM 4th+).';
       } else {
         if (badge) badge.textContent = 'DRY CASE REPORT';
-        if (desc) desc.textContent = 'Dry case report (RYT_Dry with Add Mon) where initial Moisture Content < 35% with optional additional monitoring.';
+        if (desc) desc.textContent = 'Dry case report (RYT_Dry with Add Mon) where initial Moisture Content < 35% (1st inspection only; add Add RM as 2nd, 3rd+ inspection if required).';
+        if (schedDesc) schedDesc.textContent = 'Dry Case: 1st Inspection only. Add Add RM as 2nd, 3rd, or upcoming inspection when required.';
       }
 
       const isDryCase = normalizedType === 'Dry Case';
       const insp2nd = document.getElementById('inspCard-2nd');
-      if (insp2nd) insp2nd.classList.toggle('opacity-50', isDryCase);
-      ['inspCard-addrm', 'inspCard-rm'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.remove('opacity-50');
-      });
+      const inspRM = document.getElementById('inspCard-rm');
+      const inspAddRM = document.getElementById('inspCard-addrm');
+      if (insp2nd) insp2nd.classList.toggle('hidden', isDryCase);
+      if (inspRM) inspRM.classList.toggle('hidden', isDryCase);
+      if (inspAddRM) inspAddRM.classList.remove('hidden', 'opacity-50');
 
       const ceaseSchedBadge = document.getElementById('ceaseScheduleBadge');
       if (ceaseSchedBadge) ceaseSchedBadge.classList.toggle('hidden', !isDryCase);
@@ -1358,6 +1358,7 @@
       }
 
       syncTestQuantitiesFromSec31();
+      refreshScheduleOrdinals();
       loadDefaultTemplateForType(normalizedType);
       updatePersistentContextBar();
       updateTagPreviewTable();
@@ -1371,28 +1372,6 @@
       if (!str) return str;
       const targetGlyph = isChecked ? '' : '☐';
       return str.replace(/[•☑✓✔☐□■]/g, targetGlyph);
-    }
-
-    function handleTOSelectChange(val) {
-      const customInput = document.getElementById('toCustomInput');
-      const hiddenTO = document.querySelector('[data-tag="TO"]');
-      if (val === '__other__') {
-        if (customInput) {
-          customInput.classList.remove('hidden');
-          customInput.focus();
-        }
-        if (hiddenTO) hiddenTO.value = customInput ? customInput.value : '';
-      } else {
-        if (customInput) customInput.classList.add('hidden');
-        if (hiddenTO) hiddenTO.value = val;
-      }
-      updateTagPreviewTable();
-    }
-
-    function syncCustomTOValue(val) {
-      const hiddenTO = document.querySelector('[data-tag="TO"]');
-      if (hiddenTO) hiddenTO.value = val;
-      updateTagPreviewTable();
     }
 
     function toggleAddRM(checked) {
@@ -1472,9 +1451,10 @@
         container.innerHTML = '';
         return;
       }
-      const swapped = isAddRMLaterThanRM();
+      const isDryCase = currentReportType === 'Dry Case';
+      const swapped = !isDryCase && isAddRMLaterThanRM();
       container.innerHTML = extraAddRMRecords.map((rec, idx) => {
-        const inspNum = swapped ? (idx + 5) : (idx + 4);
+        const inspNum = isDryCase ? (idx + 3) : (swapped ? (idx + 5) : (idx + 4));
         return `
           <div class="p-2.5 rounded-lg border border-amber-200 bg-white space-y-2">
             <div class="flex items-center justify-between text-[11px] text-amber-800">
@@ -1504,10 +1484,21 @@
       const armPrimaryEl = document.getElementById('addRMPrimaryOrdinal');
       const rmTitleEl = document.getElementById('rmCardOrdinalTitle');
       const ruleAddRMEl = document.getElementById('summaryRuleAddRM');
+      const isDryCase = currentReportType === 'Dry Case';
 
       if (!includeAddRM) {
         if (rmTitleEl) rmTitleEl.textContent = '3rd Inspection • MC Monitoring (RM)';
         if (ruleAddRMEl) ruleAddRMEl.textContent = 'Excluded (0)';
+        return;
+      }
+
+      if (isDryCase) {
+        if (armPrimaryEl) armPrimaryEl.textContent = '2nd Inspection • Add RM #1';
+        if (ruleAddRMEl) {
+          const endOrd = getOrdinal(1 + addRMCount);
+          ruleAddRMEl.textContent = `Included (${addRMCount}) [2nd${addRMCount > 1 ? `–${endOrd}` : ''}]`;
+        }
+        renderExtraAddRMInputs();
         return;
       }
 
@@ -1911,7 +1902,7 @@
       const payload = buildTagPayload();
       const entries = Object.entries(payload);
       tbody.innerHTML = entries.map(([key, val]) => {
-        const displayTag = key.startsWith('MC_') ? `<${key}>` : `«${key}»`;
+        const displayTag = (key.startsWith('MC_') || key === 'TO' || key === 'Tel') ? `<${key}>` : `«${key}»`;
         return `
           <tr>
             <td class="px-3 py-1.5 font-mono font-semibold text-sage-800">${escapeHtml(displayTag)}</td>
@@ -2209,13 +2200,14 @@
         JO_Ref: 'JO/SSP/2026/3319',
         Attn: 'Mr. Chan Tai Man',
         Check_Date: '2026-03-15',
-        Email: 'jo4_ssp@bd.gov.hk',
+        TO: 'Wong Kam Man',
+        Tel: '2345 6789',
         CP_Address: 'Flat B, 9/F, Block 2, Mei Foo Sun Chuen, Sham Shui Po, Kowloon',
-        CP_Usage: 'Domestic',
+        CP_Usage: 'Residential Use',
         CP_Name: 'Mr. Cheung',
         CP_Tel: '9123 4567',
         UCP_Address: 'Flat B, 10/F, Block 2, Mei Foo Sun Chuen, Sham Shui Po, Kowloon',
-        UCP_Usage: 'Domestic',
+        UCP_Usage: 'Residential Use',
         UCP_Name: 'Ms. Lam',
         UCP_Tel: '9876 5432',
         M_1st_Date: '2026-02-10',
@@ -2236,12 +2228,6 @@
         const el = document.querySelector(`[data-tag="${tag}"]`);
         if (el) el.value = val;
       });
-
-      const toSelect = document.getElementById('toSelect');
-      if (toSelect) {
-        toSelect.value = 'Wong Kam Man';
-        handleTOSelectChange('Wong Kam Man');
-      }
 
       toggleAddRM(false);
       setAFCount(1);
@@ -2304,17 +2290,11 @@
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
         if (tag === 'Agreement_No') el.value = currentContractCode;
-        else if (tag === 'TO') el.value = 'Wong Kam Man';
-        else if (tag === 'CP_Usage' || tag === 'UCP_Usage') el.value = 'Domestic';
+        else if (tag === 'CP_Usage' || tag === 'UCP_Usage') el.value = 'Residential Use';
         else if (tag === 'A') el.value = '1';
         else if (tag === 'B' || tag === 'C2') el.value = '0';
         else el.value = '';
       });
-      const toSelect = document.getElementById('toSelect');
-      if (toSelect) {
-        toSelect.value = 'Wong Kam Man';
-        handleTOSelectChange('Wong Kam Man');
-      }
       const cb = document.getElementById('toggleAddRMCheckbox');
       if (cb) cb.checked = false;
       toggleAddRM(false);
