@@ -163,7 +163,7 @@
             <span class="text-sage-300">|</span>
             <div class="flex items-center gap-1">
               <span class="text-sage-600 font-medium">District:</span>
-              <span id="persistentDistrict" class="font-bold text-sage-800">SSP (5OM128)</span>
+              <span id="persistentDistrict" class="font-bold text-sage-800">RYT (5ON123)</span>
             </div>
             <span class="text-sage-300">|</span>
             <div class="flex items-center gap-1">
@@ -185,7 +185,7 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="reportTypeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-700 text-white uppercase tracking-wide">DRY CASE REPORT</span>
-              <span id="districtSummaryBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-600 text-white tracking-wide">SSP • 5OM128</span>
+              <span id="districtSummaryBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-600 text-white tracking-wide">RYT • 5ON123</span>
               <h2 class="text-sm font-bold text-sage-950">Report Mode, District &amp; Template Condition</h2>
             </div>
             <p id="reportTypeDesc" class="text-xs text-sage-700 mt-1">
@@ -196,12 +196,13 @@
             <div class="flex items-center gap-1.5">
               <label for="tab1DistrictSelect" class="text-xs font-semibold text-sage-800">District:</label>
               <select id="tab1DistrictSelect" onchange="setDistrict(this.value)" class="rounded-xl border border-sage-300 bg-white px-3 py-2 text-xs font-semibold text-sage-900 shadow-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
-                <option value="SSP" selected>SSP</option>
+                <option value="RYT" selected>RYT</option>
+                <option value="RKT">RKT</option>
               </select>
             </div>
             <div class="flex items-center gap-1.5">
               <label for="tab1ContractCode" class="text-xs font-semibold text-sage-800">Contract:</label>
-              <input type="text" id="tab1ContractCode" value="5OM128" readonly class="w-24 rounded-xl border border-sage-300 bg-sage-100 px-2.5 py-2 text-xs font-mono font-bold text-sage-800 text-center shadow-sm">
+              <input type="text" id="tab1ContractCode" value="5ON123" readonly class="w-24 rounded-xl border border-sage-300 bg-sage-100 px-2.5 py-2 text-xs font-mono font-bold text-sage-800 text-center shadow-sm">
             </div>
             <div class="flex items-center gap-1.5">
               <label for="tab1ReportTypeSelect" class="text-xs font-semibold text-sage-800">Type:</label>
@@ -221,7 +222,7 @@
             <div class="space-y-3">
               <div>
                 <label class="block text-xs font-medium text-sage-700 mb-1">Consultant Case No. («Consultant_No»)</label>
-                <input type="text" data-tag="Consultant_No" placeholder="e.g., P2H-5OM128-0123" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                <input type="text" data-tag="Consultant_No" placeholder="e.g., P2H-5ON123-0123" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
               </div>
               <div>
                 <label class="block text-xs font-medium text-sage-700 mb-1">Works Order / Assignment No. («Case_No»)</label>
@@ -251,7 +252,7 @@
                   <input type="text" data-tag="Tel" placeholder="Enter Tel" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
               </div>
-              <input type="hidden" data-tag="Agreement_No" value="5OM128">
+              <input type="hidden" data-tag="Agreement_No" value="5ON123">
             </div>
           </div>
 
@@ -826,7 +827,7 @@
             <ul class="text-xs text-sage-700 space-y-2">
               <li class="flex items-center justify-between">
                 <span>District &amp; Contract:</span>
-                <span id="summaryRuleDistrict" class="font-mono font-bold text-sage-800">SSP (5OM128)</span>
+                <span id="summaryRuleDistrict" class="font-mono font-bold text-sage-800">RYT (5ON123)</span>
               </li>
               <li class="flex items-center justify-between">
                 <span>Report Type:</span>
@@ -879,7 +880,8 @@
     // 1. GLOBAL STATE & TEMPLATE CONFIGURATION
     // =========================================================================
     const DISTRICT_CONFIG = {
-      SSP: { label: 'SSP', contractCode: '5OM128', office: 'BD/FEHD Joint Office 4' }
+      RYT: { label: 'RYT', contractCode: '5ON123', office: 'BD/FEHD Joint Office' },
+      RKT: { label: 'RKT', contractCode: '5ON123', office: 'BD/FEHD Joint Office' }
     };
 
     const DYE_OPTIONS = [
@@ -887,8 +889,8 @@
       'Allura Red AC', 'Fast Green FCF', 'Brilliant Blue FCF', 'Erythrosin B'
     ];
 
-    let currentDistrict = 'SSP';
-    let currentContractCode = '5OM128';
+    let currentDistrict = 'RYT';
+    let currentContractCode = '5ON123';
     let currentReportType = 'Dry Case';
     let currentTab = 'tab1';
 
@@ -1240,7 +1242,7 @@
     }
 
     function setDistrict(district) {
-      const cfg = DISTRICT_CONFIG[district] || DISTRICT_CONFIG.SSP;
+      const cfg = DISTRICT_CONFIG[district] || DISTRICT_CONFIG.RYT;
       currentDistrict = cfg.label;
       currentContractCode = cfg.contractCode;
 
@@ -2190,106 +2192,22 @@
     // =========================================================================
     // 6. SAMPLE DATA, DRAFT JSON & UTILITIES
     // =========================================================================
+    function getTodayIsoDate() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
     function loadSampleData() {
-      setDistrict('SSP');
-      setReportType('Dry Case');
-
-      const sampleValues = {
-        Consultant_No: 'P2H-5OM128-0412',
-        Case_No: 'WO-2026-0891',
-        JO_Ref: 'JO/SSP/2026/3319',
-        Attn: 'Mr. Chan Tai Man',
-        Check_Date: '2026-03-15',
-        TO: 'Wong Kam Man',
-        Tel: '2345 6789',
-        CP_Address: 'Flat B, 9/F, Block 2, Mei Foo Sun Chuen, Sham Shui Po, Kowloon',
-        CP_Usage: 'Residential Use',
-        CP_Name: 'Mr. Cheung',
-        CP_Tel: '9123 4567',
-        UCP_Address: 'Flat B, 10/F, Block 2, Mei Foo Sun Chuen, Sham Shui Po, Kowloon',
-        UCP_Usage: 'Residential Use',
-        UCP_Name: 'Ms. Lam',
-        UCP_Tel: '9876 5432',
-        M_1st_Date: '2026-02-10',
-        M_1st_Time: '10:30',
-        MC_1st_time: '10:45',
-        RM_Date: '2026-03-10',
-        RM_Time: '11:30',
-        MC_RM_time: '11:45',
-        AF1: 'Bathroom Ceiling',
-        A: '1',
-        B: '0',
-        C1: '0',
-        C2: '0',
-        D: '0'
-      };
-
-      Object.entries(sampleValues).forEach(([tag, val]) => {
-        const el = document.querySelector(`[data-tag="${tag}"]`);
-        if (el) el.value = val;
-      });
-
-      toggleAddRM(false);
-      setAFCount(1);
-      syncTestQuantitiesFromSec31();
-      updateTagPreviewTable();
-      showToast('Loaded sample SSP Dry Case report data.');
-    }
-
-    function importDraftJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const draft = JSON.parse(e.target.result);
-          if (draft.district) setDistrict(draft.district);
-          if (draft.reportType) {
-            setReportType(draft.reportType === 'Cease' ? 'Dry Case' : draft.reportType);
-          }
-
-          if (draft.fields) {
-            const dateTags = new Set(['Check_Date', 'M_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date']);
-            Object.entries(draft.fields).forEach(([tag, val]) => {
-              const el = document.querySelector(`[data-tag="${tag}"]`);
-              if (el) {
-                el.value = dateTags.has(tag) ? toIsoDateForInput(val) : val;
-              }
-            });
-          }
-
-          if (typeof draft.afCount === 'number') {
-            extraAFRecords = Array.isArray(draft.extraAFRecords) ? draft.extraAFRecords : [];
-            if (draft.afMeta) Object.assign(afMeta, draft.afMeta);
-            setAFCount(draft.afCount);
-          }
-
-          if (draft.includeAddRM) {
-            extraAddRMRecords = Array.isArray(draft.extraAddRMRecords) ? draft.extraAddRMRecords : [];
-            const cb = document.getElementById('toggleAddRMCheckbox');
-            if (cb) cb.checked = true;
-            toggleAddRM(true);
-            setAddRMCount(draft.addRMCount || 1);
-          } else {
-            const cb = document.getElementById('toggleAddRMCheckbox');
-            if (cb) cb.checked = false;
-            toggleAddRM(false);
-          }
-
-          updateTagPreviewTable();
-          showToast(`Loaded draft "${file.name}".`);
-        } catch (err) {
-          console.error(err);
-          showToast('Invalid JSON draft file.', 'error');
-        }
-      };
-      reader.readAsText(file);
-    }
-
+// ... existing code ... -->
     function resetAllFields() {
+      const todayIso = getTodayIsoDate();
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
         if (tag === 'Agreement_No') el.value = currentContractCode;
+        else if (tag === 'Check_Date') el.value = todayIso;
         else if (tag === 'CP_Usage' || tag === 'UCP_Usage') el.value = 'Residential Use';
         else if (tag === 'A') el.value = '1';
         else if (tag === 'B' || tag === 'C2') el.value = '0';
@@ -2303,64 +2221,15 @@
       updateTagPreviewTable();
       showToast('All fields reset.');
     }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const toast = document.createElement('div');
-      const colorClasses = type === 'error'
-        ? 'bg-rose-700 text-white border-rose-800'
-        : 'bg-sage-800 text-white border-sage-900';
-      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-medium transition-opacity duration-300 ${colorClasses}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.classList.add('opacity-0');
-        setTimeout(() => toast.remove(), 300);
-      }, 3000);
-    }
-
+// ... existing code ... -->
     // =========================================================================
     // 7. INITIALIZATION ON WINDOW LOAD
     // =========================================================================
     window.onload = function () {
+      const checkDateEl = document.querySelector('[data-tag="Check_Date"]');
+      if (checkDateEl && !checkDateEl.value) {
+        checkDateEl.value = getTodayIsoDate();
+      }
+
       document.querySelectorAll('[data-tag]').forEach(el => {
-        el.addEventListener('input', () => {
-          refreshScheduleOrdinals();
-          updateTagPreviewTable();
-        });
-        el.addEventListener('change', () => {
-          refreshScheduleOrdinals();
-          updateTagPreviewTable();
-        });
-      });
-
-      ['Positive', 'Negative', 'Dry Case'].forEach(t => {
-        const urlInput = document.getElementById(getTemplateUrlInputId(t));
-        if (urlInput && activeTemplateUrls[t] !== undefined) {
-          urlInput.value = activeTemplateUrls[t];
-        }
-      });
-
-      initSec32ColourCheckboxes();
-      renderSec31TestRows();
-      syncTestQuantitiesFromSec31();
-      setDistrict('SSP');
-      setReportType('Dry Case');
-      setAFCount(1);
-      refreshScheduleOrdinals();
-      updatePersistentContextBar();
-      updateTagPreviewTable();
-    };
-  </script>
-</body>
-</html>
+// ... existing code ... -->
