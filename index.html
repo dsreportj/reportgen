@@ -445,8 +445,931 @@
             </div>
             </div>
           </div>
-        `;
-      }).join('');
+
+          <!-- Testing Quantities (Schedule of Rates) -->
+          <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-sage-950 border-b border-sage-100 pb-2">Testing Quantities to be Claimed</h3>
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-medium text-sage-800">Item (a) Initial Assessment («A»)</label>
+                <input type="number" min="0" data-tag="A" value="1" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-medium text-sage-800">Item (b) Add MC Monitoring («B»)</label>
+                <input type="number" min="0" data-tag="B" id="qtyItemB" value="0" oninput="syncAddRMFromItemB(this.value)" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-medium text-sage-800">Item (c1) Spraying Test («C1»)</label>
+                <input type="number" min="0" data-tag="C1" value="0" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-medium text-sage-800">Item (c2) Color Water Test («C2»)</label>
+                <input type="number" min="0" data-tag="C2" value="0" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-medium text-sage-800">Item (d) Ponding Test («D»)</label>
+                <input type="number" min="0" data-tag="D" value="0" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
+              </div>
+            </div>
+            <p class="text-[11px] text-sage-600 pt-1 border-t border-sage-100">
+              Items E–I and Abortive Visits default to 0 in the template.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SEEPAGE & INVESTIGATION ==================== -->
+      <section id="panel-tab2" class="tab-panel hidden space-y-6">
+        <!-- Section 2: Seepage Locations (AF1 - AFn) -->
+        <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sage-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-sage-950">Section 2: Initial Assessment — Seepage Locations (AF)</h3>
+              <p class="text-xs text-sage-600">Standard 1 location (AF1). Increase count to add AF2, AF3, AF4, or AF5+ rows/sections in Word.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-1.5 bg-sage-50 px-3 py-1.5 rounded-xl border border-sage-200">
+                <label for="sec2MCTimeInput" class="text-xs font-semibold text-sage-800">MC Time (&lt;MC_Time&gt;):</label>
+                <input type="text" id="sec2MCTimeInput" data-tag="MC_Time" placeholder="10:45" class="w-20 rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs font-semibold text-center text-sage-800">
+              </div>
+              <div id="sec2ARMMCTimeWrapper" class="hidden flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                <label for="sec2ARMMCTimeInput" class="text-xs font-semibold text-amber-900">Add RM MC Time (&lt;ARM_MC_Time&gt;):</label>
+                <input type="text" id="sec2ARMMCTimeInput" data-tag="ARM_MC_Time" oninput="syncScheduleFromARMMCTime(this.value)" placeholder="11:15" class="w-20 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-semibold text-center text-amber-900">
+              </div>
+              <div class="flex items-center gap-2 bg-sage-50 px-3 py-1.5 rounded-xl border border-sage-200">
+                <label for="afCountInput" class="text-xs font-semibold text-sage-800">No. of AF Locations:</label>
+                <input type="number" id="afCountInput" min="1" max="10" value="1" oninput="setAFCount(this.value)" class="w-16 rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs font-bold text-center text-sage-800">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- AF1 -->
+            <div id="afCard-1" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <label class="block text-xs font-bold text-sage-800">Seepage Location 1 («AF1»)</label>
+              <input type="text" data-tag="AF1" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bathroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
+                <div>
+                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
+                  <div class="space-y-1">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_1" value="<35" checked onchange="updateAFMeta(1, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_1" value="35-80" onchange="updateAFMeta(1, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_1" value=">80" onchange="updateAFMeta(1, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
+                  </div>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
+                  <div class="space-y-1">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_1" value="dripping" onchange="updateAFMeta(1, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_1" value="no_dripping" checked onchange="updateAFMeta(1, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_1" value="droplet" onchange="updateAFMeta(1, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AF2 -->
+            <div id="afCard-2" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <label class="block text-xs font-bold text-sage-800">Seepage Location 2 («AF2»)</label>
+              <input type="text" data-tag="AF2" oninput="syncAFOptionsInSec3()" placeholder="e.g., Kitchen Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
+                <div>
+                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
+                  <div class="space-y-1">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_2" value="<35" checked onchange="updateAFMeta(2, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_2" value="35-80" onchange="updateAFMeta(2, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_2" value=">80" onchange="updateAFMeta(2, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
+                  </div>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
+                  <div class="space-y-1">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_2" value="dripping" onchange="updateAFMeta(2, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_2" value="no_dripping" checked onchange="updateAFMeta(2, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_2" value="droplet" onchange="updateAFMeta(2, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AF3 -->
+            <div id="afCard-3" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <label class="block text-xs font-bold text-sage-800">Seepage Location 3 («AF3»)</label>
+              <input type="text" data-tag="AF3" oninput="syncAFOptionsInSec3()" placeholder="e.g., Living Room Wall" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
+                <div>
+                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
+                  <div class="space-y-1">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_3" value="<35" checked onchange="updateAFMeta(3, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_3" value="35-80" onchange="updateAFMeta(3, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_3" value=">80" onchange="updateAFMeta(3, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
+                  </div>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
+                  <div class="space-y-1">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_3" value="dripping" onchange="updateAFMeta(3, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_3" value="no_dripping" checked onchange="updateAFMeta(3, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_3" value="droplet" onchange="updateAFMeta(3, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AF4 -->
+            <div id="afCard-4" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+              <label class="block text-xs font-bold text-sage-800">Seepage Location 4 («AF4»)</label>
+              <input type="text" data-tag="AF4" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bedroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
+                <div>
+                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
+                  <div class="space-y-1">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_4" value="<35" checked onchange="updateAFMeta(4, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_4" value="35-80" onchange="updateAFMeta(4, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_4" value=">80" onchange="updateAFMeta(4, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
+                  </div>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
+                  <div class="space-y-1">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_4" value="dripping" onchange="updateAFMeta(4, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_4" value="no_dripping" checked onchange="updateAFMeta(4, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_4" value="droplet" onchange="updateAFMeta(4, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic container for AF5+ -->
+          <div id="extraAFContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Section 3: Detailed Investigation Notes & Dyes (Hidden in Dry Case) -->
+        <div id="detailedInvestigationCard" class="hidden bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sage-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-sage-950">Section 3.1: Record of Ponding Test (PT) / Spraying Test (ST)</h3>
+              <p class="text-xs text-sage-600">Select tested areas below. Unselected areas and unused bathroom rows are automatically removed from the generated Word report.</p>
+            </div>
+          </div>
+
+          <!-- Area Selection Checkboxes -->
+          <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-3">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="text-xs font-bold text-sage-800">Areas Tested:</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
+                <input type="checkbox" id="sec31AreaBathroom" checked onchange="toggleSec31Area('bathroom', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+                <span>Bathroom</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
+                <input type="checkbox" id="sec31AreaKitchen" onchange="toggleSec31Area('kitchen', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+                <span>Kitchen</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
+                <input type="checkbox" id="sec31AreaBalcony" onchange="toggleSec31Area('balcony', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+                <span>Balcony</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-900">
+                <input type="checkbox" id="sec31AreaOther" onchange="toggleSec31Area('other', this.checked)" class="rounded border-sage-300 text-sage-700 focus:ring-sage-500">
+                <span>Other Areas</span>
+              </label>
+            </div>
+
+            <!-- Bathroom Configuration -->
+            <div id="sec31BathroomConfig" class="pt-2.5 border-t border-sage-200/80 space-y-2.5">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="text-xs font-semibold text-sage-800">Number of Bathrooms:</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-sage-800">
+                  <input type="radio" name="sec31BathCount" value="1" checked onchange="setSec31BathroomCount(1)" class="text-sage-700">
+                  <span>1 Bathroom (Title: <strong>Bathroom</strong>)</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-sage-800">
+                  <input type="radio" name="sec31BathCount" value="2" onchange="setSec31BathroomCount(2)" class="text-sage-700">
+                  <span>2 Bathrooms (Titles: <strong>Master Bathroom</strong> &amp; <strong>Guest Bathroom</strong>)</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-2.5 rounded-lg border border-sage-200 bg-white flex flex-wrap items-center justify-between gap-2">
+                  <span id="sec31Bath1TitleLabel" class="text-xs font-bold text-sage-900">Bathroom Fixture:</span>
+                  <div class="flex items-center gap-3 text-xs">
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="radio" name="sec31Bath1Fixture" value="shower" checked onchange="setSec31BathroomFixture(0, 'shower')" class="text-sage-700">
+                      <span>Shower Area (PT + ST)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="radio" name="sec31Bath1Fixture" value="bathtub" onchange="setSec31BathroomFixture(0, 'bathtub')" class="text-sage-700">
+                      <span>Bathtub (ST)</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="sec31Bath2ConfigCard" class="hidden p-2.5 rounded-lg border border-sage-200 bg-white flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-sage-900">Guest Bathroom Fixture:</span>
+                  <div class="flex items-center gap-3 text-xs">
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="radio" name="sec31Bath2Fixture" value="shower" checked onchange="setSec31BathroomFixture(1, 'shower')" class="text-sage-700">
+                      <span>Shower Area (PT + ST)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="radio" name="sec31Bath2Fixture" value="bathtub" onchange="setSec31BathroomFixture(1, 'bathtub')" class="text-sage-700">
+                      <span>Bathtub (ST)</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Other Areas Custom Name Input -->
+            <div id="sec31OtherAreaConfig" class="hidden pt-2.5 border-t border-sage-200/80 flex flex-wrap items-center gap-2">
+              <label for="sec31OtherAreaName" class="text-xs font-semibold text-sage-800">Specify Other Area Name:</label>
+              <input type="text" id="sec31OtherAreaName" oninput="updateSec31OtherAreaName(this.value)" placeholder="e.g., Flat Roof / Utility Platform" class="flex-1 min-w-[200px] rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-sage-200 rounded-xl">
+            <table class="min-w-full divide-y divide-sage-200 text-xs">
+              <thead class="bg-sage-50">
+                <tr>
+                  <th class="px-3 py-2 text-left font-bold text-sage-800">Area</th>
+                  <th class="px-3 py-2 text-left font-bold text-sage-800">Test Location (Suspected Premises)</th>
+                  <th class="px-3 py-2 text-left font-bold text-sage-800">Dye Used</th>
+                  <th class="px-3 py-2 text-left font-bold text-sage-800">Sign Noted on Affected Premises</th>
+                </tr>
+              </thead>
+              <tbody id="sec31TestRowsTbody" class="divide-y divide-sage-100 bg-white"></tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div>
+              <label class="block text-xs font-semibold text-sage-800 mb-1">Test Summary &amp; Dye Observation Notes</label>
+              <textarea id="invSummaryNote" rows="3" placeholder="e.g., Ponding test with FS* at bathroom floor slab and spraying test with SRB at shower wall..." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-sage-800 mb-1">Section 3.5 / 2.5 Conclusion Statement</label>
+              <textarea id="invConclusionText" rows="3" placeholder="e.g., Water infiltration through the bathroom floor slab of Suspected Premises to Affected Premises is identified." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
+            </div>
+          </div>
+
+          <!-- Section 3.2: Analytical Report from Government Laboratory Hong Kong -->
+          <div class="pt-4 border-t border-sage-200 space-y-3">
+            <div>
+              <h4 class="text-sm font-bold text-sage-950">Section 3.2: Analytical Report from Government Laboratory Hong Kong</h4>
+              <p class="text-xs text-sage-600">Select whether a Government Laboratory analytical report is included and specify any detected dye colour(s).</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-3">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="text-xs font-bold text-sage-900">Lab Report?</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
+                  <input type="radio" name="sec32LabReport" value="No" checked onchange="setSec32LabReport('No')" class="text-sage-700">
+                  <span>No</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
+                  <input type="radio" name="sec32LabReport" value="Yes" onchange="setSec32LabReport('Yes')" class="text-sage-700">
+                  <span>Yes</span>
+                </label>
+              </div>
+
+              <div id="sec32ColourQuestionWrapper" class="hidden pt-2.5 border-t border-sage-200/80 space-y-3">
+                <div class="flex flex-wrap items-center gap-4">
+                  <span class="text-xs font-bold text-sage-900">Colour?</span>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
+                    <input type="radio" name="sec32HasColour" value="No" checked onchange="setSec32HasColour('No')" class="text-sage-700">
+                    <span>No <span class="font-normal text-sage-600">(Yes, without color dye detected)</span></span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-sage-800">
+                    <input type="radio" name="sec32HasColour" value="Yes" onchange="setSec32HasColour('Yes')" class="text-sage-700">
+                    <span>Yes <span class="font-normal text-sage-600">(Yes, with color dye detected)</span></span>
+                  </label>
+                </div>
+
+                <div id="sec32ColourPickerWrapper" class="hidden p-3 rounded-lg border border-sage-200 bg-white space-y-2">
+                  <span class="block text-xs font-semibold text-sage-800">Choose Colour(s) (select one or more):</span>
+                  <div id="sec32ColourCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reminder Banner -->
+        <div class="p-4 rounded-2xl border border-sage-300 bg-sage-100/70 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-sage-700 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+            INFO
+          </div>
+          <div class="text-xs text-sage-800 space-y-1">
+            <p class="font-bold text-sage-950">Layout Plan, Photo &amp; MC Table Spaces Preserved Automatically</p>
+            <p>
+              Layout plan placeholders, record photo slots, and Moisture Content tables are automatically kept blank and scaled to your selected <strong>AF location count</strong> and <strong>Add RM inspections</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PREVIEW & RULES ==================== -->
+      <section id="panel-tab3" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Upload Template -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+            <div class="border-b border-sage-100 pb-3">
+              <h3 class="text-sm font-bold text-sage-950">Word Template Configuration (.docx)</h3>
+              <p class="text-xs text-sage-600 mt-0.5">
+                Active template: <span id="expectedTemplateHint" class="font-semibold text-sage-800">RYT_Dry with Add Mon.docx</span>. You can optionally replace the saved default template below.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-sage-200 bg-sage-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <p class="text-xs font-medium text-sage-800" id="templateStatusText">Active Default Template: <strong class="text-sage-800">RYT_Dry with Add Mon.docx</strong></p>
+                <p class="text-[11px] text-sage-600">Any uploaded .docx or configured URL is saved automatically in your browser as the default for this report type.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-sage-300 text-xs font-semibold text-sage-900 hover:bg-sage-100 shadow-sm cursor-pointer transition">
+                  <span>Replace Default (.docx)</span>
+                  <input type="file" accept=".docx" onchange="handleTemplateUpload(event)" class="hidden">
+                </label>
+                <button type="button" id="clearCustomTemplateBtn" onclick="clearSavedDefaultTemplate()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium transition">
+                  Restore Default
+                </button>
+              </div>
+            </div>
+
+            <!-- Remote Web Link (.docx URL) Auto-Loader -->
+            <details class="rounded-2xl border border-sage-200 bg-white p-3.5 group">
+              <summary class="text-xs font-bold text-sage-900 cursor-pointer select-none flex items-center justify-between">
+                <span>Load Template from Web Link (GitHub / Direct .docx URL)</span>
+                <span class="text-[11px] font-medium text-sage-600 group-open:hidden">Click to set URL</span>
+              </summary>
+              <div class="mt-3 pt-3 border-t border-sage-100 space-y-2.5 text-xs">
+                <p class="text-[11px] text-sage-600">
+                  Paste a direct download link (e.g. a GitHub file link or hosted <code class="bg-sage-100 px-1 rounded">.docx</code> URL). It will auto-fetch whenever you switch report types.
+                </p>
+                <div class="grid grid-cols-1 gap-2">
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+                    <label for="urlTemplatePositive" class="w-24 font-semibold text-sage-800 shrink-0">Positive URL:</label>
+                    <input type="url" id="urlTemplatePositive" placeholder="https://github.com/.../Positive.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  </div>
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+                    <label for="urlTemplateNegative" class="w-24 font-semibold text-sage-800 shrink-0">Negative URL:</label>
+                    <input type="url" id="urlTemplateNegative" placeholder="https://github.com/.../Negative.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  </div>
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+                    <label for="urlTemplateDryCase" class="w-24 font-semibold text-sage-800 shrink-0">Dry Case URL:</label>
+                    <input type="url" id="urlTemplateDryCase" value="https://github.com/dsreportj/reportgen/blob/bea586ccee647526e80bf07f849ac9cc16b01b88/RYT_Dry%20with%20Add%20Mon.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" onclick="saveAndFetchTemplateUrls()" class="px-3.5 py-1.5 rounded-lg bg-sage-700 hover:bg-sage-800 text-white font-semibold transition">
+                    Save &amp; Fetch Links
+                  </button>
+                  <button type="button" onclick="clearSavedTemplateUrls()" class="px-3 py-1.5 rounded-lg bg-sage-100 hover:bg-sage-200 text-sage-800 font-medium transition">
+                    Reset Links
+                  </button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Active Configuration Summary -->
+          <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-sage-950 border-b border-sage-100 pb-2">Active Generation Rules</h3>
+            <ul class="text-xs text-sage-700 space-y-2">
+              <li class="flex items-center justify-between">
+                <span>District &amp; Contract:</span>
+                <span id="summaryRuleDistrict" class="font-mono font-bold text-sage-800">RYT (5ON123)</span>
+              </li>
+              <li class="flex items-center justify-between">
+                <span>Report Type:</span>
+                <span id="summaryRuleType" class="font-bold text-sage-800">Dry Case</span>
+              </li>
+              <li class="flex items-center justify-between">
+                <span>Add RM Columns:</span>
+                <span id="summaryRuleAddRM" class="font-semibold text-sage-900">Excluded (0)</span>
+              </li>
+              <li class="flex items-center justify-between">
+                <span>AF Locations:</span>
+                <span id="summaryRuleAF" class="font-semibold text-sage-900">1 (AF1)</span>
+              </li>
+              <li class="flex items-center justify-between">
+                <span>MC &amp; Photo Spaces:</span>
+                <span class="font-semibold text-sage-900">Kept Blank for Attachment</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Live Merge Tags Preview Table -->
+        <div class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-sage-100 pb-2">
+            <h3 class="text-sm font-bold text-sage-950">Live Merge Tag Values Preview</h3>
+            <span class="text-xs text-sage-600">All «Tag» &amp; &lt;Tag&gt; placeholders ready for Word replacement</span>
+          </div>
+          <div class="overflow-x-auto max-h-96">
+            <table class="min-w-full divide-y divide-sage-200 text-xs">
+              <thead class="bg-sage-50 sticky top-0">
+                <tr>
+                  <th class="px-3 py-2 text-left font-bold text-sage-800">Merge Tag</th>
+                  <th class="px-3 py-2 text-left font-bold text-sage-800">Current Value</th>
+                </tr>
+              </thead>
+              <tbody id="tagPreviewTbody" class="divide-y divide-sage-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & CONFIGURATION
+    // =========================================================================
+    const DISTRICT_CONFIG = {
+      RYT: { label: 'RYT', contractCode: '5ON123', office: 'BD/FEHD Joint Office' },
+      RKT: { label: 'RKT', contractCode: '5ON123', office: 'BD/FEHD Joint Office' }
+    };
+
+    const DYE_OPTIONS = [
+      'SRB', 'BS', 'EY*', 'FS*', 'OII', 'RB', 'RWT',
+      'Allura Red AC', 'Fast Green FCF', 'Brilliant Blue FCF', 'Erythrosin B'
+    ];
+
+    let currentDistrict = 'RYT';
+    let currentContractCode = '5ON123';
+    let currentReportType = 'Dry Case';
+    let currentTab = 'tab1';
+
+    let includeAddRM = false;
+    let addRMCount = 1;
+    let extraAddRMRecords = [];
+
+    let afCount = 1;
+    let extraAFRecords = [];
+    const afMeta = {
+      1: { severity: '<35', symptom: 'no_dripping' },
+      2: { severity: '<35', symptom: 'no_dripping' },
+      3: { severity: '<35', symptom: 'no_dripping' },
+      4: { severity: '<35', symptom: 'no_dripping' }
+    };
+
+    const SEC31_STATE = {
+      areas: {
+        bathroom: true,
+        kitchen: false,
+        balcony: false,
+        other: false
+      },
+      bathroomCount: 1,
+      otherAreaName: '',
+      bathrooms: [
+        {
+          fixture: 'shower',
+          showerRow: { dye: '', sign: 'No', afKey: 'AF1' },
+          bathtubRow: { dye: '', sign: 'No', afKey: 'AF1' },
+          floorRow: { dye: '', sign: 'No', afKey: 'AF1' }
+        },
+        {
+          fixture: 'shower',
+          showerRow: { dye: '', sign: 'No', afKey: 'AF1' },
+          bathtubRow: { dye: '', sign: 'No', afKey: 'AF1' },
+          floorRow: { dye: '', sign: 'No', afKey: 'AF1' }
+        }
+      ],
+      kitchenRow: { dye: '', sign: 'No', afKey: 'AF1' },
+      balconyRow: { dye: '', sign: 'No', afKey: 'AF1' },
+      otherRow: { dye: '', sign: 'No', afKey: 'AF1' }
+    };
+
+    const SEC32_STATE = {
+      hasLabReport: false,
+      hasColour: false,
+      selectedColours: []
+    };
+
+    let uploadedTemplateBuffer = null;
+    let uploadedTemplateName = '';
+    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v2_';
+
+    const DEFAULT_DRY_CASE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/bea586ccee647526e80bf07f849ac9cc16b01b88/RYT_Dry%20with%20Add%20Mon.docx';
+
+    const GITHUB_TEMPLATE_URLS = {
+      Positive: '',
+      Negative: '',
+      'Dry Case': DEFAULT_DRY_CASE_GITHUB_URL
+    };
+
+    const templateCacheByType = {};
+    let activeTemplateLoadId = 0;
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function buildBuiltInDefaultTemplateBuffer(type) {
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+      const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>Water Seepage Investigation Report (${escapeXml(type)}) — Agreement No. «Agreement_No»</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Case No.: «Case_No» | Consultant Ref.: «Consultant_No» | JO Ref.: «JO_Ref» | Date: «Check_Date» | TO: &lt;TO&gt; | Tel: &lt;Tel&gt;</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Affected Premises (CP): «CP_Address» («CP_Usage») | Contact: «CP_Name» («CP_Tel»)</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Suspected Premises (UCP): «UCP_Address» («UCP_Usage») | Contact: «UCP_Name» («UCP_Tel»)</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Section 2 — MC Time: &lt;MC_Time&gt; | Add RM MC Time: &lt;ARM_MC_Time&gt; | AF1: «AF1»</w:t></w:r></w:p>
+  </w:body>
+</w:document>`;
+
+      const zip = new PizZip();
+      zip.file('[Content_Types].xml', contentTypesXml);
+      zip.file('_rels/.rels', relsXml);
+      zip.file('word/document.xml', docXml);
+      return zip.generate({ type: 'arraybuffer' });
+    }
+
+    function getDefaultTemplateDisplayName(type) {
+      if (type === 'Dry Case') return 'RYT_Dry with Add Mon.docx';
+      return `${currentDistrict} PT Report Template ${type}.docx`;
+    }
+
+    async function loadDefaultTemplateForType(type) {
+      const loadId = ++activeTemplateLoadId;
+      const storageKey = `${DEFAULT_TEMPLATE_STORAGE_PREFIX}${type}`;
+      const statusEl = document.getElementById('templateStatusText');
+      const clearBtn = document.getElementById('clearCustomTemplateBtn');
+      const defaultFileName = getDefaultTemplateDisplayName(type);
+
+      try {
+        const savedRaw = localStorage.getItem(storageKey);
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && parsed.base64) {
+            uploadedTemplateBuffer = base64ToArrayBuffer(parsed.base64);
+            uploadedTemplateName = parsed.name || defaultFileName;
+            if (statusEl) {
+              statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(uploadedTemplateName)}</strong> <span class="text-[11px] text-sage-600">(Custom saved in browser)</span>`;
+            }
+            if (clearBtn) clearBtn.classList.remove('hidden');
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read saved template from localStorage:', e);
+      }
+
+      if (clearBtn) clearBtn.classList.add('hidden');
+
+      if (templateCacheByType[type]) {
+        uploadedTemplateBuffer = templateCacheByType[type];
+        uploadedTemplateName = defaultFileName;
+        if (statusEl) {
+          statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(defaultFileName)}</strong> <span class="text-[11px] text-sage-600">(GitHub Repository)</span>`;
+        }
+        return;
+      }
+
+      const githubUrl = GITHUB_TEMPLATE_URLS[type];
+      if (githubUrl) {
+        if (statusEl) {
+          statusEl.innerHTML = `Loading default template: <strong class="text-sage-800">${escapeHtml(defaultFileName)}</strong>...`;
+        }
+        try {
+          const response = await fetch(githubUrl);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const arrayBuffer = await response.arrayBuffer();
+          templateCacheByType[type] = arrayBuffer;
+          if (loadId !== activeTemplateLoadId) return;
+          uploadedTemplateBuffer = arrayBuffer;
+          uploadedTemplateName = defaultFileName;
+          if (statusEl) {
+            statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(defaultFileName)}</strong> <span class="text-[11px] text-sage-600">(GitHub Repository)</span>`;
+          }
+          return;
+        } catch (err) {
+          console.warn(`Failed to fetch ${defaultFileName} from GitHub, falling back to built-in template:`, err);
+        }
+      }
+
+      if (loadId !== activeTemplateLoadId) return;
+      uploadedTemplateBuffer = buildBuiltInDefaultTemplateBuffer(type);
+      uploadedTemplateName = `Built-in ${defaultFileName}`;
+      if (statusEl) {
+        statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(uploadedTemplateName)}</strong> <span class="text-[11px] text-amber-700">(No remote link set / Offline fallback)</span>`;
+      }
+    }
+
+    function clearSavedDefaultTemplate() {
+      try {
+        localStorage.removeItem(`${DEFAULT_TEMPLATE_STORAGE_PREFIX}${currentReportType}`);
+      } catch (e) {
+        console.warn(e);
+      }
+      loadDefaultTemplateForType(currentReportType);
+      showToast(`Restored default template for ${currentReportType}.`);
+    }
+
+    function normalizeTemplateDownloadUrl(rawUrl) {
+      const trimmed = (rawUrl || '').trim();
+      if (!trimmed) return '';
+      if (trimmed.includes('github.com/') && trimmed.includes('/blob/')) {
+        return trimmed
+          .replace('https://github.com/', 'https://raw.githubusercontent.com/')
+          .replace('/blob/', '/');
+      }
+      if (trimmed.includes('dropbox.com/')) {
+        return trimmed.replace(/([?&])dl=0\b/, '$1dl=1');
+      }
+      return trimmed;
+    }
+
+    async function saveAndFetchTemplateUrls() {
+      const mapping = [
+        { type: 'Positive', inputId: 'urlTemplatePositive' },
+        { type: 'Negative', inputId: 'urlTemplateNegative' },
+        { type: 'Dry Case', inputId: 'urlTemplateDryCase' }
+      ];
+      let updatedCount = 0;
+      for (const item of mapping) {
+        const inputEl = document.getElementById(item.inputId);
+        const url = normalizeTemplateDownloadUrl(inputEl ? inputEl.value : '');
+        if (url) {
+          GITHUB_TEMPLATE_URLS[item.type] = url;
+          delete templateCacheByType[item.type];
+          updatedCount++;
+        }
+      }
+      if (updatedCount > 0) {
+        await loadDefaultTemplateForType(currentReportType);
+        showToast('Template URL(s) updated and fetched.');
+      } else {
+        showToast('Please enter at least one valid template URL.', 'error');
+      }
+    }
+
+    function clearSavedTemplateUrls() {
+      GITHUB_TEMPLATE_URLS.Positive = '';
+      GITHUB_TEMPLATE_URLS.Negative = '';
+      GITHUB_TEMPLATE_URLS['Dry Case'] = DEFAULT_DRY_CASE_GITHUB_URL;
+      delete templateCacheByType.Positive;
+      delete templateCacheByType.Negative;
+      delete templateCacheByType['Dry Case'];
+
+      const posEl = document.getElementById('urlTemplatePositive');
+      const negEl = document.getElementById('urlTemplateNegative');
+      const dryEl = document.getElementById('urlTemplateDryCase');
+      if (posEl) posEl.value = '';
+      if (negEl) negEl.value = '';
+      if (dryEl) dryEl.value = 'https://github.com/dsreportj/reportgen/blob/bea586ccee647526e80bf07f849ac9cc16b01b88/RYT_Dry%20with%20Add%20Mon.docx';
+
+      loadDefaultTemplateForType(currentReportType);
+      showToast('Reset to default template links.');
+    }
+
+    // =========================================================================
+    // 2. LOGIN, DISTRICT, REPORT TYPE, ADD RM & AF LOCATION LOGIC
+    // =========================================================================
+    function revealPasswordForm() {
+      const form = document.getElementById('loginPasswordForm');
+      const hint = document.getElementById('clickToUnlockHint');
+      const input = document.getElementById('loginPasswordInput');
+      if (form) form.classList.remove('hidden');
+      if (hint) hint.textContent = 'Enter password below';
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    }
+
+    function handleLoginSubmit(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('loginPasswordInput');
+      const errorMsg = document.getElementById('loginErrorMsg');
+      const pwd = input ? input.value : '';
+
+      if (pwd === 'jj') {
+        if (errorMsg) errorMsg.classList.add('hidden');
+        if (input) input.value = '';
+        enterGeneratorPage();
+      } else {
+        if (errorMsg) errorMsg.classList.remove('hidden');
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }
+    }
+
+    function enterGeneratorPage() {
+      const loginPage = document.getElementById('loginPage');
+      const workspace = document.getElementById('generatorWorkspace');
+      const headerActions = document.getElementById('headerWorkspaceActions');
+      if (loginPage) loginPage.classList.add('hidden');
+      if (workspace) workspace.classList.remove('hidden');
+      if (headerActions) headerActions.classList.remove('hidden');
+      updatePersistentContextBar();
+      updateTagPreviewTable();
+    }
+
+    function logoutUser() {
+      const loginPage = document.getElementById('loginPage');
+      const workspace = document.getElementById('generatorWorkspace');
+      const headerActions = document.getElementById('headerWorkspaceActions');
+      const form = document.getElementById('loginPasswordForm');
+      const hint = document.getElementById('clickToUnlockHint');
+      if (workspace) workspace.classList.add('hidden');
+      if (headerActions) headerActions.classList.add('hidden');
+      if (loginPage) loginPage.classList.remove('hidden');
+      if (form) form.classList.add('hidden');
+      if (hint) hint.textContent = 'Click icon to enter password';
+    }
+
+    function updatePersistentContextBar() {
+      const caseInput = document.querySelector('[data-tag="Case_No"]');
+      const caseVal = caseInput && caseInput.value.trim() ? caseInput.value.trim() : '—';
+      const caseEl = document.getElementById('persistentCaseNo');
+      const distEl = document.getElementById('persistentDistrict');
+      const typeEl = document.getElementById('persistentReportType');
+      if (caseEl) caseEl.textContent = caseVal;
+      if (distEl) distEl.textContent = `${currentDistrict} (${currentContractCode})`;
+      if (typeEl) typeEl.textContent = currentReportType;
+    }
+
+    function setDistrict(district) {
+      const cfg = DISTRICT_CONFIG[district] || DISTRICT_CONFIG.RYT;
+      currentDistrict = cfg.label;
+      currentContractCode = cfg.contractCode;
+
+      const tab1Select = document.getElementById('tab1DistrictSelect');
+      if (tab1Select) tab1Select.value = currentDistrict;
+
+      const tab1Code = document.getElementById('tab1ContractCode');
+      if (tab1Code) tab1Code.value = currentContractCode;
+
+      const hiddenAgreement = document.querySelector('[data-tag="Agreement_No"]');
+      if (hiddenAgreement) hiddenAgreement.value = currentContractCode;
+
+      const distBadge = document.getElementById('districtSummaryBadge');
+      if (distBadge) distBadge.textContent = `${currentDistrict} • ${currentContractCode}`;
+
+      const ruleDist = document.getElementById('summaryRuleDistrict');
+      if (ruleDist) ruleDist.textContent = `${currentDistrict} (${currentContractCode})`;
+
+      updatePersistentContextBar();
+      updateTagPreviewTable();
+    }
+
+    function getActiveAFKeys() {
+      const keys = [];
+      for (let i = 1; i <= afCount; i++) {
+        keys.push(`AF${i}`);
+      }
+      return keys;
+    }
+
+    function getOrdinal(n) {
+      const s = ['th', 'st', 'nd', 'rd'];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
+    function parseDateToComparable(val) {
+      if (!val) return null;
+      const trimmed = val.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+        return trimmed.replace(/-/g, '');
+      }
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(trimmed)) {
+        const [dd, mm, yyyy] = trimmed.split('/');
+        return `${yyyy}${mm}${dd}`;
+      }
+      if (/^\d{8}$/.test(trimmed)) {
+        const dd = trimmed.slice(0, 2);
+        const mm = trimmed.slice(2, 4);
+        const yyyy = trimmed.slice(4, 8);
+        return `${yyyy}${mm}${dd}`;
+      }
+      return null;
+    }
+
+    function isAddRMLaterThanRM() {
+      if (!includeAddRM) return false;
+      const armEl = document.querySelector('[data-tag="ARM_Date"]');
+      const rmEl = document.querySelector('[data-tag="RM_Date"]');
+      const armCmp = parseDateToComparable(armEl ? armEl.value : '');
+      const rmCmp = parseDateToComparable(rmEl ? rmEl.value : '');
+      if (!armCmp || !rmCmp) return false;
+      return armCmp > rmCmp;
+    }
+
+    function setReportType(type) {
+      currentReportType = type;
+      const badge = document.getElementById('reportTypeBadge');
+      const desc = document.getElementById('reportTypeDesc');
+      const tab1Select = document.getElementById('tab1ReportTypeSelect');
+      if (tab1Select) tab1Select.value = type;
+
+      const ruleType = document.getElementById('summaryRuleType');
+      if (ruleType) ruleType.textContent = type;
+
+      const expectedHint = document.getElementById('expectedTemplateHint');
+      if (expectedHint) expectedHint.textContent = getDefaultTemplateDisplayName(type);
+
+      const isDryCase = type === 'Dry Case';
+
+      if (type === 'Positive') {
+        if (badge) badge.textContent = 'POSITIVE REPORT';
+        if (desc) desc.textContent = 'Full investigation report where water seepage source is identified (colour dye / UV fluorescent effect detected). Standard 3 inspections (Initial, PT/ST, RM) with optional Add RM.';
+      } else if (type === 'Negative') {
+        if (badge) badge.textContent = 'NEGATIVE REPORT';
+        if (desc) desc.textContent = 'Full investigation report where water seepage source remains uncertain after PT/ST and Result Monitoring. Standard 3 inspections with optional Add RM.';
+      } else {
+        if (badge) badge.textContent = 'DRY CASE REPORT';
+        if (desc) desc.textContent = 'Dry case report (RYT_Dry with Add Mon) where initial Moisture Content < 35% (1st inspection only; add Add RM as 2nd, 3rd+ inspection if required).';
+      }
+
+      const card2nd = document.getElementById('inspCard-2nd');
+      const cardRM = document.getElementById('inspCard-rm');
+      if (card2nd) card2nd.classList.toggle('hidden', isDryCase);
+      if (cardRM) cardRM.classList.toggle('hidden', isDryCase);
+
+      const schedHelper = document.getElementById('scheduleHelperDesc');
+      if (schedHelper) {
+        schedHelper.textContent = isDryCase
+          ? 'Dry Case: 1st Inspection only. Add Add RM as 2nd, 3rd, or upcoming inspection when required.'
+          : 'Standard 3 inspections (Initial, PT/ST, RM). Add RM is optional and dynamically adds columns.';
+      }
+
+      const ceaseSchedBadge = document.getElementById('ceaseScheduleBadge');
+      if (ceaseSchedBadge) ceaseSchedBadge.classList.toggle('hidden', !isDryCase);
+
+      const detailInvCard = document.getElementById('detailedInvestigationCard');
+      if (detailInvCard) detailInvCard.classList.toggle('hidden', isDryCase);
+
+      for (let i = 1; i <= Math.max(4, afCount); i++) {
+        const defaultSev = isDryCase ? '<35' : '35-80';
+        if (!afMeta[i]) afMeta[i] = { severity: defaultSev, symptom: 'no_dripping' };
+        afMeta[i].severity = defaultSev;
+        const radio = document.querySelector(`input[name="af_sev_${i}"][value="${defaultSev}"]`);
+        if (radio) radio.checked = true;
+      }
+
+      refreshScheduleOrdinals();
+      syncTestQuantitiesFromSec31();
+      loadDefaultTemplateForType(type);
+      updatePersistentContextBar();
+      updateTagPreviewTable();
+    }
+
+    function setAddRMCount(val) {
+      const count = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
+      addRMCount = count;
+      const qtyInput = document.getElementById('addRMQtyInput');
+      if (qtyInput && parseInt(qtyInput.value, 10) !== count) qtyInput.value = count;
+
+      const qtyItemB = document.getElementById('qtyItemB');
+      if (qtyItemB && includeAddRM) qtyItemB.value = count;
+
+      while (extraAddRMRecords.length < count - 1) {
+        extraAddRMRecords.push({ date: '', time: '', mcTime: '' });
+      }
+      if (extraAddRMRecords.length > count - 1) {
+        extraAddRMRecords = extraAddRMRecords.slice(0, count - 1);
+      }
+
+      renderExtraAddRMInputs();
+      refreshScheduleOrdinals();
+      updateTagPreviewTable();
     }
 
     function refreshScheduleOrdinals() {
@@ -463,10 +1386,7 @@
 
       if (isDryCase) {
         if (armPrimaryEl) armPrimaryEl.textContent = '2nd Inspection • Add RM #1';
-        if (ruleAddRMEl) {
-          const endOrd = getOrdinal(1 + addRMCount);
-          ruleAddRMEl.textContent = `Included (${addRMCount}) [2nd${addRMCount > 1 ? `–${endOrd}` : ''}]`;
-        }
+        if (ruleAddRMEl) ruleAddRMEl.textContent = `Included (${addRMCount}) [2nd+]`;
         renderExtraAddRMInputs();
         return;
       }
@@ -566,6 +1486,113 @@
           </div>
         `;
       }).join('');
+    }
+
+    function renderExtraAddRMInputs() {
+      const container = document.getElementById('extraAddRMContainer');
+      if (!container) return;
+      if (extraAddRMRecords.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      const isDryCase = currentReportType === 'Dry Case';
+      const swapped = isAddRMLaterThanRM();
+      container.innerHTML = extraAddRMRecords.map((rec, idx) => {
+        const inspNum = isDryCase ? (idx + 3) : (swapped ? (idx + 5) : (idx + 4));
+        return `
+          <div class="p-2.5 rounded-lg border border-amber-200 bg-white space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-amber-800">
+              <span class="font-semibold">${getOrdinal(inspNum)} Inspection • Add RM #${idx + 2}</span>
+              <span>Affected Premises</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-medium text-sage-700 mb-0.5">Date</label>
+                <input type="date" value="${escapeHtml(rec.date || '')}" oninput="extraAddRMRecords[${idx}].date = this.value; refreshScheduleOrdinals(); updateTagPreviewTable();" class="w-full rounded-lg border border-sage-300 px-2 py-1 text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-sage-700 mb-0.5">Time</label>
+                <input type="text" value="${escapeHtml(rec.time || '')}" placeholder="11:00" oninput="extraAddRMRecords[${idx}].time = this.value; updateTagPreviewTable();" class="w-full rounded-lg border border-sage-300 px-2 py-1 text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-sage-700 mb-0.5">MC Time</label>
+                <input type="text" value="${escapeHtml(rec.mcTime || '')}" placeholder="11:15" oninput="extraAddRMRecords[${idx}].mcTime = this.value; updateTagPreviewTable();" class="w-full rounded-lg border border-sage-300 px-2 py-1 text-xs">
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleAddRM(checked) {
+      includeAddRM = !!checked;
+      const qtyWrap = document.getElementById('addRMQtyWrapper');
+      const fieldsWrap = document.getElementById('addRMFieldsWrapper');
+      const offHint = document.getElementById('addRMOffHint');
+      const armMCTimeWrap = document.getElementById('sec2ARMMCTimeWrapper');
+      const qtyItemB = document.getElementById('qtyItemB');
+
+      if (qtyWrap) qtyWrap.classList.toggle('hidden', !includeAddRM);
+      if (fieldsWrap) fieldsWrap.classList.toggle('hidden', !includeAddRM);
+      if (offHint) offHint.classList.toggle('hidden', includeAddRM);
+      if (armMCTimeWrap) armMCTimeWrap.classList.toggle('hidden', !includeAddRM);
+
+      if (includeAddRM) {
+        const currentQty = parseInt(document.getElementById('addRMQtyInput')?.value || '1', 10) || 1;
+        setAddRMCount(currentQty);
+      } else {
+        if (qtyItemB) qtyItemB.value = 0;
+        refreshScheduleOrdinals();
+      }
+      updateTagPreviewTable();
+    }
+
+    function syncAddRMFromItemB(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      const cb = document.getElementById('toggleAddRMCheckbox');
+      if (num > 0) {
+        if (cb) cb.checked = true;
+        toggleAddRM(true);
+        setAddRMCount(num);
+      } else {
+        if (cb) cb.checked = false;
+        toggleAddRM(false);
+      }
+    }
+
+    function syncMCTimeFrom1st(val) {
+      const sec2Input = document.getElementById('sec2MCTimeInput');
+      if (sec2Input && (!sec2Input.value || sec2Input.dataset.autoSynced === 'true')) {
+        sec2Input.value = val;
+        sec2Input.dataset.autoSynced = 'true';
+      }
+      updateTagPreviewTable();
+    }
+
+    function syncARMMCTimeFromSchedule(val) {
+      const sec2Input = document.getElementById('sec2ARMMCTimeInput');
+      if (sec2Input && (!sec2Input.value || sec2Input.dataset.autoSynced === 'true')) {
+        sec2Input.value = val;
+        sec2Input.dataset.autoSynced = 'true';
+      }
+      updateTagPreviewTable();
+    }
+
+    function syncScheduleFromARMMCTime(val) {
+      const schedInput = document.querySelector('[data-tag="MC_ARM_time"]');
+      if (schedInput && (!schedInput.value || schedInput.dataset.autoSynced === 'true')) {
+        schedInput.value = val;
+        schedInput.dataset.autoSynced = 'true';
+      }
+      updateTagPreviewTable();
+    }
+
+    function getTodayIsoDate() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
     }
 
     function getAFDisplayValue(afKey) {
@@ -689,87 +1716,6 @@
       updateTagPreviewTable();
     }
 
-    function syncMCTimeFrom1st(val) {
-      const sec2MCTimeEl = document.getElementById('sec2MCTimeInput');
-      if (sec2MCTimeEl && (!sec2MCTimeEl.value || sec2MCTimeEl.dataset.autoSynced !== 'false')) {
-        sec2MCTimeEl.value = val;
-        sec2MCTimeEl.dataset.autoSynced = 'true';
-      }
-    }
-
-    function syncARMMCTimeFromSchedule(val) {
-      const sec2ArmEl = document.getElementById('sec2ARMMCTimeInput');
-      if (sec2ArmEl && (!sec2ArmEl.value || sec2ArmEl.dataset.autoSynced !== 'false')) {
-        sec2ArmEl.value = val;
-        sec2ArmEl.dataset.autoSynced = 'true';
-      }
-    }
-
-    function syncScheduleFromARMMCTime(val) {
-      const schedArmEl = document.querySelector('[data-tag="MC_ARM_time"]');
-      if (schedArmEl && (!schedArmEl.value || schedArmEl.dataset.autoSynced !== 'false')) {
-        schedArmEl.value = val;
-        schedArmEl.dataset.autoSynced = 'true';
-      }
-    }
-
-    function toggleAddRM(checked) {
-      includeAddRM = !!checked;
-      const qtyWrap = document.getElementById('addRMQtyWrapper');
-      const fieldsWrap = document.getElementById('addRMFieldsWrapper');
-      const offHint = document.getElementById('addRMOffHint');
-      const qtyItemB = document.getElementById('qtyItemB');
-      const sec2ArmWrap = document.getElementById('sec2ARMMCTimeWrapper');
-
-      if (qtyWrap) qtyWrap.classList.toggle('hidden', !includeAddRM);
-      if (fieldsWrap) fieldsWrap.classList.toggle('hidden', !includeAddRM);
-      if (offHint) offHint.classList.toggle('hidden', includeAddRM);
-      if (sec2ArmWrap) sec2ArmWrap.classList.toggle('hidden', !includeAddRM);
-
-      if (includeAddRM) {
-        const currentQty = parseInt(document.getElementById('addRMQtyInput')?.value || '1', 10) || 1;
-        setAddRMCount(currentQty);
-      } else {
-        if (qtyItemB) qtyItemB.value = 0;
-        const sec2ArmEl = document.getElementById('sec2ARMMCTimeInput');
-        if (sec2ArmEl) {
-          sec2ArmEl.value = '';
-          sec2ArmEl.dataset.autoSynced = 'true';
-        }
-        refreshScheduleOrdinals();
-      }
-      updateTagPreviewTable();
-    }
-    function syncAddRMFromItemB(val) {
-      const num = Math.max(0, parseInt(val, 10) || 0);
-      const cb = document.getElementById('toggleAddRMCheckbox');
-      if (num > 0) {
-        if (cb) cb.checked = true;
-        includeAddRM = true;
-        const qtyWrap = document.getElementById('addRMQtyWrapper');
-        const fieldsWrap = document.getElementById('addRMFieldsWrapper');
-        const offHint = document.getElementById('addRMOffHint');
-        const sec2ArmWrap = document.getElementById('sec2ARMMCTimeWrapper');
-        if (qtyWrap) qtyWrap.classList.remove('hidden');
-        if (fieldsWrap) fieldsWrap.classList.remove('hidden');
-        if (offHint) offHint.classList.add('hidden');
-        if (sec2ArmWrap) sec2ArmWrap.classList.remove('hidden');
-        const qtyInput = document.getElementById('addRMQtyInput');
-        if (qtyInput) qtyInput.value = num;
-        addRMCount = num;
-        while (extraAddRMRecords.length < num - 1) {
-          extraAddRMRecords.push({ date: '', time: '', mcTime: '' });
-        }
-        extraAddRMRecords = extraAddRMRecords.slice(0, num - 1);
-        renderExtraAddRMInputs();
-      } else {
-        if (cb) cb.checked = false;
-        toggleAddRM(false);
-      }
-      refreshScheduleOrdinals();
-      updateTagPreviewTable();
-    }
-
     function setSec31BathroomFixture(bathIdx, fixture) {
       if (SEC31_STATE.bathrooms[bathIdx]) {
         SEC31_STATE.bathrooms[bathIdx].fixture = fixture;
@@ -886,9 +1832,6 @@
       }
     }
 
-    // =========================================================================
-    // 4. DATE NORMALIZATION, PAYLOAD & LIVE PREVIEW
-    // =========================================================================
     function normalizeDateValue(rawVal) {
       if (!rawVal) return '';
       const trimmed = String(rawVal).trim();
@@ -931,9 +1874,7 @@
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
         if (!tag) return;
-        if (!includeAddRM && (tag === 'ARM_Date' || tag === 'ARM_Time' || tag === 'MC_ARM_time' || tag === 'ARM_MC_Time')) {
-          return;
-        }
+        if (tag === 'ARM_MC_Time' && !includeAddRM) return;
         let val = el.value || '';
         if (dateTags.has(tag)) {
           val = normalizeDateValue(val);
@@ -954,8 +1895,9 @@
       if (!tbody) return;
       const payload = buildTagPayload();
       const entries = Object.entries(payload);
+      const angleTags = new Set(['TO', 'Tel', 'MC_Time', 'ARM_MC_Time', 'MC_1st_time', 'MC_ARM_time', 'MC_RM_time']);
       tbody.innerHTML = entries.map(([key, val]) => {
-        const displayTag = (key.startsWith('MC_') || key === 'ARM_MC_Time' || key === 'TO' || key === 'Tel') ? `<${key}>` : `«${key}»`;
+        const displayTag = angleTags.has(key) ? `<${key}>` : `«${key}»`;
         return `
           <tr>
             <td class="px-3 py-1.5 font-mono font-semibold text-sage-800">${escapeHtml(displayTag)}</td>
@@ -984,9 +1926,6 @@
       if (tabId === 'tab3') updateTagPreviewTable();
     }
 
-    // =========================================================================
-    // 5. DOCX TEMPLATE UPLOAD & XML CHECKBOX HELPERS
-    // =========================================================================
     function handleTemplateUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -1026,244 +1965,117 @@
         .replace(/'/g, '&apos;');
     }
 
-    /**
-     * Converts checkbox characters (☐, ☑, , □, ■) inside Word XML into native interactive
-     * Word checkbox content controls (<w:sdt> with <w14:checkbox>) while preserving merge tags.
-     */
-    function convertBoxesToInteractiveWordCheckboxes(docXml) {
-      try {
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(docXml, 'application/xml');
-        if (xmlDoc.getElementsByTagName('parsererror').length > 0) return docXml;
+    function loadSampleData() {
+      setDistrict('RYT');
+      setReportType('Dry Case');
 
-        const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-        const W14_NS = 'http://schemas.microsoft.com/office/word/2010/wordml';
+      const sampleValues = {
+        Consultant_No: 'P2H-5ON123-0412',
+        Case_No: 'WO-2026-0891',
+        JO_Ref: 'JO/RYT/2026/3319',
+        Attn: 'Mr. Chan Tai Man',
+        Check_Date: getTodayIsoDate(),
+        TO: 'Wong Kam Man',
+        Tel: '2345 6789',
+        CP_Address: 'Flat B, 9/F, Block 2, Example Court, Kowloon',
+        CP_Usage: 'Residential Use',
+        CP_Name: 'Mr. Cheung',
+        CP_Tel: '9123 4567',
+        UCP_Address: 'Flat B, 10/F, Block 2, Example Court, Kowloon',
+        UCP_Usage: 'Residential Use',
+        UCP_Name: 'Ms. Lam',
+        UCP_Tel: '9876 5432',
+        M_1st_Date: '2026-02-10',
+        M_1st_Time: '10:30',
+        MC_1st_time: '10:45',
+        MC_Time: '10:45',
+        AF1: 'Bathroom Ceiling',
+        A: '1',
+        B: '0',
+        C1: '0',
+        C2: '0',
+        D: '0'
+      };
 
-        const root = xmlDoc.documentElement;
-        if (!root.getAttribute('xmlns:w14')) {
-          root.setAttribute('xmlns:w14', W14_NS);
-        }
+      Object.entries(sampleValues).forEach(([tag, val]) => {
+        const el = document.querySelector(`[data-tag="${tag}"]`);
+        if (el) el.value = val;
+      });
 
-        const checkboxRegex = /([☐☑□■])/;
-        const runs = Array.from(xmlDoc.getElementsByTagName('w:r'));
+      toggleAddRM(false);
+      setAFCount(1);
+      syncTestQuantitiesFromSec31();
+      updateTagPreviewTable();
+      showToast('Loaded sample RYT Dry Case data.');
+    }
 
-        runs.forEach(run => {
-          let parent = run.parentNode;
-          while (parent && parent.nodeType === 1) {
-            if (parent.nodeName === 'w:sdt') return;
-            parent = parent.parentNode;
+    function importDraftJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const draft = JSON.parse(e.target.result);
+          if (draft.district) setDistrict(draft.district);
+          if (draft.reportType) {
+            setReportType(draft.reportType === 'Cease' ? 'Dry Case' : draft.reportType);
           }
 
-          const tNodes = Array.from(run.getElementsByTagName('w:t'));
-          if (tNodes.length === 0) return;
-
-          const hasBox = tNodes.some(t => checkboxRegex.test(t.textContent || ''));
-          if (!hasBox) return;
-
-          const rPr = run.getElementsByTagName('w:rPr')[0] || null;
-          const fragment = xmlDoc.createDocumentFragment();
-
-          tNodes.forEach(tNode => {
-            const parts = (tNode.textContent || '').split(/([☐☑□■])/);
-            parts.forEach(part => {
-              if (!part) return;
-              if (checkboxRegex.test(part)) {
-                const isChecked = (part === '☑' || part === '' || part === '■');
-                const sdt = xmlDoc.createElementNS(W_NS, 'w:sdt');
-                const sdtPr = xmlDoc.createElementNS(W_NS, 'w:sdtPr');
-
-                const idEl = xmlDoc.createElementNS(W_NS, 'w:id');
-                idEl.setAttribute('w:val', String(Math.floor(10000000 + Math.random() * 89999999)));
-                sdtPr.appendChild(idEl);
-
-                const cbEl = xmlDoc.createElementNS(W14_NS, 'w14:checkbox');
-                const checkedEl = xmlDoc.createElementNS(W14_NS, 'w14:checked');
-                checkedEl.setAttribute('w14:val', isChecked ? '1' : '0');
-
-                const checkedState = xmlDoc.createElementNS(W14_NS, 'w14:checkedState');
-                checkedState.setAttribute('w14:val', '2611');
-                checkedState.setAttribute('w14:font', 'MS Gothic');
-
-                const uncheckedState = xmlDoc.createElementNS(W14_NS, 'w14:uncheckedState');
-                uncheckedState.setAttribute('w14:val', '2610');
-                uncheckedState.setAttribute('w14:font', 'MS Gothic');
-
-                cbEl.appendChild(checkedEl);
-                cbEl.appendChild(checkedState);
-                cbEl.appendChild(uncheckedState);
-                sdtPr.appendChild(cbEl);
-                sdt.appendChild(sdtPr);
-
-                const sdtContent = xmlDoc.createElementNS(W_NS, 'w:sdtContent');
-                const boxRun = xmlDoc.createElementNS(W_NS, 'w:r');
-                const boxRPr = rPr ? rPr.cloneNode(true) : xmlDoc.createElementNS(W_NS, 'w:rPr');
-                let rFonts = boxRPr.getElementsByTagName('w:rFonts')[0];
-                if (!rFonts) {
-                  rFonts = xmlDoc.createElementNS(W_NS, 'w:rFonts');
-                  boxRPr.insertBefore(rFonts, boxRPr.firstChild);
-                }
-                rFonts.setAttribute('w:ascii', 'MS Gothic');
-                rFonts.setAttribute('w:eastAsia', 'MS Gothic');
-                rFonts.setAttribute('w:hAnsi', 'MS Gothic');
-                boxRun.appendChild(boxRPr);
-
-                const boxT = xmlDoc.createElementNS(W_NS, 'w:t');
-                boxT.textContent = isChecked ? '' : '☐';
-                boxRun.appendChild(boxT);
-                sdtContent.appendChild(boxRun);
-                sdt.appendChild(sdtContent);
-
-                fragment.appendChild(sdt);
-              } else {
-                const textRun = xmlDoc.createElementNS(W_NS, 'w:r');
-                if (rPr) textRun.appendChild(rPr.cloneNode(true));
-                const textT = xmlDoc.createElementNS(W_NS, 'w:t');
-                if (/^\s|\s$/.test(part)) {
-                  textT.setAttribute('xml:space', 'preserve');
-                }
-                textT.textContent = part;
-                textRun.appendChild(textT);
-                fragment.appendChild(textRun);
+          if (draft.fields) {
+            const dateTags = new Set(['Check_Date', 'M_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date']);
+            Object.entries(draft.fields).forEach(([tag, val]) => {
+              const el = document.querySelector(`[data-tag="${tag}"]`);
+              if (el) {
+                el.value = dateTags.has(tag) ? toIsoDateForInput(val) : val;
               }
             });
-          });
-
-          if (run.parentNode) {
-            run.parentNode.replaceChild(fragment, run);
           }
-        });
 
-        return new XMLSerializer().serializeToString(xmlDoc);
-      } catch (e) {
-        console.warn('convertBoxesToInteractiveWordCheckboxes warning:', e);
-        return docXml;
-      }
-    }
+          if (typeof draft.afCount === 'number') {
+            extraAFRecords = Array.isArray(draft.extraAFRecords) ? draft.extraAFRecords : [];
+            if (draft.afMeta) Object.assign(afMeta, draft.afMeta);
+            setAFCount(draft.afCount);
+          }
 
-    function pruneUnusedAFSectionsInDocxXml(docXml) {
-      try {
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(docXml, 'application/xml');
-        if (xmlDoc.getElementsByTagName('parsererror').length > 0) return docXml;
+          if (draft.includeAddRM) {
+            extraAddRMRecords = Array.isArray(draft.extraAddRMRecords) ? draft.extraAddRMRecords : [];
+            const cb = document.getElementById('toggleAddRMCheckbox');
+            if (cb) cb.checked = true;
+            toggleAddRM(true);
+            setAddRMCount(draft.addRMCount || 1);
+          } else {
+            const cb = document.getElementById('toggleAddRMCheckbox');
+            if (cb) cb.checked = false;
+            toggleAddRM(false);
+          }
 
-        const body = xmlDoc.getElementsByTagName('w:body')[0];
-        if (!body) return docXml;
-
-        const unusedTags = [];
-        for (let i = afCount + 1; i <= 10; i++) {
-          unusedTags.push(`«AF${i}»`);
+          updateTagPreviewTable();
+          showToast(`Loaded draft "${file.name}".`);
+        } catch (err) {
+          console.error(err);
+          showToast('Invalid JSON draft file.', 'error');
         }
-        if (unusedTags.length === 0) return docXml;
-
-        const containsUnusedAF = (text) => unusedTags.some(tag => text.includes(tag));
-
-        const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
-        tables.forEach(tbl => {
-          const tblText = tbl.textContent || '';
-          if (containsUnusedAF(tblText)) {
-            const hasActiveAF = Array.from({ length: afCount }, (_, idx) => `«AF${idx + 1}»`)
-              .some(activeTag => tblText.includes(activeTag));
-
-            if (!hasActiveAF) {
-              if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
-            } else {
-              const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-              let removingSubRows = false;
-              rows.forEach(tr => {
-                const rowText = tr.textContent || '';
-                const rowHasActive = Array.from({ length: afCount }, (_, idx) => `«AF${idx + 1}»`)
-                  .some(activeTag => rowText.includes(activeTag));
-                const rowHasUnused = containsUnusedAF(rowText);
-
-                if (rowHasUnused) {
-                  removingSubRows = true;
-                  if (tr.parentNode) tr.parentNode.removeChild(tr);
-                } else if (rowHasActive || rowText.includes('All concerned areas')) {
-                  removingSubRows = false;
-                } else if (removingSubRows && (rowText.includes('Severity:') || rowText.includes('Symptom:'))) {
-                  if (tr.parentNode) tr.parentNode.removeChild(tr);
-                }
-              });
-            }
-          }
-        });
-
-        const children = Array.from(body.childNodes);
-        for (let idx = 0; idx < children.length; idx++) {
-          const node = children[idx];
-          if (node.nodeName !== 'w:p') continue;
-          const pText = node.textContent || '';
-
-          if (containsUnusedAF(pText)) {
-            if (pText.includes('Seepage Location:')) {
-              for (let j = idx + 1; j < children.length; j++) {
-                const nextNode = children[j];
-                if (nextNode.nodeName === 'w:tbl') continue;
-                if (nextNode.nodeName === 'w:p') {
-                  const nextTxt = (nextNode.textContent || '').trim();
-                  if (
-                    nextTxt.startsWith('Control Photo No.') ||
-                    nextTxt.startsWith('Record taken on:') ||
-                    nextTxt.startsWith('** 3 sets of moisture meter readings') ||
-                    nextTxt === ''
-                  ) {
-                    if (nextNode.parentNode) nextNode.parentNode.removeChild(nextNode);
-                    if (nextTxt.startsWith('** 3 sets of moisture meter readings')) break;
-                  } else {
-                    break;
-                  }
-                }
-              }
-            }
-
-            if (idx > 0 && children[idx - 1].nodeName === 'w:p') {
-              const prevTxt = (children[idx - 1].textContent || '').trim();
-              if (
-                prevTxt.startsWith('Affected Premises -') &&
-                !prevTxt.includes('«AF')
-              ) {
-                if (children[idx - 1].parentNode) {
-                  children[idx - 1].parentNode.removeChild(children[idx - 1]);
-                }
-              }
-            }
-
-            if (node.parentNode) node.parentNode.removeChild(node);
-          }
-        }
-
-        const serializer = new XMLSerializer();
-        return serializer.serializeToString(xmlDoc);
-      } catch (e) {
-        console.warn('pruneUnusedAFSectionsInDocxXml warning:', e);
-        return docXml;
-      }
+      };
+      reader.readAsText(file);
     }
 
-    // =========================================================================
-    // 6. SAMPLE DATA, DRAFT JSON & UTILITIES
-    // =========================================================================
-    function getTodayIsoDate() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function loadSampleData() {
-// ... existing code ... -->
     function resetAllFields() {
-      const todayIso = getTodayIsoDate();
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
         if (tag === 'Agreement_No') el.value = currentContractCode;
-        else if (tag === 'Check_Date') el.value = todayIso;
+        else if (tag === 'Check_Date') el.value = getTodayIsoDate();
         else if (tag === 'CP_Usage' || tag === 'UCP_Usage') el.value = 'Residential Use';
         else if (tag === 'A') el.value = '1';
-        else if (tag === 'B' || tag === 'C2') el.value = '0';
+        else if (tag === 'B' || tag === 'C1' || tag === 'C2' || tag === 'D') el.value = '0';
         else el.value = '';
       });
+      const sec2MCTimeEl = document.getElementById('sec2MCTimeInput');
+      if (sec2MCTimeEl) sec2MCTimeEl.dataset.autoSynced = 'true';
+      const sec2ArmMCTimeEl = document.getElementById('sec2ARMMCTimeInput');
+      if (sec2ArmMCTimeEl) sec2ArmMCTimeEl.dataset.autoSynced = 'true';
+      const schedArmMCTimeEl = document.querySelector('[data-tag="MC_ARM_time"]');
+      if (schedArmMCTimeEl) schedArmMCTimeEl.dataset.autoSynced = 'true';
+
       const cb = document.getElementById('toggleAddRMCheckbox');
       if (cb) cb.checked = false;
       toggleAddRM(false);
@@ -1272,7 +2084,32 @@
       updateTagPreviewTable();
       showToast('All fields reset.');
     }
-// ... existing code ... -->
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colorClasses = type === 'error'
+        ? 'bg-rose-700 text-white border-rose-800'
+        : 'bg-sage-800 text-white border-sage-900';
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-medium transition-opacity duration-300 ${colorClasses}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
     // =========================================================================
     // 7. INITIALIZATION ON WINDOW LOAD
     // =========================================================================
@@ -1304,5 +2141,30 @@
       }
 
       document.querySelectorAll('[data-tag]').forEach(el => {
-// ... existing code ... -->
-                
+        el.addEventListener('input', () => {
+          refreshScheduleOrdinals();
+          updateTagPreviewTable();
+        });
+        el.addEventListener('change', () => {
+          refreshScheduleOrdinals();
+          updateTagPreviewTable();
+        });
+      });
+
+      const dryUrlInput = document.getElementById('urlTemplateDryCase');
+      if (dryUrlInput && !dryUrlInput.value) {
+        dryUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/bea586ccee647526e80bf07f849ac9cc16b01b88/RYT_Dry%20with%20Add%20Mon.docx';
+      }
+
+      initSec32ColourCheckboxes();
+      renderSec31TestRows();
+      syncTestQuantitiesFromSec31();
+      setDistrict('RYT');
+      setReportType('Dry Case');
+      setAFCount(1);
+      updatePersistentContextBar();
+      updateTagPreviewTable();
+    };
+  </script>
+</body>
+</html>
