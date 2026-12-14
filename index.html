@@ -2121,15 +2121,77 @@
         .replace(/'/g, '&apos;');
     }
 
+    /**
+     * Safely parses and serializes OOXML without corrupting root namespace declarations
+     * (e.g. w14, w15, mc:Ignorable) that Microsoft Word requires to open .docx cleanly.
+     */
+    function transformDocxXmlSafely(xmlStr, mutatorFn) {
+      const openTagMatch = xmlStr.match(/^([\s\S]*?)(<w:(?:document|hdr|ftr)\b[^>]*>)/);
+      const closeTagMatch = xmlStr.match(/(<\/w:(?:document|hdr|ftr)>\s*)$/);
+      if (!openTagMatch || !closeTagMatch) return xmlStr;
+
+      const xmlPrefix = openTagMatch[1];
+      const originalOpenTag = openTagMatch[2];
+      const originalCloseTag = closeTagMatch[1];
+
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
+      if (xmlDoc.getElementsByTagName('parsererror').length > 0) {
+        return xmlStr;
+      }
+
+      mutatorFn(xmlDoc);
+
+      const serialized = new XMLSerializer().serializeToString(xmlDoc);
+      const serOpenMatch = serialized.match(/^[\s\S]*?<w:(?:document|hdr|ftr)\b[^>]*>/);
+      const serCloseMatch = serialized.match(/<\/w:(?:document|hdr|ftr)>\s*$/);
+      if (!serOpenMatch || !serCloseMatch) {
+        return xmlStr;
+      }
+
+      const innerXml = serialized.slice(serOpenMatch[0].length, serialized.length - serCloseMatch[0].length);
+      return xmlPrefix + originalOpenTag + innerXml + originalCloseTag;
+    }
+
+    /**
+     * Keeps <w:tblGrid> (<w:gridCol>) synchronized whenever columns are removed from a table
+     * so Word never encounters mismatched grid column counts.
+     */
+    function removeTableColumnsSafely(tbl, colIndicesToRemove) {
+      if (!tbl || !colIndicesToRemove || colIndicesToRemove.length === 0) return;
+      const sortedDesc = Array.from(new Set(colIndicesToRemove)).sort((a, b) => b - a);
+
+      const tblGrid = tbl.getElementsByTagName('w:tblGrid')[0];
+      if (tblGrid) {
+        const gridCols = Array.from(tblGrid.getElementsByTagName('w:gridCol'));
+        sortedDesc.forEach(colIdx => {
+          if (gridCols[colIdx] && gridCols[colIdx].parentNode) {
+            gridCols[colIdx].parentNode.removeChild(gridCols[colIdx]);
+          }
+        });
+      }
+
+      const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+      rows.forEach(tr => {
+        const cells = Array.from(tr.getElementsByTagName('w:tc'));
+        sortedDesc.forEach(colIdx => {
+          if (cells[colIdx] && cells[colIdx].parentNode) {
+            cells[colIdx].parentNode.removeChild(cells[colIdx]);
+          }
+        });
+        // Ensure a table row never ends up with 0 cells (invalid in WordprocessingML)
+        if (tr.getElementsByTagName('w:tc').length === 0 && tr.parentNode) {
+          tr.parentNode.removeChild(tr);
+        }
+      });
+
+      if (tbl.getElementsByTagName('w:tr').length === 0 && tbl.parentNode) {
+        tbl.parentNode.removeChild(tbl);
+      }
+    }
+
     function pruneUnusedAFSectionsInDocxXml(docXml) {
       try {
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(docXml, 'application/xml');
-        if (xmlDoc.getElementsByTagName('parsererror').length > 0) return docXml;
-
-        const body = xmlDoc.getElementsByTagName('w:body')[0];
-        if (!body) return docXml;
-
         const unusedTags = [];
         for (let i = afCount + 1; i <= 10; i++) {
           unusedTags.push(`«AF${i}»`);
@@ -2141,50 +2203,56 @@
 
         const containsUnusedAF = (text) => unusedTags.some(tag => text.includes(tag));
 
-        const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
-        tables.forEach(tbl => {
-          const tblText = tbl.textContent || '';
-          if (containsUnusedAF(tblText)) {
-            const hasActiveAF = Array.from({ length: afCount }, (_, idx) => [`«AF${idx + 1}»`, `<AF${idx + 1}>`, `<MC_Time_AF${idx + 1}>`])
-              .flat()
-              .some(activeTag => tblText.includes(activeTag));
+        return transformDocxXmlSafely(docXml, (xmlDoc) => {
+          const body = xmlDoc.getElementsByTagName('w:body')[0];
+          if (!body) return;
 
-            if (!hasActiveAF) {
-              if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
-            } else {
-              const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-              let removingSubRows = false;
-              rows.forEach(tr => {
-                const rowText = tr.textContent || '';
-                const rowHasActive = Array.from({ length: afCount }, (_, idx) => [`«AF${idx + 1}»`, `<AF${idx + 1}>`, `<MC_Time_AF${idx + 1}>`])
-                  .flat()
-                  .some(activeTag => rowText.includes(activeTag));
-                const rowHasUnused = containsUnusedAF(rowText);
+          const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
+          tables.forEach(tbl => {
+            const tblText = tbl.textContent || '';
+            if (containsUnusedAF(tblText)) {
+              const hasActiveAF = Array.from({ length: afCount }, (_, idx) => [`«AF${idx + 1}»`, `<AF${idx + 1}>`, `<MC_Time_AF${idx + 1}>`])
+                .flat()
+                .some(activeTag => tblText.includes(activeTag));
 
-                if (rowHasUnused) {
-                  removingSubRows = true;
-                  if (tr.parentNode) tr.parentNode.removeChild(tr);
-                } else if (rowHasActive || rowText.includes('All concerned areas')) {
-                  removingSubRows = false;
-                } else if (removingSubRows && (rowText.includes('Severity:') || rowText.includes('Symptom:'))) {
-                  if (tr.parentNode) tr.parentNode.removeChild(tr);
+              if (!hasActiveAF) {
+                if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
+              } else {
+                const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+                let removingSubRows = false;
+                rows.forEach(tr => {
+                  const rowText = tr.textContent || '';
+                  const rowHasActive = Array.from({ length: afCount }, (_, idx) => [`«AF${idx + 1}»`, `<AF${idx + 1}>`, `<MC_Time_AF${idx + 1}>`])
+                    .flat()
+                    .some(activeTag => rowText.includes(activeTag));
+                  const rowHasUnused = containsUnusedAF(rowText);
+
+                  if (rowHasUnused) {
+                    removingSubRows = true;
+                    if (tr.parentNode) tr.parentNode.removeChild(tr);
+                  } else if (rowHasActive || rowText.includes('All concerned areas')) {
+                    removingSubRows = false;
+                  } else if (removingSubRows && (rowText.includes('Severity:') || rowText.includes('Symptom:'))) {
+                    if (tr.parentNode) tr.parentNode.removeChild(tr);
+                  }
+                });
+                if (tbl.getElementsByTagName('w:tr').length === 0 && tbl.parentNode) {
+                  tbl.parentNode.removeChild(tbl);
                 }
-              });
+              }
+            }
+          });
+
+          const children = Array.from(body.childNodes);
+          for (let idx = 0; idx < children.length; idx++) {
+            const node = children[idx];
+            if (node.nodeName !== 'w:p') continue;
+            const pText = node.textContent || '';
+            if (containsUnusedAF(pText)) {
+              if (node.parentNode) node.parentNode.removeChild(node);
             }
           }
         });
-
-        const children = Array.from(body.childNodes);
-        for (let idx = 0; idx < children.length; idx++) {
-          const node = children[idx];
-          if (node.nodeName !== 'w:p') continue;
-          const pText = node.textContent || '';
-          if (containsUnusedAF(pText)) {
-            if (node.parentNode) node.parentNode.removeChild(node);
-          }
-        }
-
-        return new XMLSerializer().serializeToString(xmlDoc);
       } catch (e) {
         console.warn('pruneUnusedAFSectionsInDocxXml warning:', e);
         return docXml;
@@ -2193,89 +2261,84 @@
 
     function applySectionCheckboxesInDocxXml(docXml) {
       try {
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(docXml, 'application/xml');
-        if (xmlDoc.getElementsByTagName('parsererror').length > 0) return docXml;
+        return transformDocxXmlSafely(docXml, (xmlDoc) => {
+          const W14_NS = 'http://schemas.microsoft.com/office/word/2010/wordml';
 
-        const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-        const W14_NS = 'http://schemas.microsoft.com/office/word/2010/wordml';
+          const setBoxStateInContainer = (containerEl, isChecked) => {
+            const sdts = Array.from(containerEl.getElementsByTagName('w:sdt'));
+            sdts.forEach(sdt => {
+              const cb = sdt.getElementsByTagNameNS(W14_NS, 'checkbox')[0] || sdt.getElementsByTagName('w14:checkbox')[0];
+              if (cb) {
+                const checkedEl = cb.getElementsByTagNameNS(W14_NS, 'checked')[0] || cb.getElementsByTagName('w14:checked')[0];
+                if (checkedEl) checkedEl.setAttribute('w14:val', isChecked ? '1' : '0');
+              }
+              const tNodes = Array.from(sdt.getElementsByTagName('w:t'));
+              tNodes.forEach(t => {
+                if (/[☐☑□■]/.test(t.textContent || '')) {
+                  t.textContent = (t.textContent || '').replace(/[☐☑□■]/g, isChecked ? '☑' : '☐');
+                }
+              });
+            });
 
-        const setBoxStateInContainer = (containerEl, isChecked) => {
-          const sdts = Array.from(containerEl.getElementsByTagName('w:sdt'));
-          sdts.forEach(sdt => {
-            const cb = sdt.getElementsByTagNameNS(W14_NS, 'checkbox')[0] || sdt.getElementsByTagName('w14:checkbox')[0];
-            if (cb) {
-              const checkedEl = cb.getElementsByTagNameNS(W14_NS, 'checked')[0] || cb.getElementsByTagName('w14:checked')[0];
-              if (checkedEl) checkedEl.setAttribute('w14:val', isChecked ? '1' : '0');
-            }
-            const tNodes = Array.from(sdt.getElementsByTagName('w:t'));
+            const tNodes = Array.from(containerEl.getElementsByTagName('w:t'));
             tNodes.forEach(t => {
-              if (/[☐☑□■]/.test(t.textContent || '')) {
+              let parent = t.parentNode;
+              let inSdt = false;
+              while (parent && parent.nodeType === 1) {
+                if (parent.nodeName === 'w:sdt') { inSdt = true; break; }
+                parent = parent.parentNode;
+              }
+              if (!inSdt && /[☐☑□■]/.test(t.textContent || '')) {
                 t.textContent = (t.textContent || '').replace(/[☐☑□■]/g, isChecked ? '☑' : '☐');
               }
             });
+          };
+
+          const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
+          let activeAfIndex = 1;
+
+          paragraphs.forEach(p => {
+            const text = p.textContent || '';
+            const afMatch = text.match(/(?:«|<)\s*AF(\d+)\s*(?:»|>)/i);
+            if (afMatch) {
+              activeAfIndex = parseInt(afMatch[1], 10);
+            }
+
+            const meta = afMeta[activeAfIndex] || { severity: '<35', symptom: 'no_dripping' };
+
+            if (text.includes('MC < 35%') || text.includes('MC > 80%') || text.includes('35%')) {
+              const cells = Array.from(p.parentNode?.nodeName === 'w:tc' ? p.parentNode.parentNode.getElementsByTagName('w:tc') : []);
+              if (cells.length > 1) {
+                cells.forEach(tc => {
+                  const cTxt = tc.textContent || '';
+                  if (cTxt.includes('< 35%') || cTxt.includes('<35%')) {
+                    setBoxStateInContainer(tc, meta.severity === '<35');
+                  } else if (cTxt.includes('80%') && (cTxt.includes('35%') || cTxt.includes('≤') || cTxt.includes('<='))) {
+                    setBoxStateInContainer(tc, meta.severity === '35-80');
+                  } else if (cTxt.includes('> 80%') || cTxt.includes('>80%')) {
+                    setBoxStateInContainer(tc, meta.severity === '>80');
+                  }
+                });
+              }
+            }
+
+            if (text.includes('dripping') || text.includes('droplet')) {
+              const cells = Array.from(p.parentNode?.nodeName === 'w:tc' ? p.parentNode.parentNode.getElementsByTagName('w:tc') : []);
+              if (cells.length > 1) {
+                cells.forEach(tc => {
+                  const cTxt = (tc.textContent || '').toLowerCase();
+                  if (cTxt.includes('no dripping')) {
+                    setBoxStateInContainer(tc, meta.symptom === 'no_dripping');
+                  } else if (cTxt.includes('water dripping')) {
+                    setBoxStateInContainer(tc, meta.symptom === 'dripping');
+                  } else if (cTxt.includes('water droplet')) {
+                    setBoxStateInContainer(tc, meta.symptom === 'droplet');
+                  }
+                });
+              }
+            }
           });
-
-          const tNodes = Array.from(containerEl.getElementsByTagName('w:t'));
-          tNodes.forEach(t => {
-            let parent = t.parentNode;
-            let inSdt = false;
-            while (parent && parent.nodeType === 1) {
-              if (parent.nodeName === 'w:sdt') { inSdt = true; break; }
-              parent = parent.parentNode;
-            }
-            if (!inSdt && /[☐☑□■]/.test(t.textContent || '')) {
-              t.textContent = (t.textContent || '').replace(/[☐☑□■]/g, isChecked ? '☑' : '☐');
-            }
-          });
-        };
-
-        const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
-        let activeAfIndex = 1;
-
-        paragraphs.forEach(p => {
-          const text = p.textContent || '';
-          const afMatch = text.match(/(?:«|<)\s*AF(\d+)\s*(?:»|>)/i);
-          if (afMatch) {
-            activeAfIndex = parseInt(afMatch[1], 10);
-          }
-
-          const meta = afMeta[activeAfIndex] || { severity: '<35', symptom: 'no_dripping' };
-
-          if (text.includes('MC < 35%') || text.includes('MC > 80%') || text.includes('35%')) {
-            const cells = Array.from(p.parentNode?.nodeName === 'w:tc' ? p.parentNode.parentNode.getElementsByTagName('w:tc') : []);
-            if (cells.length > 1) {
-              cells.forEach(tc => {
-                const cTxt = tc.textContent || '';
-                if (cTxt.includes('< 35%') || cTxt.includes('<35%')) {
-                  setBoxStateInContainer(tc, meta.severity === '<35');
-                } else if (cTxt.includes('80%') && (cTxt.includes('35%') || cTxt.includes('≤') || cTxt.includes('<='))) {
-                  setBoxStateInContainer(tc, meta.severity === '35-80');
-                } else if (cTxt.includes('> 80%') || cTxt.includes('>80%')) {
-                  setBoxStateInContainer(tc, meta.severity === '>80');
-                }
-              });
-            }
-          }
-
-          if (text.includes('dripping') || text.includes('droplet')) {
-            const cells = Array.from(p.parentNode?.nodeName === 'w:tc' ? p.parentNode.parentNode.getElementsByTagName('w:tc') : []);
-            if (cells.length > 1) {
-              cells.forEach(tc => {
-                const cTxt = (tc.textContent || '').toLowerCase();
-                if (cTxt.includes('no dripping')) {
-                  setBoxStateInContainer(tc, meta.symptom === 'no_dripping');
-                } else if (cTxt.includes('water dripping')) {
-                  setBoxStateInContainer(tc, meta.symptom === 'dripping');
-                } else if (cTxt.includes('water droplet')) {
-                  setBoxStateInContainer(tc, meta.symptom === 'droplet');
-                }
-              });
-            }
-          }
         });
-
-        return new XMLSerializer().serializeToString(xmlDoc);
       } catch (e) {
         console.warn('applySectionCheckboxesInDocxXml warning:', e);
         return docXml;
@@ -2284,11 +2347,9 @@
 
     function applyInspectionScheduleInDocxXml(docXml) {
       try {
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(docXml, 'application/xml');
-        if (xmlDoc.getElementsByTagName('parsererror').length > 0) return docXml;
+        if (includeAddRM) return docXml;
 
-        if (!includeAddRM) {
+        return transformDocxXmlSafely(docXml, (xmlDoc) => {
           const isAddRMText = (txt) => {
             const lower = (txt || '').toLowerCase();
             return (
@@ -2305,7 +2366,6 @@
             );
           };
 
-          // 1. Inspect every table in the document
           const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
           tables.forEach(tbl => {
             const tblText = tbl.textContent || '';
@@ -2314,45 +2374,40 @@
             const rows = Array.from(tbl.getElementsByTagName('w:tr'));
             if (rows.length === 0) return;
 
-            // Check if Add RM is a column in a multi-column schedule/MC table (e.g. header row has "Add RM" / "2nd Inspection")
-            const headerCells = Array.from(rows[0].getElementsByTagName('w:tc'));
-            const addRmColIndices = [];
-            headerCells.forEach((tc, idx) => {
-              const txt = tc.textContent || '';
-              if (isAddRMText(txt) && !txt.toLowerCase().includes('1st inspection')) {
-                addRmColIndices.push(idx);
-              }
-            });
+            // Only remove columns if every row in the table has the exact same cell count (no merged cells)
+            const firstRowCells = Array.from(rows[0].getElementsByTagName('w:tc'));
+            const uniformColumnCount = rows.every(r => r.getElementsByTagName('w:tc').length === firstRowCells.length);
 
-            if (addRmColIndices.length > 0 && addRmColIndices.length < headerCells.length) {
-              // Remove the Add RM column(s) across all rows
-              rows.forEach(tr => {
-                const cells = Array.from(tr.getElementsByTagName('w:tc'));
-                for (let i = addRmColIndices.length - 1; i >= 0; i--) {
-                  const colIdx = addRmColIndices[i];
-                  if (cells[colIdx] && cells[colIdx].parentNode) {
-                    cells[colIdx].parentNode.removeChild(cells[colIdx]);
-                  }
+            const addRmColIndices = [];
+            if (uniformColumnCount) {
+              firstRowCells.forEach((tc, idx) => {
+                const txt = tc.textContent || '';
+                if (isAddRMText(txt) && !txt.toLowerCase().includes('1st inspection')) {
+                  addRmColIndices.push(idx);
                 }
               });
+            }
+
+            if (uniformColumnCount && addRmColIndices.length > 0 && addRmColIndices.length < firstRowCells.length) {
+              removeTableColumnsSafely(tbl, addRmColIndices);
             } else {
-              // Check if the entire table is dedicated to Add RM (e.g., Add RM photo table or Add RM MC table)
               const has1stInspection = tblText.toLowerCase().includes('1st inspection') || tblText.includes('M_1st_Date') || tblText.includes('MC_Time_AF');
               if (!has1stInspection) {
                 if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
               } else {
-                // Remove individual rows inside a shared table that reference Add RM
                 rows.forEach(tr => {
                   const rowText = tr.textContent || '';
                   if (isAddRMText(rowText) && !rowText.includes('M_1st_Date') && !rowText.includes('MC_Time_AF')) {
                     if (tr.parentNode) tr.parentNode.removeChild(tr);
                   }
                 });
+                if (tbl.getElementsByTagName('w:tr').length === 0 && tbl.parentNode) {
+                  tbl.parentNode.removeChild(tbl);
+                }
               }
             }
           });
 
-          // 2. Remove standalone paragraphs referencing Add RM (e.g., subheadings, Section 2 Add RM lines, photo captions, Section 6 Add RM blocks)
           const body = xmlDoc.getElementsByTagName('w:body')[0];
           if (body) {
             const children = Array.from(body.childNodes);
@@ -2361,7 +2416,6 @@
               if (node.nodeName !== 'w:p') continue;
               const pText = node.textContent || '';
               if (isAddRMText(pText)) {
-                // Clean up immediately following caption/notes if part of an Add RM photo/MC block
                 for (let j = idx + 1; j < children.length; j++) {
                   const nextNode = children[j];
                   if (nextNode.nodeName === 'w:tbl') break;
@@ -2382,9 +2436,7 @@
               }
             }
           }
-        }
-
-        return new XMLSerializer().serializeToString(xmlDoc);
+        });
       } catch (e) {
         console.warn('applyInspectionScheduleInDocxXml warning:', e);
         return docXml;
@@ -2393,12 +2445,9 @@
 
     function replaceMergeTagsAcrossXml(xmlStr, payload) {
       try {
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
-        if (xmlDoc.getElementsByTagName('parsererror').length === 0) {
+        return transformDocxXmlSafely(xmlStr, (xmlDoc) => {
           const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
           paragraphs.forEach(p => {
-            // Only collect w:t nodes belonging directly to this paragraph (exclude nested w:txbxContent paragraphs)
             const tNodes = Array.from(p.getElementsByTagName('w:t')).filter(t => {
               let parent = t.parentNode;
               while (parent && parent !== p) {
@@ -2429,8 +2478,7 @@
               }
             }
           });
-          return new XMLSerializer().serializeToString(xmlDoc);
-        }
+        });
       } catch (e) {
         console.warn('XML DOM tag replacement fallback:', e);
       }
