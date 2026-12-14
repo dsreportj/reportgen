@@ -1926,18 +1926,33 @@
     // =========================================================================
     // 4. DATE NORMALIZATION, PAYLOAD & LIVE PREVIEW
     // =========================================================================
+    const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function formatDayMonthYear(dd, mm, yyyy) {
+      const dayNum = parseInt(dd, 10);
+      const monthIdx = parseInt(mm, 10) - 1;
+      if (isNaN(dayNum) || monthIdx < 0 || monthIdx > 11 || !yyyy) {
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      return `${dayNum} ${SHORT_MONTHS[monthIdx]} ${yyyy}`;
+    }
+
     function normalizeDateValue(rawVal) {
       if (!rawVal) return '';
       const trimmed = String(rawVal).trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
         const [yyyy, mm, dd] = trimmed.split('-');
-        return `${dd}/${mm}/${yyyy}`;
+        return formatDayMonthYear(dd, mm, yyyy);
+      }
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(trimmed)) {
+        const [dd, mm, yyyy] = trimmed.split('/');
+        return formatDayMonthYear(dd, mm, yyyy);
       }
       if (/^\d{8}$/.test(trimmed)) {
         const dd = trimmed.slice(0, 2);
         const mm = trimmed.slice(2, 4);
         const yyyy = trimmed.slice(4, 8);
-        return `${dd}/${mm}/${yyyy}`;
+        return formatDayMonthYear(dd, mm, yyyy);
       }
       return trimmed;
     }
@@ -1946,9 +1961,18 @@
       if (!rawVal) return '';
       const trimmed = String(rawVal).trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-      if (/^\d{2}\/\d{2}\/\d{4}$/.test(trimmed)) {
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(trimmed)) {
         const [dd, mm, yyyy] = trimmed.split('/');
-        return `${yyyy}-${mm}-${dd}`;
+        return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
+      }
+      const namedMatch = trimmed.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
+      if (namedMatch) {
+        const dd = namedMatch[1].padStart(2, '0');
+        const monthIdx = SHORT_MONTHS.findIndex(m => m.toLowerCase() === namedMatch[2].toLowerCase());
+        const yyyy = namedMatch[3];
+        if (monthIdx >= 0) {
+          return `${yyyy}-${String(monthIdx + 1).padStart(2, '0')}-${dd}`;
+        }
       }
       if (/^\d{8}$/.test(trimmed)) {
         const dd = trimmed.slice(0, 2);
@@ -2256,35 +2280,101 @@
         const xmlDoc = parser.parseFromString(docXml, 'application/xml');
         if (xmlDoc.getElementsByTagName('parsererror').length > 0) return docXml;
 
-        const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
-        tables.forEach(tbl => {
-          const tblText = tbl.textContent || '';
-          if (!tblText.includes('M_1st_Date') && !tblText.includes('ARM_Date')) return;
+        if (!includeAddRM) {
+          const isAddRMText = (txt) => {
+            const lower = (txt || '').toLowerCase();
+            return (
+              lower.includes('arm_date') ||
+              lower.includes('arm_time') ||
+              lower.includes('mc_arm_time') ||
+              lower.includes('arm_mc_time') ||
+              lower.includes('add rm') ||
+              lower.includes('additional rm') ||
+              lower.includes('additional result monitoring') ||
+              lower.includes('additional moisture content') ||
+              lower.includes('additional mc') ||
+              lower.includes('2nd inspection')
+            );
+          };
 
-          const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-          if (rows.length === 0) return;
+          // 1. Inspect every table in the document
+          const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
+          tables.forEach(tbl => {
+            const tblText = tbl.textContent || '';
+            if (!isAddRMText(tblText)) return;
 
-          const headerCells = Array.from(rows[0].getElementsByTagName('w:tc'));
-          const addRmColIndices = [];
-          headerCells.forEach((tc, idx) => {
-            const txt = (tc.textContent || '').toLowerCase();
-            if (txt.includes('add rm') || txt.includes('additional')) {
-              addRmColIndices.push(idx);
+            const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+            if (rows.length === 0) return;
+
+            // Check if Add RM is a column in a multi-column schedule/MC table (e.g. header row has "Add RM" / "2nd Inspection")
+            const headerCells = Array.from(rows[0].getElementsByTagName('w:tc'));
+            const addRmColIndices = [];
+            headerCells.forEach((tc, idx) => {
+              const txt = tc.textContent || '';
+              if (isAddRMText(txt) && !txt.toLowerCase().includes('1st inspection')) {
+                addRmColIndices.push(idx);
+              }
+            });
+
+            if (addRmColIndices.length > 0 && addRmColIndices.length < headerCells.length) {
+              // Remove the Add RM column(s) across all rows
+              rows.forEach(tr => {
+                const cells = Array.from(tr.getElementsByTagName('w:tc'));
+                for (let i = addRmColIndices.length - 1; i >= 0; i--) {
+                  const colIdx = addRmColIndices[i];
+                  if (cells[colIdx] && cells[colIdx].parentNode) {
+                    cells[colIdx].parentNode.removeChild(cells[colIdx]);
+                  }
+                }
+              });
+            } else {
+              // Check if the entire table is dedicated to Add RM (e.g., Add RM photo table or Add RM MC table)
+              const has1stInspection = tblText.toLowerCase().includes('1st inspection') || tblText.includes('M_1st_Date') || tblText.includes('MC_Time_AF');
+              if (!has1stInspection) {
+                if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
+              } else {
+                // Remove individual rows inside a shared table that reference Add RM
+                rows.forEach(tr => {
+                  const rowText = tr.textContent || '';
+                  if (isAddRMText(rowText) && !rowText.includes('M_1st_Date') && !rowText.includes('MC_Time_AF')) {
+                    if (tr.parentNode) tr.parentNode.removeChild(tr);
+                  }
+                });
+              }
             }
           });
 
-          if (!includeAddRM && addRmColIndices.length > 0) {
-            rows.forEach(tr => {
-              const cells = Array.from(tr.getElementsByTagName('w:tc'));
-              for (let i = addRmColIndices.length - 1; i >= 0; i--) {
-                const colIdx = addRmColIndices[i];
-                if (cells[colIdx] && cells[colIdx].parentNode) {
-                  cells[colIdx].parentNode.removeChild(cells[colIdx]);
+          // 2. Remove standalone paragraphs referencing Add RM (e.g., subheadings, Section 2 Add RM lines, photo captions, Section 6 Add RM blocks)
+          const body = xmlDoc.getElementsByTagName('w:body')[0];
+          if (body) {
+            const children = Array.from(body.childNodes);
+            for (let idx = 0; idx < children.length; idx++) {
+              const node = children[idx];
+              if (node.nodeName !== 'w:p') continue;
+              const pText = node.textContent || '';
+              if (isAddRMText(pText)) {
+                // Clean up immediately following caption/notes if part of an Add RM photo/MC block
+                for (let j = idx + 1; j < children.length; j++) {
+                  const nextNode = children[j];
+                  if (nextNode.nodeName === 'w:tbl') break;
+                  if (nextNode.nodeName === 'w:p') {
+                    const nextTxt = (nextNode.textContent || '').trim();
+                    if (
+                      nextTxt.startsWith('Record taken on:') ||
+                      nextTxt.startsWith('** 3 sets of moisture meter readings') ||
+                      isAddRMText(nextTxt)
+                    ) {
+                      if (nextNode.parentNode) nextNode.parentNode.removeChild(nextNode);
+                    } else if (nextTxt !== '') {
+                      break;
+                    }
+                  }
                 }
+                if (node.parentNode) node.parentNode.removeChild(node);
               }
-            });
+            }
           }
-        });
+        }
 
         return new XMLSerializer().serializeToString(xmlDoc);
       } catch (e) {
