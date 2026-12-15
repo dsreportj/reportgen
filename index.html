@@ -501,7 +501,7 @@
                   <input type="text" data-tag="RM_AF1_Time" placeholder="11:45" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
                 <div class="af-arm-mc-wrapper hidden">
-                  <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_MC_Time_AF1&gt;)</label>
+                  <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_AF1_Time&gt;)</label>
                   <input type="text" data-tag="ARM_MC_Time_AF1" placeholder="11:15" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
               </div>
@@ -539,7 +539,7 @@
                   <input type="text" data-tag="RM_AF2_Time" placeholder="11:50" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
                 <div class="af-arm-mc-wrapper hidden">
-                  <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_MC_Time_AF2&gt;)</label>
+                  <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_AF2_Time&gt;)</label>
                   <input type="text" data-tag="ARM_MC_Time_AF2" placeholder="11:20" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
               </div>
@@ -577,7 +577,7 @@
                   <input type="text" data-tag="RM_AF3_Time" placeholder="11:55" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
                 <div class="af-arm-mc-wrapper hidden">
-                  <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_MC_Time_AF3&gt;)</label>
+                  <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_AF3_Time&gt;)</label>
                   <input type="text" data-tag="ARM_MC_Time_AF3" placeholder="11:25" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
               </div>
@@ -615,7 +615,7 @@
                   <input type="text" data-tag="RM_AF4_Time" placeholder="12:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
                 <div class="af-arm-mc-wrapper hidden">
-                  <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_MC_Time_AF4&gt;)</label>
+                  <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_AF4_Time&gt;)</label>
                   <input type="text" data-tag="ARM_MC_Time_AF4" placeholder="11:30" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
               </div>
@@ -883,11 +883,11 @@
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
                     <label for="urlTemplateNegative" class="w-32 font-semibold text-sage-800 shrink-0">Negative URL:</label>
-                    <input type="url" id="urlTemplateNegative" value="https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                    <input type="url" id="urlTemplateNegative" value="https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
                     <label for="urlTemplateNegativeAndCease" class="w-32 font-semibold text-sage-800 shrink-0">Neg &amp; Cease URL:</label>
-                    <input type="url" id="urlTemplateNegativeAndCease" value="https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative%2BCease.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                    <input type="url" id="urlTemplateNegativeAndCease" value="https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
                     <label for="urlTemplateDryCase" class="w-32 font-semibold text-sage-800 shrink-0">Dry Case URL:</label>
@@ -1047,11 +1047,11 @@
 
     let uploadedTemplateBuffer = null;
     let uploadedTemplateName = '';
-    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v5_';
+    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v6_';
 
     const DEFAULT_DRY_CASE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
-    const DEFAULT_NEGATIVE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative.docx';
-    const DEFAULT_NEGATIVE_CEASE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative%2BCease.docx';
+    const DEFAULT_NEGATIVE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx';
+    const DEFAULT_NEGATIVE_CEASE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
 
     const GITHUB_TEMPLATE_URLS = {
       Positive: '',
@@ -1252,8 +1252,8 @@
       const negCeaseEl = document.getElementById('urlTemplateNegativeAndCease');
       const dryEl = document.getElementById('urlTemplateDryCase');
       if (posEl) posEl.value = '';
-      if (negEl) negEl.value = 'https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative.docx';
-      if (negCeaseEl) negCeaseEl.value = 'https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative%2BCease.docx';
+      if (negEl) negEl.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx';
+      if (negCeaseEl) negCeaseEl.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
       if (dryEl) dryEl.value = 'https://github.com/dsreportj/reportgen/blob/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
 
       loadDefaultTemplateForType(currentReportType);
@@ -1608,7 +1608,7 @@
                 <input type="text" value="${escapeHtml(rmMcVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: extraAFRecords[${idx}], mcTime: '', rmMcTime: this.value, armMcTime: '' }; else extraAFRecords[${idx}].rmMcTime = this.value; updateTagPreviewTable();" placeholder="12:05" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
               </div>
               <div class="af-arm-mc-wrapper ${includeAddRM ? '' : 'hidden'}">
-                <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_MC_Time_AF${afNum}&gt;)</label>
+                <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_AF${afNum}_Time&gt;)</label>
                 <input type="text" value="${escapeHtml(armMcVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: extraAFRecords[${idx}], mcTime: '', rmMcTime: '', armMcTime: this.value }; else extraAFRecords[${idx}].armMcTime = this.value; updateTagPreviewTable();" placeholder="11:35" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs">
               </div>
             </div>
@@ -2108,9 +2108,10 @@
           tag === 'ARM_Time' ||
           tag === 'MC_ARM_time' ||
           tag === 'ARM_MC_Time' ||
-          tag.startsWith('ARM_MC_Time_AF');
+          tag.startsWith('ARM_MC_Time_AF') ||
+          /^ARM_AF\d+_Time$/.test(tag);
 
-        const afMatch = tag.match(/^(?:AF|MC_Time_AF|MC_1st_AF|RM_AF|ARM_MC_Time_AF)(\d+)(?:_Time)?$/);
+        const afMatch = tag.match(/^(?:AF|MC_Time_AF|MC_1st_AF|RM_AF|ARM_AF|ARM_MC_Time_AF)(\d+)(?:_Time)?$/);
         const isInactiveAF = afMatch && parseInt(afMatch[1], 10) > afCount;
 
         if ((isAddRMTag && !includeAddRM) || isInactiveAF) {
@@ -2134,16 +2135,20 @@
       payload.M_1st_Time = payload.MC_1st_Time || '';
       payload.MC_1st_time = payload.MC_1st_Time || '';
 
-      // Per-AF 1st MC Time & RM MC Time aliases (<MC_1st_AF1_Time>, <RM_AF1_Time>, etc.)
+      // Per-AF 1st MC Time, RM MC Time & Add RM MC Time aliases (<MC_1st_AF1_Time>, <RM_AF1_Time>, <ARM_AF1_Time>, etc.)
       for (let i = 1; i <= 4; i++) {
         if (i <= afCount) {
+          const armAfVal = includeAddRM ? (payload[`ARM_MC_Time_AF${i}`] || '') : '';
           payload[`MC_1st_AF${i}_Time`] = payload[`MC_Time_AF${i}`] || '';
           payload[`RM_AF${i}_Time`] = currentReportType === 'Dry Case' ? '' : (payload[`RM_AF${i}_Time`] || '');
+          payload[`ARM_MC_Time_AF${i}`] = armAfVal;
+          payload[`ARM_AF${i}_Time`] = armAfVal;
         } else {
           payload[`MC_Time_AF${i}`] = '';
           payload[`MC_1st_AF${i}_Time`] = '';
           payload[`RM_AF${i}_Time`] = '';
           payload[`ARM_MC_Time_AF${i}`] = '';
+          payload[`ARM_AF${i}_Time`] = '';
         }
       }
 
@@ -2179,17 +2184,20 @@
           const rec = extraAFRecords[i - 5];
           const mcTimeVal = typeof rec === 'object' && rec ? (rec.mcTime || '') : '';
           const rmMcVal = currentReportType !== 'Dry Case' && typeof rec === 'object' && rec ? (rec.rmMcTime || '') : '';
+          const armMcVal = includeAddRM && typeof rec === 'object' && rec ? (rec.armMcTime || '') : '';
           payload[`AF${i}`] = typeof rec === 'string' ? rec : (rec && rec.location ? rec.location : '');
           payload[`MC_Time_AF${i}`] = mcTimeVal;
           payload[`MC_1st_AF${i}_Time`] = mcTimeVal;
           payload[`RM_AF${i}_Time`] = rmMcVal;
-          payload[`ARM_MC_Time_AF${i}`] = includeAddRM && typeof rec === 'object' && rec ? (rec.armMcTime || '') : '';
+          payload[`ARM_MC_Time_AF${i}`] = armMcVal;
+          payload[`ARM_AF${i}_Time`] = armMcVal;
         } else {
           payload[`AF${i}`] = '';
           payload[`MC_Time_AF${i}`] = '';
           payload[`MC_1st_AF${i}_Time`] = '';
           payload[`RM_AF${i}_Time`] = '';
           payload[`ARM_MC_Time_AF${i}`] = '';
+          payload[`ARM_AF${i}_Time`] = '';
         }
       }
 
@@ -2224,6 +2232,8 @@
         'MC_1st_Time',
         'PT_Date',
         'PT_Time',
+        'ARM_Date',
+        'ARM_Time',
         'RM_Date',
         'RM_Time',
         'PTA1',
@@ -2235,13 +2245,16 @@
         'MC_1st_AF1_Time',
         'MC_1st_AF2_Time',
         'MC_1st_AF3_Time',
+        'ARM_AF1_Time',
+        'ARM_AF2_Time',
+        'ARM_AF3_Time',
         'RM_AF1_Time',
         'RM_AF2_Time',
         'RM_AF3_Time'
       ];
 
       for (let i = 4; i <= afCount; i++) {
-        primaryVariables.push(`AF${i}`, `MC_1st_AF${i}_Time`, `RM_AF${i}_Time`);
+        primaryVariables.push(`AF${i}`, `MC_1st_AF${i}_Time`, `ARM_AF${i}_Time`, `RM_AF${i}_Time`);
       }
 
       tbody.innerHTML = primaryVariables.map(key => {
@@ -2318,35 +2331,93 @@
     }
 
     /**
-     * Safely parses and serializes OOXML without corrupting root namespace declarations
-     * (e.g. w14, w15, mc:Ignorable) that Microsoft Word requires to open .docx cleanly.
+     * Safely removes specific column indices from a Word table (<w:tbl>) while keeping
+     * <w:tblGrid> (<w:gridCol>) synchronized so Microsoft Word opens the .docx without errors.
      */
-    function transformDocxXmlSafely(xmlStr, mutatorFn) {
-      const openTagMatch = xmlStr.match(/^([\s\S]*?)(<w:(?:document|hdr|ftr)\b[^>]*>)/);
-      const closeTagMatch = xmlStr.match(/(<\/w:(?:document|hdr|ftr)>\s*)$/);
-      if (!openTagMatch || !closeTagMatch) return xmlStr;
+    function removeTableColumnsSafely(tblEl, colIndicesToRemove) {
+      if (!tblEl || !colIndicesToRemove || colIndicesToRemove.size === 0) return;
+      const rows = Array.from(tblEl.getElementsByTagName('w:tr'));
+      if (rows.length === 0) return;
 
-      const xmlPrefix = openTagMatch[1];
-      const originalOpenTag = openTagMatch[2];
-      const originalCloseTag = closeTagMatch[1];
+      // Ensure every row has a uniform cell count (no horizontal gridSpan merges) before removing columns
+      const firstRowCells = Array.from(rows[0].getElementsByTagName('w:tc'));
+      const expectedCols = firstRowCells.length;
+      if (expectedCols <= 1) return;
 
-      const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
-      if (xmlDoc.getElementsByTagName('parsererror').length > 0) {
-        return xmlStr;
+      for (const tr of rows) {
+        const cells = Array.from(tr.getElementsByTagName('w:tc'));
+        if (cells.length !== expectedCols) return;
+        for (const tc of cells) {
+          if (tc.getElementsByTagName('w:gridSpan').length > 0) return;
+        }
       }
 
-      mutatorFn(xmlDoc);
-
-      const serialized = new XMLSerializer().serializeToString(xmlDoc);
-      const serOpenMatch = serialized.match(/^[\s\S]*?<w:(?:document|hdr|ftr)\b[^>]*>/);
-      const serCloseMatch = serialized.match(/<\/w:(?:document|hdr|ftr)>\s*$/);
-      if (!serOpenMatch || !serCloseMatch) {
-        return xmlStr;
+      const sortedCols = Array.from(colIndicesToRemove).sort((a, b) => b - a);
+      const tblGrid = tblEl.getElementsByTagName('w:tblGrid')[0];
+      if (tblGrid) {
+        const gridCols = Array.from(tblGrid.getElementsByTagName('w:gridCol'));
+        sortedCols.forEach(idx => {
+          if (gridCols[idx] && gridCols[idx].parentNode === tblGrid) {
+            tblGrid.removeChild(gridCols[idx]);
+          }
+        });
       }
 
-      const innerXml = serialized.slice(serOpenMatch[0].length, serialized.length - serCloseMatch[0].length);
-      return xmlPrefix + originalOpenTag + innerXml + originalCloseTag;
+      rows.forEach(tr => {
+        const cells = Array.from(tr.getElementsByTagName('w:tc'));
+        sortedCols.forEach(idx => {
+          if (cells[idx] && cells[idx].parentNode === tr) {
+            tr.removeChild(cells[idx]);
+          }
+        });
+      });
+    }
+
+    /**
+     * When Add RM is not selected, removes:
+     * 1) Columns containing <ARM_Date> (with <w:tblGrid> kept in sync).
+     * 2) Tables containing <ARM_AF1_Time>, <ARM_AF2_Time>, <ARM_AF3_Time> (or <ARM_MC_Time_AF...>).
+     */
+    function pruneAddRMElementsInDocxXml(docXml) {
+      if (includeAddRM) return docXml;
+      try {
+        return transformDocxXmlSafely(docXml, (xmlDoc) => {
+          const armAfTimeRegex = /(?:<|«)\s*ARM_(?:MC_Time_)?AF\d+(?:_Time)?\s*(?:>|»)/i;
+          const armDateRegex = /(?:<|«)\s*ARM_Date\s*(?:>|»)/i;
+
+          const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
+          tables.forEach(tbl => {
+            if (!tbl.parentNode) return;
+            const tblText = tbl.textContent || '';
+
+            // 1. Remove any table inserted with <ARM_AF1_Time>, <ARM_AF2_Time>, <ARM_AF3_Time>, etc.
+            if (armAfTimeRegex.test(tblText)) {
+              tbl.parentNode.removeChild(tbl);
+              return;
+            }
+
+            // 2. Remove any column containing <ARM_Date>
+            if (armDateRegex.test(tblText)) {
+              const colsToRemove = new Set();
+              const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+              rows.forEach(tr => {
+                const cells = Array.from(tr.getElementsByTagName('w:tc'));
+                cells.forEach((tc, colIdx) => {
+                  if (armDateRegex.test(tc.textContent || '')) {
+                    colsToRemove.add(colIdx);
+                  }
+                });
+              });
+              if (colsToRemove.size > 0) {
+                removeTableColumnsSafely(tbl, colsToRemove);
+              }
+            }
+          });
+        });
+      } catch (e) {
+        console.warn('pruneAddRMElementsInDocxXml warning:', e);
+        return docXml;
+      }
     }
 
     function applySectionCheckboxesInDocxXml(docXml) {
@@ -2569,6 +2640,7 @@
           if (!fileObj) return;
           let xml = fileObj.asText();
           if (fileName === 'word/document.xml') {
+            xml = pruneAddRMElementsInDocxXml(xml);
             xml = applySectionCheckboxesInDocxXml(xml);
           }
           xml = replaceMergeTagsAcrossXml(xml, payload);
@@ -2802,11 +2874,11 @@
       }
       const negUrlInput = document.getElementById('urlTemplateNegative');
       if (negUrlInput && !negUrlInput.value) {
-        negUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative.docx';
+        negUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx';
       }
       const negCeaseUrlInput = document.getElementById('urlTemplateNegativeAndCease');
       if (negCeaseUrlInput && !negCeaseUrlInput.value) {
-        negCeaseUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative%2BCease.docx';
+        negCeaseUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
       }
 
       ['pta1Input', 'pta2Input', 'ptaCombinedInput'].forEach(id => {
