@@ -33,11 +33,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- 1. PizZip -->
+  <!-- PizZip & FileSaver for .docx template processing -->
   <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
-  <!-- 2. Docxtemplater -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.42.0/docxtemplater.js"></script>
-  <!-- 3. FileSaver -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <style>
     body {
@@ -324,8 +321,8 @@
                 <h3 class="text-sm font-bold text-sage-950">Date of Investigation Schedule</h3>
                 <p id="scheduleHelperDesc" class="text-xs text-sage-600">Dry Case: 1st Inspection only. Add Add RM as 2nd, 3rd, or upcoming inspection when required.</p>
               </div>
-              <span id="ceaseScheduleBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                Dry Case Mode: 1st Inspection Only (+ Optional Add RM)
+              <span id="ceaseScheduleBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                Dry Case: 1st Inspection + Optional Add RM
               </span>
             </div>
 
@@ -397,11 +394,10 @@
                       <input type="text" data-tag="MC_ARM_time" oninput="syncARMMCTimeFromSchedule(this.value)" placeholder="11:15" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                     </div>
                   </div>
-                  <!-- Dynamic container for Add RM #2, #3... -->
                   <div id="extraAddRMContainer" class="space-y-2"></div>
                 </div>
                 <p id="addRMOffHint" class="text-[11px] text-sage-600">
-                  Unchecked: Add RM fields remain blank in the generated report.
+                  Unchecked: Add RM dates/times will be left blank (and Add RM columns/tables removed for Negative reports).
                 </p>
               </div>
 
@@ -423,6 +419,27 @@
                   <div>
                     <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_RM_time&gt;)</label>
                     <input type="text" data-tag="MC_RM_time" placeholder="11:45" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cease Date (Shown when Report Type is "Negative and Cease") -->
+              <div id="inspCard-cease" class="hidden md:col-span-2 p-3.5 rounded-xl border border-amber-300 bg-amber-50/70 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-amber-900">Cease Date (&lt;Cease_Date&gt;)</span>
+                  <span class="text-[11px] text-amber-800">Select RM or ARM to populate &lt;Cease_Date&gt;</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="ceaseDateSourceSelect" class="block text-[11px] font-medium text-sage-700 mb-1">Source Inspection (RM / ARM)</label>
+                    <select id="ceaseDateSourceSelect" onchange="syncCeaseDateFromSource()" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-sage-900 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                      <option value="RM" selected>RM (&lt;RM_Date&gt;)</option>
+                      <option value="ARM">ARM (&lt;ARM_Date&gt;)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="ceaseDateInput" class="block text-[11px] font-medium text-sage-700 mb-1">Cease Date (&lt;Cease_Date&gt;)</label>
+                    <input type="date" id="ceaseDateInput" data-tag="Cease_Date" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                   </div>
                 </div>
               </div>
@@ -450,7 +467,7 @@
                 <input type="number" min="0" data-tag="C2" value="0" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
               </div>
               <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-medium text-sage-800">Item (d) Ponding Test («D»)</label>
+                <label class="text-xs font-medium text-sage-800">Item (d) Ponding Test (&lt;D&gt;)</label>
                 <input type="number" min="0" data-tag="D" value="0" class="w-20 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs font-semibold text-center">
               </div>
             </div>
@@ -468,12 +485,12 @@
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sage-100 pb-3">
             <div>
               <h3 class="text-sm font-bold text-sage-950">Section 2: Initial Assessment — Seepage Locations (AF)</h3>
-              <p class="text-xs text-sage-600">Standard 1 location (AF1). Increase count to add AF2, AF3, AF4, or AF5+ locations in Word.</p>
+              <p class="text-xs text-sage-600">Standard 1 location (AF1). Increase count to add AF2, AF3, AF4, or AF5+ locations and per-location MC monitoring times.</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
               <div class="flex items-center gap-1.5 bg-sage-50 px-3 py-1.5 rounded-xl border border-sage-200">
                 <label for="sec2MCTimeInput" class="text-xs font-semibold text-sage-800">Default MC Time:</label>
-                <input type="text" id="sec2MCTimeInput" data-tag="MC_Time" oninput="syncDefaultMCTimeToAFs(this.value)" placeholder="10:45" class="w-20 rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs font-semibold text-center text-sage-800">
+                <input type="text" id="sec2MCTimeInput" data-tag="MC_Time" oninput="syncDefaultMCTimeToAFs(this.value)" placeholder="10:45" class="w-20 rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs font-semibold text-center text-sage-900">
               </div>
               <div id="sec2ARMMCTimeWrapper" class="hidden flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
                 <label for="sec2ARMMCTimeInput" class="text-xs font-semibold text-amber-900">Default Add RM MC:</label>
@@ -644,35 +661,67 @@
           <div id="extraAFContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
 
-        <!-- Section 3: Detailed Investigation Notes & Dyes (Hidden in Dry Case) -->
-        <div id="detailedInvestigationCard" class="hidden bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+        <!-- Section 3.1: Record of Ponding Test (PT) / Spraying Test (ST) & Section 3.2 -->
+        <div id="detailedInvestigationCard" class="bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sage-100 pb-3">
             <div>
               <h3 class="text-sm font-bold text-sage-950">Section 3.1: Record of Ponding Test (PT) / Spraying Test (ST)</h3>
-              <p class="text-xs text-sage-600">Select tested areas below and specify PT/ST test locations (&lt;PTA1&gt;, &lt;PTA2&gt;, &lt;PTA&gt;).</p>
+              <p class="text-xs text-sage-600">Select tested areas and bathroom test items below; quantities and PTA variables sync automatically.</p>
             </div>
           </div>
 
-          <!-- PT/ST Test Area Tags (<PTA1>, <PTA2>, <PTA>) -->
-          <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-sage-800">PT / ST Tested Locations (Suspected Premises)</span>
-              <span class="text-[11px] text-sage-600">Auto-synced from checked areas below or edit directly</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-[11px] font-medium text-sage-700 mb-1">PT Area 1 (&lt;PTA1&gt;)</label>
-                <input type="text" id="pta1Input" data-tag="PTA1" placeholder="e.g., Bathroom Shower Area & Floor Slab" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-sage-700 mb-1">PT Area 2 (&lt;PTA2&gt;)</label>
-                <input type="text" id="pta2Input" data-tag="PTA2" placeholder="e.g., Kitchen Floor Slab" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-sage-700 mb-1">Combined PT Area (&lt;PTA&gt;)</label>
-                <input type="text" id="ptaCombinedInput" data-tag="PTA" placeholder="e.g., Bathroom and Kitchen" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+          <!-- Tested Area Variables (<PTA1>, <PTA2>, <PTA3>, ...) -->
+          <div class="space-y-3 p-3.5 rounded-xl border border-sage-200 bg-sage-50/50">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-sage-900">Tested Areas (&lt;PTA1&gt;, &lt;PTA2&gt;, &lt;PTA3&gt;, ...) &amp; Photo No. (&lt;PN_PTA1&gt;..&lt;PN_PTA4&gt;)</span>
+              <div class="flex items-center gap-2">
+                <label for="ptaCountInput" class="text-[11px] font-semibold text-sage-700">No. of PTAs:</label>
+                <input type="number" id="ptaCountInput" min="1" max="10" value="3" oninput="setPTACount(this.value)" class="w-14 rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs font-bold text-center text-sage-800">
               </div>
             </div>
+            <div id="ptaInputsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div id="ptaCard-1" class="p-2.5 rounded-lg border border-sage-200 bg-white space-y-2">
+                <div>
+                  <label class="block text-xs font-semibold text-sage-800 mb-1">Tested Area 1 (&lt;PTA1&gt;)</label>
+                  <input type="text" id="pta1Input" data-tag="PTA1" placeholder="e.g., Bathroom" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Photo No. for PTA 1 (&lt;PN_PTA1&gt;)</label>
+                  <input type="text" id="pnPta1Input" data-tag="PN_PTA1" placeholder="e.g., 8-15" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                </div>
+              </div>
+              <div id="ptaCard-2" class="p-2.5 rounded-lg border border-sage-200 bg-white space-y-2">
+                <div>
+                  <label class="block text-xs font-semibold text-sage-800 mb-1">Tested Area 2 (&lt;PTA2&gt;)</label>
+                  <input type="text" id="pta2Input" data-tag="PTA2" placeholder="e.g., Kitchen" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Photo No. for PTA 2 (&lt;PN_PTA2&gt;)</label>
+                  <input type="text" id="pnPta2Input" data-tag="PN_PTA2" placeholder="e.g., 16-23" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                </div>
+              </div>
+              <div id="ptaCard-3" class="p-2.5 rounded-lg border border-sage-200 bg-white space-y-2">
+                <div>
+                  <label class="block text-xs font-semibold text-sage-800 mb-1">Tested Area 3 (&lt;PTA3&gt;)</label>
+                  <input type="text" id="pta3Input" data-tag="PTA3" placeholder="e.g., Balcony" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Photo No. for PTA 3 (&lt;PN_PTA3&gt;)</label>
+                  <input type="text" id="pnPta3Input" data-tag="PN_PTA3" placeholder="e.g., 24-31" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                </div>
+              </div>
+              <div id="ptaCard-4" class="hidden p-2.5 rounded-lg border border-sage-200 bg-white space-y-2">
+                <div>
+                  <label class="block text-xs font-semibold text-sage-800 mb-1">Tested Area 4 (&lt;PTA4&gt;)</label>
+                  <input type="text" id="pta4Input" data-tag="PTA4" placeholder="e.g., Other Area" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Photo No. for PTA 4 (&lt;PN_PTA4&gt;)</label>
+                  <input type="text" id="pnPta4Input" data-tag="PN_PTA4" placeholder="e.g., 32-39" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                </div>
+              </div>
+            </div>
+            <div id="extraPTAContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
 
           <!-- Area Selection Checkboxes -->
@@ -712,8 +761,8 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="p-2.5 rounded-lg border border-sage-200 bg-white flex flex-wrap items-center justify-between gap-2">
-                  <span id="sec31Bath1TitleLabel" class="text-xs font-bold text-sage-900">Bathroom Tests:</span>
+                <div class="p-2.5 rounded-lg border border-sage-200 bg-white space-y-1.5">
+                  <span id="sec31Bath1TitleLabel" class="block text-xs font-bold text-sage-900">Bathroom Tests:</span>
                   <div class="flex flex-wrap items-center gap-3 text-xs">
                     <label class="inline-flex items-center gap-1 cursor-pointer">
                       <input type="checkbox" id="sec31Bath1Floor" checked onchange="toggleSec31BathroomItem(0, 'floor', this.checked)" class="rounded border-sage-300 text-sage-700">
@@ -730,8 +779,8 @@
                   </div>
                 </div>
 
-                <div id="sec31Bath2ConfigCard" class="hidden p-2.5 rounded-lg border border-sage-200 bg-white flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-sage-900">Guest Bathroom Tests:</span>
+                <div id="sec31Bath2ConfigCard" class="hidden p-2.5 rounded-lg border border-sage-200 bg-white space-y-1.5">
+                  <span class="block text-xs font-bold text-sage-900">Guest Bathroom Tests:</span>
                   <div class="flex flex-wrap items-center gap-3 text-xs">
                     <label class="inline-flex items-center gap-1 cursor-pointer">
                       <input type="checkbox" id="sec31Bath2Floor" checked onchange="toggleSec31BathroomItem(1, 'floor', this.checked)" class="rounded border-sage-300 text-sage-700">
@@ -769,17 +818,6 @@
               </thead>
               <tbody id="sec31TestRowsTbody" class="divide-y divide-sage-100 bg-white"></tbody>
             </table>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div>
-              <label class="block text-xs font-semibold text-sage-800 mb-1">Test Summary &amp; Dye Observation Notes</label>
-              <textarea id="invSummaryNote" rows="3" placeholder="e.g., Ponding test with FS* at bathroom floor slab and spraying test with SRB at shower wall..." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-sage-800 mb-1">Section 3.5 / 2.5 Conclusion Statement</label>
-              <textarea id="invConclusionText" rows="3" placeholder="e.g., Water infiltration through the bathroom floor slab of Suspected Premises to Affected Premises is identified." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
-            </div>
           </div>
 
           <!-- Section 3.2: Analytical Report from Government Laboratory Hong Kong -->
@@ -824,15 +862,29 @@
           </div>
         </div>
 
+        <!-- Section 4/5: Photo Table Descriptions (<Des>) -->
+        <div id="photoDescriptionsCard" class="hidden bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sage-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-sage-950">Photo Table Descriptions (&lt;Des&gt;)</h3>
+              <p class="text-xs text-sage-600">Sequence numbers (#1, #2, ...) are shown here for reference only and will not be inserted into the exported .docx.</p>
+            </div>
+            <button type="button" onclick="rebuildPhotoDescriptions(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sage-100 hover:bg-sage-200 text-sage-800 border border-sage-300 transition">
+              Sync Sequence from AF &amp; PTA
+            </button>
+          </div>
+          <div id="photoDescriptionsContainer" class="space-y-4"></div>
+        </div>
+
         <!-- Reminder Banner -->
         <div class="p-4 rounded-2xl border border-sage-300 bg-sage-100/70 flex items-start gap-3">
           <div class="w-8 h-8 rounded-lg bg-sage-700 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
             INFO
           </div>
           <div class="text-xs text-sage-800 space-y-1">
-            <p class="font-bold text-sage-950">Layout Plan, Photo &amp; MC Table Spaces Preserved Automatically</p>
+            <p class="font-bold text-sage-950">Photo Table Entries Auto-Scaled to AF &amp; PTA Photo Counts</p>
             <p>
-              All template tables, photo slots, and Moisture Content reading tables are preserved intact when exporting your report.
+              Photo table slots (<code class="bg-sage-200/70 px-1 rounded">&lt;PN&gt;</code> &amp; <code class="bg-sage-200/70 px-1 rounded">&lt;Des&gt;</code>) in the exported Word report automatically add or delete rows/cells to match your exact AF and PTA photo sequence in Tab 2.
             </p>
           </div>
         </div>
@@ -942,8 +994,8 @@
                 <span id="summaryRuleAF" class="font-semibold text-sage-900">1 (AF1)</span>
               </li>
               <li class="flex items-center justify-between">
-                <span>Template Tables:</span>
-                <span class="font-semibold text-sage-900">All Preserved Intact</span>
+                <span>Photo Table Slots:</span>
+                <span id="summaryRulePhotos" class="font-semibold text-sage-900">Auto-Scaled to AF &amp; PTA</span>
               </li>
             </ul>
           </div>
@@ -1007,6 +1059,9 @@
       4: { severity: '<35', symptom: 'no_dripping' }
     };
 
+    let ptaCount = 3;
+    let extraPTARecords = [];
+
     const SEC31_STATE = {
       areas: {
         bathroom: true,
@@ -1045,23 +1100,85 @@
       selectedColours: []
     };
 
+    let photoDesState = {
+      controlPhotos: [],
+      apBefore: [],
+      ewBefore: [],
+      spDuring: [],
+      apAfter: [],
+      ewAfter: [],
+      apAddMon: [],
+      ewAddMon: []
+    };
+
+    const PHOTO_DES_PRESETS = {
+      controlPhotos: [
+        'Control Photo No. 1',
+        'Control Photo No. 2',
+        'Control Photo No. 3',
+        'Control Photo No. 4',
+        'Control Photo'
+      ],
+      apBefore: [
+        'No color dye was noted.',
+        'No fluorescent effect was observed under UV light.',
+        'Moisture meter content check.'
+      ],
+      ewBefore: [
+        'No apparent defects at the relevant part of the external wall was noted.'
+      ],
+      spDuring: [
+        'General condition before test.',
+        'General condition during spraying test.',
+        'General condition during ponding test.',
+        'General condition during after test.'
+      ],
+      apAfter: [
+        'No color dye was noted.',
+        'No fluorescent effect was observed under UV light.',
+        'Moisture meter content check.'
+      ],
+      ewAfter: [
+        'No apparent defects at the relevant part of the external wall was noted.'
+      ],
+      apAddMon: [
+        'No color dye was noted.',
+        'No fluorescent effect was observed under UV light.',
+        'Moisture meter content check.'
+      ],
+      ewAddMon: [
+        'No apparent defects at the relevant part of the external wall was noted.'
+      ]
+    };
+
     let uploadedTemplateBuffer = null;
     let uploadedTemplateName = '';
-    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v6_';
+    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v3_';
 
-    const DEFAULT_DRY_CASE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
-    const DEFAULT_NEGATIVE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx';
-    const DEFAULT_NEGATIVE_CEASE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
+    const DEFAULT_TEMPLATE_FILES = {
+      'Positive': 'RYT_Positive.docx',
+      'Negative': 'RKT_Negative.docx',
+      'Negative and Cease': 'RKT_Negative+Cease.docx',
+      'Dry Case': 'RYT_Dry with Add Mon.docx'
+    };
 
     const GITHUB_TEMPLATE_URLS = {
-      Positive: '',
-      Negative: DEFAULT_NEGATIVE_GITHUB_URL,
-      'Negative and Cease': DEFAULT_NEGATIVE_CEASE_GITHUB_URL,
-      'Dry Case': DEFAULT_DRY_CASE_GITHUB_URL
+      'Positive': '',
+      'Negative': 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx',
+      'Negative and Cease': 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx',
+      'Dry Case': 'https://raw.githubusercontent.com/dsreportj/reportgen/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx'
     };
 
     const templateCacheByType = {};
     let activeTemplateLoadId = 0;
+
+    function getTodayIsoDate() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
 
     function arrayBufferToBase64(buffer) {
       const bytes = new Uint8Array(buffer);
@@ -1099,12 +1216,28 @@
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:body>
     <w:p><w:r><w:t>Water Seepage Investigation Report (${escapeXml(type)}) — Contract No. &lt;Contract_No&gt;</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Assignment No.: &lt;Assignment_No&gt; | JO Ref.: &lt;JO_Ref&gt; | Date: &lt;Check_Date&gt; | Attn: &lt;Attn&gt; | TO: &lt;TO_No&gt; | Tel: &lt;Tel&gt;</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Assignment No.: &lt;Assignment_No&gt; | JO Ref.: &lt;JO_Ref&gt; | TO: &lt;TO_No&gt; | Tel: &lt;Tel&gt; | Attn: &lt;Attn&gt; | Date: &lt;Check_Date&gt;</w:t></w:r></w:p>
     <w:p><w:r><w:t>Affected Premises (CP): &lt;CP_Address&gt; (&lt;CP_Usage&gt;) | Contact: &lt;CP_Contact&gt;</w:t></w:r></w:p>
     <w:p><w:r><w:t>Suspected Premises (UCP): &lt;UCP_Address&gt; (&lt;UCP_Usage&gt;) | Contact: &lt;UCP_Contact&gt;</w:t></w:r></w:p>
-    <w:p><w:r><w:t>1st Inspection: &lt;MC_1st_Date&gt; &lt;MC_1st_Time&gt; | Add RM: &lt;ARM_Date&gt; &lt;ARM_Time&gt;</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Quantities: A=&lt;A&gt;, B=&lt;B&gt;, C1=&lt;C1&gt;, C2=&lt;C2&gt;</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Section 2 — AF1: &lt;AF1&gt; (MC Time: &lt;MC_Time_AF1&gt;, Add RM MC: &lt;ARM_MC_Time_AF1&gt;) | AF2: &lt;AF2&gt; (MC Time: &lt;MC_Time_AF2&gt;, Add RM MC: &lt;ARM_MC_Time_AF2&gt;)</w:t></w:r></w:p>
+    <w:p><w:r><w:t>1.3 Date of Investigation</w:t></w:r></w:p>
+    <w:tbl>
+      <w:tblGrid><w:gridCol w:w="2200"/><w:gridCol w:w="2200"/><w:gridCol w:w="2200"/><w:gridCol w:w="2200"/></w:tblGrid>
+      <w:tr>
+        <w:tc><w:p><w:r><w:t>1st Inspection</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>2nd Inspection</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>3rd Inspection</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>ARM</w:t></w:r></w:p></w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc><w:p><w:r><w:t>&lt;MC_1st_Date&gt; &lt;MC_1st_Time&gt;</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>&lt;PT_Date&gt; &lt;PT_Time&gt;</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>&lt;RM_Date&gt; &lt;RM_Time&gt;</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>&lt;ARM_Date&gt; &lt;ARM_Time&gt;</w:t></w:r></w:p></w:tc>
+      </w:tr>
+    </w:tbl>
+    <w:p><w:r><w:t>Quantities: (a) &lt;A&gt; | (b) &lt;B&gt; | (c1) &lt;C1&gt; | (c2) &lt;C2&gt; | (d) &lt;D&gt;</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Tested Areas: &lt;PTA1&gt; (Photo &lt;PN_PTA1&gt;), &lt;PTA2&gt; (Photo &lt;PN_PTA2&gt;), &lt;PTA3&gt; (Photo &lt;PN_PTA3&gt;), &lt;PTA4&gt; (Photo &lt;PN_PTA4&gt;)</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Seepage Locations: &lt;AF1&gt; (&lt;MC_1st_AF1_Time&gt;), &lt;AF2&gt; (&lt;MC_1st_AF2_Time&gt;), &lt;AF3&gt; (&lt;MC_1st_AF3_Time&gt;)</w:t></w:r></w:p>
   </w:body>
 </w:document>`;
 
@@ -1115,19 +1248,12 @@
       return zip.generate({ type: 'arraybuffer' });
     }
 
-    function getDefaultTemplateDisplayName(type) {
-      if (type === 'Dry Case') return 'RYT_Dry with Add Mon.docx';
-      if (type === 'Negative') return 'RKT_Negative.docx';
-      if (type === 'Negative and Cease') return 'RKT_Negative+Cease.docx';
-      return `${currentDistrict} PT Report Template ${type}.docx`;
-    }
-
     async function loadDefaultTemplateForType(type) {
       const loadId = ++activeTemplateLoadId;
       const storageKey = `${DEFAULT_TEMPLATE_STORAGE_PREFIX}${type}`;
       const statusEl = document.getElementById('templateStatusText');
       const clearBtn = document.getElementById('clearCustomTemplateBtn');
-      const defaultFileName = getDefaultTemplateDisplayName(type);
+      const defaultFileName = DEFAULT_TEMPLATE_FILES[type] || `${type}.docx`;
 
       try {
         const savedRaw = localStorage.getItem(storageKey);
@@ -1184,7 +1310,7 @@
       uploadedTemplateBuffer = buildBuiltInDefaultTemplateBuffer(type);
       uploadedTemplateName = `Built-in ${defaultFileName}`;
       if (statusEl) {
-        statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(uploadedTemplateName)}</strong> <span class="text-[11px] text-amber-700">(No remote link set / Offline fallback)</span>`;
+        statusEl.innerHTML = `Active Default Template: <strong class="text-sage-800">${escapeHtml(uploadedTemplateName)}</strong> <span class="text-[11px] text-amber-700">(Built-in default)</span>`;
       }
     }
 
@@ -1213,15 +1339,15 @@
     }
 
     async function saveAndFetchTemplateUrls() {
-      const mapping = [
-        { type: 'Positive', inputId: 'urlTemplatePositive' },
-        { type: 'Negative', inputId: 'urlTemplateNegative' },
-        { type: 'Negative and Cease', inputId: 'urlTemplateNegativeAndCease' },
-        { type: 'Dry Case', inputId: 'urlTemplateDryCase' }
+      const map = [
+        { type: 'Positive', id: 'urlTemplatePositive' },
+        { type: 'Negative', id: 'urlTemplateNegative' },
+        { type: 'Negative and Cease', id: 'urlTemplateNegativeAndCease' },
+        { type: 'Dry Case', id: 'urlTemplateDryCase' }
       ];
       let updatedCount = 0;
-      for (const item of mapping) {
-        const inputEl = document.getElementById(item.inputId);
+      for (const item of map) {
+        const inputEl = document.getElementById(item.id);
         const url = normalizeTemplateDownloadUrl(inputEl ? inputEl.value : '');
         if (url) {
           GITHUB_TEMPLATE_URLS[item.type] = url;
@@ -1238,26 +1364,21 @@
     }
 
     function clearSavedTemplateUrls() {
-      GITHUB_TEMPLATE_URLS.Positive = '';
-      GITHUB_TEMPLATE_URLS.Negative = DEFAULT_NEGATIVE_GITHUB_URL;
-      GITHUB_TEMPLATE_URLS['Negative and Cease'] = DEFAULT_NEGATIVE_CEASE_GITHUB_URL;
-      GITHUB_TEMPLATE_URLS['Dry Case'] = DEFAULT_DRY_CASE_GITHUB_URL;
-      delete templateCacheByType.Positive;
-      delete templateCacheByType.Negative;
-      delete templateCacheByType['Negative and Cease'];
-      delete templateCacheByType['Dry Case'];
-
+      GITHUB_TEMPLATE_URLS['Positive'] = '';
+      GITHUB_TEMPLATE_URLS['Negative'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx';
+      GITHUB_TEMPLATE_URLS['Negative and Cease'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
+      GITHUB_TEMPLATE_URLS['Dry Case'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
       const posEl = document.getElementById('urlTemplatePositive');
-      const negEl = document.getElementById('urlTemplateNegative');
-      const negCeaseEl = document.getElementById('urlTemplateNegativeAndCease');
-      const dryEl = document.getElementById('urlTemplateDryCase');
       if (posEl) posEl.value = '';
+      const negEl = document.getElementById('urlTemplateNegative');
       if (negEl) negEl.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx';
+      const negCeaseEl = document.getElementById('urlTemplateNegativeAndCease');
       if (negCeaseEl) negCeaseEl.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
+      const dryEl = document.getElementById('urlTemplateDryCase');
       if (dryEl) dryEl.value = 'https://github.com/dsreportj/reportgen/blob/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
-
+      Object.keys(templateCacheByType).forEach(k => delete templateCacheByType[k]);
       loadDefaultTemplateForType(currentReportType);
-      showToast('Reset to default template links.');
+      showToast('Reset template links.');
     }
 
     // =========================================================================
@@ -1344,10 +1465,14 @@
       if (hiddenContract) hiddenContract.value = currentContractCode;
 
       const attnInput = document.querySelector('[data-tag="Attn"]');
-      if (attnInput) attnInput.value = cfg.attn || '';
+      if (attnInput && (!attnInput.value || attnInput.value === DISTRICT_CONFIG.RYT.attn || attnInput.value === DISTRICT_CONFIG.RKT.attn)) {
+        attnInput.value = cfg.attn || '';
+      }
 
       const telInput = document.querySelector('[data-tag="Tel"]');
-      if (telInput) telInput.value = cfg.tel || '';
+      if (telInput && !telInput.value) {
+        telInput.value = cfg.tel || '';
+      }
 
       const distBadge = document.getElementById('districtSummaryBadge');
       if (distBadge) distBadge.textContent = `${currentDistrict} • ${currentContractCode}`;
@@ -1379,9 +1504,9 @@
       if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
         return trimmed.replace(/-/g, '');
       }
-      if (/^\d{2}\/\d{2}\/\d{4}$/.test(trimmed)) {
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(trimmed)) {
         const [dd, mm, yyyy] = trimmed.split('/');
-        return `${yyyy}${mm}${dd}`;
+        return `${yyyy}${mm.padStart(2, '0')}${dd.padStart(2, '0')}`;
       }
       if (/^\d{8}$/.test(trimmed)) {
         const dd = trimmed.slice(0, 2);
@@ -1393,7 +1518,7 @@
     }
 
     function isAddRMLaterThanRM() {
-      if (!includeAddRM) return false;
+      if (!includeAddRM || currentReportType === 'Dry Case') return false;
       const armEl = document.querySelector('[data-tag="ARM_Date"]');
       const rmEl = document.querySelector('[data-tag="RM_Date"]');
       const armCmp = parseDateToComparable(armEl ? armEl.value : '');
@@ -1413,19 +1538,20 @@
       if (ruleType) ruleType.textContent = type;
 
       const expectedHint = document.getElementById('expectedTemplateHint');
-      if (expectedHint) expectedHint.textContent = getDefaultTemplateDisplayName(type);
+      if (expectedHint) expectedHint.textContent = DEFAULT_TEMPLATE_FILES[type] || `${type}.docx`;
 
       const isDryCase = type === 'Dry Case';
+      const isNegAndCease = type === 'Negative and Cease';
 
       if (type === 'Positive') {
         if (badge) badge.textContent = 'POSITIVE REPORT';
         if (desc) desc.textContent = 'Full investigation report where water seepage source is identified (colour dye / UV fluorescent effect detected). Standard 3 inspections (Initial, PT/ST, RM) with optional Add RM.';
       } else if (type === 'Negative') {
         if (badge) badge.textContent = 'NEGATIVE REPORT';
-        if (desc) desc.textContent = 'Investigation report (RKT_Negative) where water seepage source remains uncertain after PT/ST and Result Monitoring (RM).';
+        if (desc) desc.textContent = 'Full investigation report where water seepage source remains uncertain after PT/ST and Result Monitoring (RKT_Negative.docx).';
       } else if (type === 'Negative and Cease') {
-        if (badge) badge.textContent = 'NEGATIVE & CEASE REPORT';
-        if (desc) desc.textContent = 'Combined Negative & Cease investigation report (RKT_Negative+Cease) covering PT/ST, Result Monitoring (RM), and screen-out dry locations.';
+        if (badge) badge.textContent = 'NEGATIVE AND CEASE REPORT';
+        if (desc) desc.textContent = 'Investigation report where seepage source is uncertain and investigation ceases after monitoring (RKT_Negative+Cease.docx).';
       } else {
         if (badge) badge.textContent = 'DRY CASE REPORT';
         if (desc) desc.textContent = 'Dry case report (RYT_Dry with Add Mon) where initial Moisture Content < 35% (1st inspection only; add Add RM as 2nd, 3rd+ inspection if required).';
@@ -1433,25 +1559,33 @@
 
       const card2nd = document.getElementById('inspCard-2nd');
       const cardRM = document.getElementById('inspCard-rm');
+      const cardCease = document.getElementById('inspCard-cease');
       if (card2nd) card2nd.classList.toggle('hidden', isDryCase);
       if (cardRM) cardRM.classList.toggle('hidden', isDryCase);
+      if (cardCease) cardCease.classList.toggle('hidden', !isNegAndCease);
+
+      const schedHelper = document.getElementById('scheduleHelperDesc');
+      const ceaseSchedBadge = document.getElementById('ceaseScheduleBadge');
+      if (schedHelper) {
+        schedHelper.textContent = isDryCase
+          ? 'Dry Case: 1st Inspection only. Add Add RM as 2nd, 3rd, or upcoming inspection when required.'
+          : 'Standard 3 inspections (Initial, PT/ST, RM). Add RM is optional and dynamically adjusts ordinals.';
+      }
+      if (ceaseSchedBadge) {
+        ceaseSchedBadge.textContent = isDryCase
+          ? 'Dry Case: 1st Inspection + Optional Add RM'
+          : `${type}: Full Investigation Schedule`;
+      }
 
       document.querySelectorAll('.af-rm-mc-wrapper').forEach(el => {
         el.classList.toggle('hidden', isDryCase);
       });
 
-      const schedHelper = document.getElementById('scheduleHelperDesc');
-      if (schedHelper) {
-        schedHelper.textContent = isDryCase
-          ? 'Dry Case: 1st Inspection only. Add Add RM as 2nd, 3rd, or upcoming inspection when required.'
-          : 'Standard 3 inspections (Initial, PT/ST, RM). Add RM is optional and dynamically adds columns.';
-      }
+      const detailCard = document.getElementById('detailedInvestigationCard');
+      if (detailCard) detailCard.classList.toggle('hidden', isDryCase);
 
-      const ceaseSchedBadge = document.getElementById('ceaseScheduleBadge');
-      if (ceaseSchedBadge) ceaseSchedBadge.classList.toggle('hidden', !isDryCase);
-
-      const detailInvCard = document.getElementById('detailedInvestigationCard');
-      if (detailInvCard) detailInvCard.classList.toggle('hidden', isDryCase);
+      const photoDesCard = document.getElementById('photoDescriptionsCard');
+      if (photoDesCard) photoDesCard.classList.toggle('hidden', isDryCase);
 
       for (let i = 1; i <= Math.max(4, afCount); i++) {
         const defaultSev = isDryCase ? '<35' : '35-80';
@@ -1462,9 +1596,40 @@
       }
 
       refreshScheduleOrdinals();
+      syncCeaseDateFromSource();
       syncTestQuantitiesFromSec31();
+      rebuildPhotoDescriptions(false);
       loadDefaultTemplateForType(type);
       updatePersistentContextBar();
+      updateTagPreviewTable();
+    }
+
+    function toggleAddRM(checked) {
+      includeAddRM = !!checked;
+      const qtyWrap = document.getElementById('addRMQtyWrapper');
+      const fieldsWrap = document.getElementById('addRMFieldsWrapper');
+      const offHint = document.getElementById('addRMOffHint');
+      const qtyItemB = document.getElementById('qtyItemB');
+      const sec2ArmWrap = document.getElementById('sec2ARMMCTimeWrapper');
+
+      if (qtyWrap) qtyWrap.classList.toggle('hidden', !includeAddRM);
+      if (fieldsWrap) fieldsWrap.classList.toggle('hidden', !includeAddRM);
+      if (offHint) offHint.classList.toggle('hidden', includeAddRM);
+      if (sec2ArmWrap) sec2ArmWrap.classList.toggle('hidden', !includeAddRM);
+
+      document.querySelectorAll('.af-arm-mc-wrapper').forEach(el => {
+        el.classList.toggle('hidden', !includeAddRM);
+      });
+
+      if (includeAddRM) {
+        const currentQty = parseInt(document.getElementById('addRMQtyInput')?.value || '1', 10) || 1;
+        setAddRMCount(currentQty);
+      } else {
+        if (qtyItemB) qtyItemB.value = 0;
+        refreshScheduleOrdinals();
+      }
+      renderExtraAFInputs();
+      rebuildPhotoDescriptions(false);
       updateTagPreviewTable();
     }
 
@@ -1489,150 +1654,17 @@
       updateTagPreviewTable();
     }
 
-    function refreshScheduleOrdinals() {
-      const armPrimaryEl = document.getElementById('addRMPrimaryOrdinal');
-      const rmTitleEl = document.getElementById('rmCardOrdinalTitle');
-      const ruleAddRMEl = document.getElementById('summaryRuleAddRM');
-      const isDryCase = currentReportType === 'Dry Case';
-
-      if (!includeAddRM) {
-        if (rmTitleEl) rmTitleEl.textContent = '3rd Inspection • MC Monitoring (RM)';
-        if (ruleAddRMEl) ruleAddRMEl.textContent = 'Excluded (0)';
-        return;
-      }
-
-      if (isDryCase) {
-        if (armPrimaryEl) armPrimaryEl.textContent = '2nd Inspection • Add RM #1';
-        if (ruleAddRMEl) ruleAddRMEl.textContent = `Included (${addRMCount}) [2nd+]`;
-        renderExtraAddRMInputs();
-        return;
-      }
-
-      const swapped = isAddRMLaterThanRM();
-      if (swapped) {
-        if (rmTitleEl) rmTitleEl.textContent = '3rd Inspection • MC Monitoring (RM)';
-        if (armPrimaryEl) armPrimaryEl.textContent = '4th Inspection • Add RM #1';
+    function syncAddRMFromItemB(val) {
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      const cb = document.getElementById('toggleAddRMCheckbox');
+      if (num > 0) {
+        if (cb) cb.checked = true;
+        toggleAddRM(true);
+        setAddRMCount(num);
       } else {
-        if (armPrimaryEl) armPrimaryEl.textContent = '3rd Inspection • Add RM #1';
-        const rmOrdinal = 3 + addRMCount;
-        if (rmTitleEl) rmTitleEl.textContent = `${getOrdinal(rmOrdinal)} Inspection • MC Monitoring (RM)`;
+        if (cb) cb.checked = false;
+        toggleAddRM(false);
       }
-
-      if (ruleAddRMEl) {
-        ruleAddRMEl.textContent = `Included (${addRMCount})${swapped ? ' [4th+ after RM]' : ''}`;
-      }
-      renderExtraAddRMInputs();
-    }
-
-    // =========================================================================
-    // 3. SECTION 2 (AF1 - AFn) & SECTION 3.1 / 3.2 LOGIC
-    // =========================================================================
-    function setAFCount(val) {
-      const count = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
-      afCount = count;
-      const inputEl = document.getElementById('afCountInput');
-      if (inputEl && parseInt(inputEl.value, 10) !== count) inputEl.value = count;
-
-      for (let i = 1; i <= 4; i++) {
-        const card = document.getElementById(`afCard-${i}`);
-        if (card) card.classList.toggle('hidden', i > count);
-      }
-
-      const defaultSev = currentReportType === 'Dry Case' ? '<35' : '35-80';
-      for (let i = 1; i <= count; i++) {
-        if (!afMeta[i]) {
-          afMeta[i] = { severity: defaultSev, symptom: 'no_dripping' };
-        }
-      }
-
-      while (extraAFRecords.length < Math.max(0, count - 4)) {
-        extraAFRecords.push({ location: '', mcTime: '', rmMcTime: '', armMcTime: '' });
-      }
-      if (extraAFRecords.length > Math.max(0, count - 4)) {
-        extraAFRecords = extraAFRecords.slice(0, Math.max(0, count - 4));
-      }
-
-      renderExtraAFInputs();
-      updateAFAddRMVisibility();
-      syncAFOptionsInSec3();
-
-      const ruleAFEl = document.getElementById('summaryRuleAF');
-      if (ruleAFEl) {
-        ruleAFEl.textContent = `${count} (${getActiveAFKeys().join(', ')})`;
-      }
-      updateTagPreviewTable();
-    }
-
-    function updateAFMeta(idx, field, value) {
-      const defaultSev = currentReportType === 'Dry Case' ? '<35' : '35-80';
-      if (!afMeta[idx]) afMeta[idx] = { severity: defaultSev, symptom: 'no_dripping' };
-      afMeta[idx][field] = value;
-    }
-
-    function updateAFAddRMVisibility() {
-      document.querySelectorAll('.af-arm-mc-wrapper').forEach(el => {
-        el.classList.toggle('hidden', !includeAddRM);
-      });
-      const isDryCase = currentReportType === 'Dry Case';
-      document.querySelectorAll('.af-rm-mc-wrapper').forEach(el => {
-        el.classList.toggle('hidden', isDryCase);
-      });
-    }
-
-    function renderExtraAFInputs() {
-      const container = document.getElementById('extraAFContainer');
-      if (!container) return;
-      if (extraAFRecords.length === 0) {
-        container.innerHTML = '';
-        return;
-      }
-      const isDryCase = currentReportType === 'Dry Case';
-      container.innerHTML = extraAFRecords.map((rec, idx) => {
-        const afNum = idx + 5;
-        const meta = afMeta[afNum] || { severity: isDryCase ? '<35' : '35-80', symptom: 'no_dripping' };
-        const locVal = typeof rec === 'string' ? rec : (rec.location || '');
-        const mcVal = typeof rec === 'object' && rec ? (rec.mcTime || '') : '';
-        const rmMcVal = typeof rec === 'object' && rec ? (rec.rmMcTime || '') : '';
-        const armMcVal = typeof rec === 'object' && rec ? (rec.armMcTime || '') : '';
-        return `
-          <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-            <label class="block text-xs font-bold text-sage-800">Seepage Location ${afNum} (&lt;AF${afNum}&gt;)</label>
-            <input type="text" value="${escapeHtml(locVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: this.value, mcTime: '', rmMcTime: '', armMcTime: '' }; else extraAFRecords[${idx}].location = this.value; syncAFOptionsInSec3(); updateTagPreviewTable();" placeholder="e.g., Corridor Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF${afNum}_Time&gt;)</label>
-                <input type="text" value="${escapeHtml(mcVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: extraAFRecords[${idx}], mcTime: this.value, rmMcTime: '', armMcTime: '' }; else extraAFRecords[${idx}].mcTime = this.value; updateTagPreviewTable();" placeholder="11:05" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-              </div>
-              <div class="af-rm-mc-wrapper ${isDryCase ? 'hidden' : ''}">
-                <label class="block text-[11px] font-medium text-sage-700 mb-1">RM MC Time (&lt;RM_AF${afNum}_Time&gt;)</label>
-                <input type="text" value="${escapeHtml(rmMcVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: extraAFRecords[${idx}], mcTime: '', rmMcTime: this.value, armMcTime: '' }; else extraAFRecords[${idx}].rmMcTime = this.value; updateTagPreviewTable();" placeholder="12:05" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
-              </div>
-              <div class="af-arm-mc-wrapper ${includeAddRM ? '' : 'hidden'}">
-                <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_AF${afNum}_Time&gt;)</label>
-                <input type="text" value="${escapeHtml(armMcVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: extraAFRecords[${idx}], mcTime: '', rmMcTime: '', armMcTime: this.value }; else extraAFRecords[${idx}].armMcTime = this.value; updateTagPreviewTable();" placeholder="11:35" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs">
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
-              <div>
-                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
-                <div class="space-y-1">
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_${afNum}" value="<35" ${meta.severity === '<35' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_${afNum}" value="35-80" ${meta.severity === '35-80' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_${afNum}" value=">80" ${meta.severity === '>80' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
-                </div>
-              </div>
-              <div>
-                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
-                <div class="space-y-1">
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_${afNum}" value="dripping" ${meta.symptom === 'dripping' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_${afNum}" value="no_dripping" ${meta.symptom === 'no_dripping' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_${afNum}" value="droplet" ${meta.symptom === 'droplet' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     function renderExtraAddRMInputs() {
@@ -1642,10 +1674,10 @@
         container.innerHTML = '';
         return;
       }
-      const isDryCase = currentReportType === 'Dry Case';
+      const isDry = currentReportType === 'Dry Case';
       const swapped = isAddRMLaterThanRM();
       container.innerHTML = extraAddRMRecords.map((rec, idx) => {
-        const inspNum = isDryCase ? (idx + 3) : (swapped ? (idx + 5) : (idx + 4));
+        const inspNum = isDry ? (idx + 3) : (swapped ? (idx + 5) : (idx + 4));
         return `
           <div class="p-2.5 rounded-lg border border-amber-200 bg-white space-y-2">
             <div class="flex items-center justify-between text-[11px] text-amber-800">
@@ -1671,92 +1703,202 @@
       }).join('');
     }
 
-    function toggleAddRM(checked) {
-      includeAddRM = !!checked;
-      const qtyWrap = document.getElementById('addRMQtyWrapper');
-      const fieldsWrap = document.getElementById('addRMFieldsWrapper');
-      const offHint = document.getElementById('addRMOffHint');
-      const armMCTimeWrap = document.getElementById('sec2ARMMCTimeWrapper');
-      const qtyItemB = document.getElementById('qtyItemB');
+    function refreshScheduleOrdinals() {
+      const armPrimaryEl = document.getElementById('addRMPrimaryOrdinal');
+      const rmTitleEl = document.getElementById('rmCardOrdinalTitle');
+      const ruleAddRMEl = document.getElementById('summaryRuleAddRM');
+      const isDry = currentReportType === 'Dry Case';
 
-      if (qtyWrap) qtyWrap.classList.toggle('hidden', !includeAddRM);
-      if (fieldsWrap) fieldsWrap.classList.toggle('hidden', !includeAddRM);
-      if (offHint) offHint.classList.toggle('hidden', includeAddRM);
-      if (armMCTimeWrap) armMCTimeWrap.classList.toggle('hidden', !includeAddRM);
-      updateAFAddRMVisibility();
-
-      if (includeAddRM) {
-        const currentQty = parseInt(document.getElementById('addRMQtyInput')?.value || '1', 10) || 1;
-        setAddRMCount(currentQty);
-      } else {
-        if (qtyItemB) qtyItemB.value = 0;
-        refreshScheduleOrdinals();
+      if (!includeAddRM) {
+        if (rmTitleEl) rmTitleEl.textContent = '3rd Inspection • MC Monitoring (RM)';
+        if (ruleAddRMEl) ruleAddRMEl.textContent = 'Excluded (0)';
+        return;
       }
-      updateTagPreviewTable();
+
+      if (isDry) {
+        if (armPrimaryEl) armPrimaryEl.textContent = '2nd Inspection • Add RM #1';
+        if (ruleAddRMEl) ruleAddRMEl.textContent = `Included (${addRMCount})`;
+        renderExtraAddRMInputs();
+        return;
+      }
+
+      const swapped = isAddRMLaterThanRM();
+      if (swapped) {
+        if (rmTitleEl) rmTitleEl.textContent = '3rd Inspection • MC Monitoring (RM)';
+        if (armPrimaryEl) armPrimaryEl.textContent = '4th Inspection • Add RM #1';
+      } else {
+        if (armPrimaryEl) armPrimaryEl.textContent = '3rd Inspection • Add RM #1';
+        const rmOrdinal = 3 + addRMCount;
+        if (rmTitleEl) rmTitleEl.textContent = `${getOrdinal(rmOrdinal)} Inspection • MC Monitoring (RM)`;
+      }
+
+      if (ruleAddRMEl) {
+        ruleAddRMEl.textContent = `Included (${addRMCount})${swapped ? ' [4th+ after RM]' : ''}`;
+      }
+      renderExtraAddRMInputs();
     }
 
-    function syncAddRMFromItemB(val) {
-      const num = Math.max(0, parseInt(val, 10) || 0);
-      const cb = document.getElementById('toggleAddRMCheckbox');
-      if (num > 0) {
-        if (cb) cb.checked = true;
-        toggleAddRM(true);
-        setAddRMCount(num);
-      } else {
-        if (cb) cb.checked = false;
-        toggleAddRM(false);
-      }
+    function syncCeaseDateFromSource() {
+      const sourceSelect = document.getElementById('ceaseDateSourceSelect');
+      const ceaseInput = document.getElementById('ceaseDateInput');
+      if (!sourceSelect || !ceaseInput) return;
+
+      const source = sourceSelect.value;
+      const sourceEl = source === 'ARM'
+        ? document.querySelector('[data-tag="ARM_Date"]')
+        : document.querySelector('[data-tag="RM_Date"]');
+
+      ceaseInput.value = sourceEl ? (sourceEl.value || '') : '';
+      updateTagPreviewTable();
     }
 
     function syncDefaultMCTimeToAFs(val) {
       for (let i = 1; i <= 4; i++) {
-        const afMcInput = document.querySelector(`[data-tag="MC_Time_AF${i}"]`);
-        if (afMcInput && (!afMcInput.value || afMcInput.dataset.autoSynced === 'true')) {
-          afMcInput.value = val;
-          afMcInput.dataset.autoSynced = 'true';
+        const afMcEl = document.querySelector(`[data-tag="MC_Time_AF${i}"]`);
+        if (afMcEl && afMcEl.dataset.autoSynced !== 'false') {
+          afMcEl.value = val;
         }
       }
+      extraAFRecords.forEach(rec => {
+        if (rec && typeof rec === 'object' && rec.autoSyncedMc !== false) {
+          rec.mcTime = val;
+        }
+      });
+      renderExtraAFInputs();
       updateTagPreviewTable();
     }
 
     function syncARMMCTimeFromSchedule(val) {
-      const sec2Input = document.getElementById('sec2ARMMCTimeInput');
-      if (sec2Input && (!sec2Input.value || sec2Input.dataset.autoSynced === 'true')) {
-        sec2Input.value = val;
-        sec2Input.dataset.autoSynced = 'true';
+      const sec2El = document.getElementById('sec2ARMMCTimeInput');
+      if (sec2El && sec2El.dataset.autoSynced !== 'false') {
+        sec2El.value = val;
       }
-      for (let i = 1; i <= 4; i++) {
-        const afArmInput = document.querySelector(`[data-tag="ARM_MC_Time_AF${i}"]`);
-        if (afArmInput && (!afArmInput.value || afArmInput.dataset.autoSynced === 'true')) {
-          afArmInput.value = val;
-          afArmInput.dataset.autoSynced = 'true';
-        }
-      }
-      updateTagPreviewTable();
+      syncDefaultARMMCTimeToAFs(val);
     }
 
     function syncScheduleFromARMMCTime(val) {
-      const schedInput = document.querySelector('[data-tag="MC_ARM_time"]');
-      if (schedInput && (!schedInput.value || schedInput.dataset.autoSynced === 'true')) {
-        schedInput.value = val;
-        schedInput.dataset.autoSynced = 'true';
+      const schedEl = document.querySelector('[data-tag="MC_ARM_time"]');
+      if (schedEl && schedEl.dataset.autoSynced !== 'false') {
+        schedEl.value = val;
       }
+      syncDefaultARMMCTimeToAFs(val);
+    }
+
+    function syncDefaultARMMCTimeToAFs(val) {
       for (let i = 1; i <= 4; i++) {
-        const afArmInput = document.querySelector(`[data-tag="ARM_MC_Time_AF${i}"]`);
-        if (afArmInput && (!afArmInput.value || afArmInput.dataset.autoSynced === 'true')) {
-          afArmInput.value = val;
-          afArmInput.dataset.autoSynced = 'true';
+        const afArmEl = document.querySelector(`[data-tag="ARM_MC_Time_AF${i}"]`);
+        if (afArmEl && afArmEl.dataset.autoSynced !== 'false') {
+          afArmEl.value = val;
         }
+      }
+      extraAFRecords.forEach(rec => {
+        if (rec && typeof rec === 'object' && rec.autoSyncedArm !== false) {
+          rec.armMcTime = val;
+        }
+      });
+      renderExtraAFInputs();
+      updateTagPreviewTable();
+    }
+
+    // =========================================================================
+    // 3. SECTION 2 (AF1 - AFn), SECTION 3.1 / 3.2 & PHOTO DESCRIPTIONS (<Des>)
+    // =========================================================================
+    function setAFCount(val) {
+      const count = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
+      afCount = count;
+      const inputEl = document.getElementById('afCountInput');
+      if (inputEl && parseInt(inputEl.value, 10) !== count) inputEl.value = count;
+
+      for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById(`afCard-${i}`);
+        if (card) card.classList.toggle('hidden', i > count);
+      }
+
+      const defaultSev = currentReportType === 'Dry Case' ? '<35' : '35-80';
+      for (let i = 1; i <= count; i++) {
+        if (!afMeta[i]) {
+          afMeta[i] = { severity: defaultSev, symptom: 'no_dripping' };
+        }
+      }
+
+      const defaultMc = document.getElementById('sec2MCTimeInput')?.value || '';
+      const defaultArm = document.getElementById('sec2ARMMCTimeInput')?.value || '';
+      while (extraAFRecords.length < Math.max(0, count - 4)) {
+        extraAFRecords.push({ location: '', mcTime: defaultMc, rmMcTime: '', armMcTime: defaultArm, autoSyncedMc: true, autoSyncedArm: true });
+      }
+      if (extraAFRecords.length > Math.max(0, count - 4)) {
+        extraAFRecords = extraAFRecords.slice(0, Math.max(0, count - 4));
+      }
+
+      renderExtraAFInputs();
+      syncAFOptionsInSec3();
+      rebuildPhotoDescriptions(false);
+
+      const ruleAFEl = document.getElementById('summaryRuleAF');
+      if (ruleAFEl) {
+        ruleAFEl.textContent = `${count} (${getActiveAFKeys().join(', ')})`;
       }
       updateTagPreviewTable();
     }
 
-    function getTodayIsoDate() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
+    function updateAFMeta(idx, field, value) {
+      const defaultSev = currentReportType === 'Dry Case' ? '<35' : '35-80';
+      if (!afMeta[idx]) afMeta[idx] = { severity: defaultSev, symptom: 'no_dripping' };
+      afMeta[idx][field] = value;
+    }
+
+    function renderExtraAFInputs() {
+      const container = document.getElementById('extraAFContainer');
+      if (!container) return;
+      if (extraAFRecords.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      const isDry = currentReportType === 'Dry Case';
+      container.innerHTML = extraAFRecords.map((rec, idx) => {
+        const afNum = idx + 5;
+        const obj = typeof rec === 'object' && rec ? rec : { location: String(rec || ''), mcTime: '', rmMcTime: '', armMcTime: '' };
+        extraAFRecords[idx] = obj;
+        const meta = afMeta[afNum] || { severity: isDry ? '<35' : '35-80', symptom: 'no_dripping' };
+        return `
+          <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+            <label class="block text-xs font-bold text-sage-800">Seepage Location ${afNum} (&lt;AF${afNum}&gt;)</label>
+            <input type="text" value="${escapeHtml(obj.location || '')}" oninput="extraAFRecords[${idx}].location = this.value; syncAFOptionsInSec3(); updateTagPreviewTable();" placeholder="e.g., Corridor Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF${afNum}_Time&gt;)</label>
+                <input type="text" value="${escapeHtml(obj.mcTime || '')}" oninput="extraAFRecords[${idx}].mcTime = this.value; extraAFRecords[${idx}].autoSyncedMc = false; updateTagPreviewTable();" placeholder="11:05" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <div class="${isDry ? 'hidden' : ''}">
+                <label class="block text-[11px] font-medium text-sage-700 mb-1">RM MC Time (&lt;RM_AF${afNum}_Time&gt;)</label>
+                <input type="text" value="${escapeHtml(obj.rmMcTime || '')}" oninput="extraAFRecords[${idx}].rmMcTime = this.value; updateTagPreviewTable();" placeholder="12:05" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <div class="${includeAddRM ? '' : 'hidden'}">
+                <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_AF${afNum}_Time&gt;)</label>
+                <input type="text" value="${escapeHtml(obj.armMcTime || '')}" oninput="extraAFRecords[${idx}].armMcTime = this.value; extraAFRecords[${idx}].autoSyncedArm = false; updateTagPreviewTable();" placeholder="11:35" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Severity:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_${afNum}" value="<35" ${meta.severity === '<35' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'severity', this.value)" class="text-sage-700"><span>MC &lt; 35%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_${afNum}" value="35-80" ${meta.severity === '35-80' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'severity', this.value)" class="text-sage-700"><span>35% ≤ MC ≤ 80%</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sev_${afNum}" value=">80" ${meta.severity === '>80' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'severity', this.value)" class="text-sage-700"><span>MC &gt; 80%</span></label>
+                </div>
+              </div>
+              <div>
+                <span class="block text-[11px] font-semibold text-sage-700 mb-1">Symptom:</span>
+                <div class="space-y-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_${afNum}" value="dripping" ${meta.symptom === 'dripping' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'symptom', this.value)" class="text-sage-700"><span>water dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_${afNum}" value="no_dripping" ${meta.symptom === 'no_dripping' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'symptom', this.value)" class="text-sage-700"><span>no dripping</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_${afNum}" value="droplet" ${meta.symptom === 'droplet' ? 'checked' : ''} onchange="updateAFMeta(${afNum}, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function getAFDisplayValue(afKey) {
@@ -1766,8 +1908,72 @@
         return el && el.value.trim() ? el.value.trim() : afKey;
       }
       const extraRec = extraAFRecords[idx - 5];
-      const extraVal = typeof extraRec === 'string' ? extraRec : (extraRec && extraRec.location ? extraRec.location : '');
-      return extraVal && extraVal.trim() ? extraVal.trim() : afKey;
+      const loc = typeof extraRec === 'object' && extraRec ? extraRec.location : String(extraRec || '');
+      return loc && loc.trim() ? loc.trim() : afKey;
+    }
+
+    function setPTACount(val) {
+      const count = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
+      ptaCount = count;
+      const inputEl = document.getElementById('ptaCountInput');
+      if (inputEl && parseInt(inputEl.value, 10) !== count) inputEl.value = count;
+
+      for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById(`ptaCard-${i}`);
+        if (card) card.classList.toggle('hidden', i > count);
+      }
+
+      while (extraPTARecords.length < Math.max(0, count - 4)) {
+        extraPTARecords.push({ text: '', pn: '', autoSynced: true });
+      }
+      if (extraPTARecords.length > Math.max(0, count - 4)) {
+        extraPTARecords = extraPTARecords.slice(0, Math.max(0, count - 4));
+      }
+
+      renderExtraPTAInputs();
+      rebuildPhotoDescriptions(false);
+      updateTagPreviewTable();
+    }
+
+    function renderExtraPTAInputs() {
+      const container = document.getElementById('extraPTAContainer');
+      if (!container) return;
+      if (extraPTARecords.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = extraPTARecords.map((rec, idx) => {
+        const ptaNum = idx + 5;
+        const obj = typeof rec === 'object' && rec ? rec : { text: String(rec || ''), pn: '' };
+        extraPTARecords[idx] = obj;
+        return `
+          <div class="p-2.5 rounded-lg border border-sage-200 bg-white space-y-2">
+            <div>
+              <label class="block text-xs font-semibold text-sage-800 mb-1">Tested Area ${ptaNum} (&lt;PTA${ptaNum}&gt;)</label>
+              <input type="text" value="${escapeHtml(obj.text || '')}" oninput="extraPTARecords[${idx}].text = this.value; extraPTARecords[${idx}].autoSynced = false; rebuildPhotoDescriptions(false); updateTagPreviewTable();" placeholder="e.g., Utility Platform" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-sage-700 mb-1">Photo No. for PTA ${ptaNum} (&lt;PN_PTA${ptaNum}&gt;)</label>
+              <input type="text" value="${escapeHtml(obj.pn || '')}" oninput="extraPTARecords[${idx}].pn = this.value; updateTagPreviewTable();" placeholder="e.g., 40-47" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getActivePTAList() {
+      const list = [];
+      for (let i = 1; i <= ptaCount; i++) {
+        let val = '';
+        if (i <= 4) {
+          val = (document.getElementById(`pta${i}Input`)?.value || '').trim();
+        } else {
+          const rec = extraPTARecords[i - 5];
+          val = (typeof rec === 'object' && rec ? rec.text : String(rec || '')).trim();
+        }
+        list.push(val || `PTA ${i}`);
+      }
+      return list;
     }
 
     function getActiveSec31Rows() {
@@ -1777,11 +1983,7 @@
         for (let b = 0; b < bathCount; b++) {
           const title = bathCount === 1 ? 'Bathroom' : (b === 0 ? 'Master Bathroom' : 'Guest Bathroom');
           const bathObj = SEC31_STATE.bathrooms[b];
-          const hasFloor = bathObj.hasFloor !== undefined ? bathObj.hasFloor : true;
-          const hasShower = bathObj.hasShower !== undefined ? bathObj.hasShower : (bathObj.fixture !== 'bathtub');
-          const hasBathtub = bathObj.hasBathtub !== undefined ? bathObj.hasBathtub : (bathObj.fixture === 'bathtub');
-
-          if (hasFloor) {
+          if (bathObj.hasFloor) {
             rows.push({
               id: `bath_${b}_floor`,
               areaLabel: title,
@@ -1791,7 +1993,7 @@
               stateRef: bathObj.floorRow
             });
           }
-          if (hasShower) {
+          if (bathObj.hasShower) {
             rows.push({
               id: `bath_${b}_shower`,
               areaLabel: title,
@@ -1801,7 +2003,7 @@
               stateRef: bathObj.showerRow
             });
           }
-          if (hasBathtub) {
+          if (bathObj.hasBathtub) {
             rows.push({
               id: `bath_${b}_bathtub`,
               areaLabel: title,
@@ -1847,44 +2049,63 @@
       return rows;
     }
 
+    function syncPTAVariablesFromSec31() {
+      const areaNames = [];
+      if (SEC31_STATE.areas.bathroom) {
+        if (SEC31_STATE.bathroomCount === 2) {
+          areaNames.push('Master Bathroom', 'Guest Bathroom');
+        } else {
+          areaNames.push('Bathroom');
+        }
+      }
+      if (SEC31_STATE.areas.kitchen) areaNames.push('Kitchen');
+      if (SEC31_STATE.areas.balcony) areaNames.push('Balcony');
+      if (SEC31_STATE.areas.other) {
+        areaNames.push((SEC31_STATE.otherAreaName || '').trim() || 'Other Areas');
+      }
+
+      if (areaNames.length > 0 && areaNames.length !== ptaCount) {
+        const allAuto = [1, 2, 3, 4].every(i => {
+          const el = document.getElementById(`pta${i}Input`);
+          return !el || el.dataset.autoSynced !== 'false';
+        });
+        if (allAuto) {
+          setPTACount(areaNames.length);
+        }
+      }
+
+      for (let i = 1; i <= Math.max(4, ptaCount); i++) {
+        const targetVal = areaNames[i - 1] || '';
+        if (i <= 4) {
+          const el = document.getElementById(`pta${i}Input`);
+          if (el && el.dataset.autoSynced !== 'false') {
+            el.value = targetVal;
+          }
+        } else {
+          const rec = extraPTARecords[i - 5];
+          if (rec && rec.autoSynced !== false) {
+            rec.text = targetVal;
+          }
+        }
+      }
+      renderExtraPTAInputs();
+    }
+
     function syncTestQuantitiesFromSec31() {
       const c1Input = document.querySelector('[data-tag="C1"]');
       const dInput = document.querySelector('[data-tag="D"]');
-      const pta1El = document.getElementById('pta1Input');
-      const pta2El = document.getElementById('pta2Input');
-      const ptaEl = document.getElementById('ptaCombinedInput');
-
       if (currentReportType === 'Dry Case') {
         if (c1Input) c1Input.value = 0;
         if (dInput) dInput.value = 0;
-        if (pta1El && pta1El.dataset.autoSynced !== 'false') pta1El.value = '';
-        if (pta2El && pta2El.dataset.autoSynced !== 'false') pta2El.value = '';
-        if (ptaEl && ptaEl.dataset.autoSynced !== 'false') ptaEl.value = '';
         return;
       }
-
       const rows = getActiveSec31Rows();
       const ptCount = rows.filter(r => r.hasPT).length;
       const stCount = rows.filter(r => r.hasST).length;
       if (c1Input) c1Input.value = stCount;
       if (dInput) dInput.value = ptCount;
-
-      const areaLabels = [];
-      rows.forEach(r => {
-        if (!areaLabels.includes(r.areaLabel)) areaLabels.push(r.areaLabel);
-      });
-
-      if (pta1El && pta1El.dataset.autoSynced !== 'false') {
-        pta1El.value = areaLabels[0] || '';
-      }
-      if (pta2El && pta2El.dataset.autoSynced !== 'false') {
-        pta2El.value = areaLabels[1] || '';
-      }
-      if (ptaEl && ptaEl.dataset.autoSynced !== 'false') {
-        if (areaLabels.length === 0) ptaEl.value = '';
-        else if (areaLabels.length === 1) ptaEl.value = areaLabels[0];
-        else ptaEl.value = `${areaLabels.slice(0, -1).join(', ')} and ${areaLabels[areaLabels.length - 1]}`;
-      }
+      syncPTAVariablesFromSec31();
+      rebuildPhotoDescriptions(false);
     }
 
     function toggleSec31Area(areaKey, checked) {
@@ -1919,7 +2140,6 @@
       if (itemKey === 'floor') bathObj.hasFloor = !!checked;
       else if (itemKey === 'shower') bathObj.hasShower = !!checked;
       else if (itemKey === 'bathtub') bathObj.hasBathtub = !!checked;
-
       renderSec31TestRows();
       syncTestQuantitiesFromSec31();
       updateTagPreviewTable();
@@ -1928,6 +2148,9 @@
     function updateSec31OtherAreaName(val) {
       SEC31_STATE.otherAreaName = val;
       renderSec31TestRows();
+      syncPTAVariablesFromSec31();
+      rebuildPhotoDescriptions(false);
+      updateTagPreviewTable();
     }
 
     function updateSec31RowField(rowId, field, value) {
@@ -1996,6 +2219,7 @@
 
     function syncAFOptionsInSec3() {
       renderSec31TestRows();
+      rebuildPhotoDescriptions(false);
     }
 
     function initSec32ColourCheckboxes() {
@@ -2032,36 +2256,443 @@
       }
     }
 
+    function buildDefaultPhotoDesList(sectionKey) {
+      const afKeys = getActiveAFKeys();
+      const afSequence = [
+        'No color dye was noted.',
+        'No fluorescent effect was observed under UV light.',
+        'Moisture meter content check.'
+      ];
+      const ewSingle = ['No apparent defects at the relevant part of the external wall was noted.'];
+
+      if (sectionKey === 'controlPhotos') {
+        return afKeys.map((k, idx) => {
+          const afLabel = getAFDisplayValue(k);
+          return {
+            group: `${k}: ${afLabel}`,
+            text: `Control Photo No. ${idx + 1} (${afLabel})`,
+            isCustom: true
+          };
+        });
+      }
+
+      if (sectionKey === 'apBefore' || sectionKey === 'apAfter' || sectionKey === 'apAddMon') {
+        const list = [];
+        afKeys.forEach(k => {
+          const afLabel = getAFDisplayValue(k);
+          afSequence.forEach(text => {
+            list.push({ group: afLabel, text });
+          });
+        });
+        return list;
+      }
+
+      if (sectionKey === 'ewBefore' || sectionKey === 'ewAfter' || sectionKey === 'ewAddMon') {
+        return ewSingle.map(text => ({ group: 'External Wall', text }));
+      }
+
+      if (sectionKey === 'spDuring') {
+        const activeRows = getActiveSec31Rows();
+        const hasST = activeRows.some(r => r.hasST) || (parseInt(document.querySelector('[data-tag="C1"]')?.value || '0', 10) > 0);
+        const ptaList = getActivePTAList();
+        const perPTASequence = hasST
+          ? [
+              'General condition before test.',
+              'General condition during spraying test.',
+              'General condition during spraying test.',
+              'General condition during ponding test.',
+              'General condition during ponding test.',
+              'General condition during ponding test.',
+              'General condition during ponding test.',
+              'General condition during after test.'
+            ]
+          : [
+              'General condition before test.',
+              'General condition during ponding test.',
+              'General condition during ponding test.',
+              'General condition during ponding test.',
+              'General condition during ponding test.',
+              'General condition during after test.'
+            ];
+
+        const list = [];
+        ptaList.forEach(ptaLabel => {
+          perPTASequence.forEach(text => {
+            list.push({ group: ptaLabel, text });
+          });
+        });
+        return list;
+      }
+
+      return [];
+    }
+
+    function rebuildPhotoDescriptions(forceReset = false) {
+      const sectionKeys = ['controlPhotos', 'apBefore', 'ewBefore', 'spDuring', 'apAfter', 'ewAfter', 'apAddMon', 'ewAddMon'];
+      sectionKeys.forEach(key => {
+        const defaults = buildDefaultPhotoDesList(key);
+        const existing = photoDesState[key] || [];
+        if (forceReset || existing.length !== defaults.length) {
+          photoDesState[key] = defaults;
+        } else {
+          photoDesState[key] = defaults.map((defItem, idx) => ({
+            group: defItem.group,
+            text: existing[idx] && typeof existing[idx].text === 'string' ? existing[idx].text : defItem.text,
+            isCustom: existing[idx] ? existing[idx].isCustom : defItem.isCustom
+          }));
+        }
+      });
+      renderPhotoDescriptionsUI();
+    }
+
+    function selectPhotoDesPreset(sectionKey, idx, val) {
+      if (!photoDesState[sectionKey] || !photoDesState[sectionKey][idx]) return;
+      if (val === '__custom__') {
+        photoDesState[sectionKey][idx].isCustom = true;
+      } else {
+        photoDesState[sectionKey][idx].isCustom = false;
+        photoDesState[sectionKey][idx].text = val;
+      }
+      renderPhotoDescriptionsUI();
+    }
+
+    function updatePhotoDesItem(sectionKey, idx, value) {
+      if (photoDesState[sectionKey] && photoDesState[sectionKey][idx]) {
+        photoDesState[sectionKey][idx].text = value;
+      }
+    }
+
+    function movePhotoDesItem(sectionKey, idx, direction) {
+      const list = photoDesState[sectionKey];
+      if (!list) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+      const temp = list[idx];
+      list[idx] = list[targetIdx];
+      list[targetIdx] = temp;
+      renderPhotoDescriptionsUI();
+    }
+
+    function insertPhotoDesItem(sectionKey, insertAfterIdx) {
+      if (!photoDesState[sectionKey]) photoDesState[sectionKey] = [];
+      const list = photoDesState[sectionKey];
+      const presets = PHOTO_DES_PRESETS[sectionKey] || ['General condition.'];
+      const refItem = list[insertAfterIdx] || list[list.length - 1];
+      const defaultGroup = refItem
+        ? refItem.group
+        : (sectionKey === 'controlPhotos' ? 'Control Photo' : (sectionKey.startsWith('ew') ? 'External Wall' : (sectionKey === 'spDuring' ? 'PTA 1' : getAFDisplayValue('AF1'))));
+      const defaultText = sectionKey === 'controlPhotos'
+        ? `Control Photo No. ${list.length + 1}`
+        : (presets[0] || '');
+      const targetPos = insertAfterIdx < 0 ? 0 : Math.min(list.length, insertAfterIdx + 1);
+      list.splice(targetPos, 0, {
+        group: defaultGroup,
+        text: defaultText,
+        isCustom: sectionKey === 'controlPhotos'
+      });
+      renderPhotoDescriptionsUI();
+    }
+
+    function removePhotoDesItem(sectionKey, idx) {
+      if (!photoDesState[sectionKey]) return;
+      photoDesState[sectionKey].splice(idx, 1);
+      renderPhotoDescriptionsUI();
+    }
+
+    function renderPhotoDescriptionsUI() {
+      const container = document.getElementById('photoDescriptionsContainer');
+      if (!container) return;
+
+      const sections = [
+        { key: 'controlPhotos', title: 'Control Photos (Control Photo No. 1–' + afCount + ')', visible: true, isControl: true },
+        { key: 'apBefore', title: 'Affected Premises - Before Test', visible: true },
+        { key: 'ewBefore', title: 'External Wall - Before Test', visible: true },
+        { key: 'spDuring', title: 'Suspected Premises - During Test', visible: true },
+        { key: 'apAfter', title: 'Affected Premises - After Test', visible: true },
+        { key: 'ewAfter', title: 'External Wall - After Test', visible: true },
+        { key: 'apAddMon', title: 'Affected Premises - Additional Monitoring', visible: includeAddRM },
+        { key: 'ewAddMon', title: 'External Wall - Additional Monitoring', visible: includeAddRM }
+      ];
+
+      let runningPhotoNo = 1;
+
+      container.innerHTML = sections
+        .filter(sec => sec.visible)
+        .map(sec => {
+          const items = photoDesState[sec.key] || [];
+          const presets = PHOTO_DES_PRESETS[sec.key] || [];
+
+          const rowsHtml = items.map((item, idx) => {
+            const photoNumber = runningPhotoNo++;
+            const matchesPreset = presets.includes(item.text);
+            const showCustomInput = item.isCustom || (!matchesPreset && item.text !== '');
+
+            const optionsHtml = presets.map(p =>
+              `<option value="${escapeHtml(p)}" ${!showCustomInput && item.text === p ? 'selected' : ''}>${escapeHtml(p)}</option>`
+            ).join('') + `<option value="__custom__" ${showCustomInput ? 'selected' : ''}>Custom text...</option>`;
+
+            return `
+              <div class="space-y-1">
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-white p-2 rounded-lg border ${sec.isControl ? 'border-amber-200/90' : 'border-sage-200/90'} shadow-2xs">
+                  <span class="w-12 shrink-0 text-[11px] font-mono font-bold ${sec.isControl ? 'text-amber-800' : 'text-sage-700'} text-right">No. ${photoNumber}</span>
+                  <span class="hidden md:inline-block w-32 shrink-0 truncate text-[11px] font-medium ${sec.isControl ? 'text-amber-900 bg-amber-100/80' : 'text-sage-700 bg-sage-100'} px-2 py-1 rounded-md" title="${escapeHtml(item.group)}">${escapeHtml(item.group)}</span>
+                  <div class="flex-1 min-w-[200px] flex flex-col sm:flex-row gap-1.5">
+                    ${sec.isControl ? `
+                      <input type="text" value="${escapeHtml(item.text)}" oninput="updatePhotoDesItem('${sec.key}', ${idx}, this.value)" placeholder="Control Photo No. ${photoNumber}" class="flex-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                    ` : `
+                      <select onchange="selectPhotoDesPreset('${sec.key}', ${idx}, this.value)" class="flex-1 rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs text-sage-900 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                        ${optionsHtml}
+                      </select>
+                      ${showCustomInput ? `
+                        <input type="text" value="${escapeHtml(item.text)}" oninput="updatePhotoDesItem('${sec.key}', ${idx}, this.value)" placeholder="Enter custom description..." class="flex-1 rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                      ` : ''}
+                    `}
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0 ml-auto">
+                    <button type="button" onclick="movePhotoDesItem('${sec.key}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="px-1.5 py-1 rounded border border-sage-200 text-[11px] font-bold text-sage-700 hover:bg-sage-100 disabled:opacity-30 disabled:pointer-events-none transition">↑</button>
+                    <button type="button" onclick="movePhotoDesItem('${sec.key}', ${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} title="Move Down" class="px-1.5 py-1 rounded border border-sage-200 text-[11px] font-bold text-sage-700 hover:bg-sage-100 disabled:opacity-30 disabled:pointer-events-none transition">↓</button>
+                    <button type="button" onclick="insertPhotoDesItem('${sec.key}', ${idx})" title="Insert item below" class="px-2 py-1 rounded border border-sage-300 bg-sage-50 text-[11px] font-semibold text-sage-800 hover:bg-sage-100 transition">+ Insert</button>
+                    <button type="button" onclick="removePhotoDesItem('${sec.key}', ${idx})" title="Remove item" class="px-1.5 py-1 rounded border border-rose-200 bg-rose-50 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition">×</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const startNo = runningPhotoNo - items.length;
+          const endNo = runningPhotoNo - 1;
+          const badgeText = items.length > 0
+            ? (sec.isControl ? `Photo No. ${startNo}–${endNo} (Control Photos)` : `Starts at No. ${startNo} (${items.length} <Des>)`)
+            : '0 items';
+
+          return `
+            <div class="p-3.5 rounded-xl border ${sec.isControl ? 'border-amber-200 bg-amber-50/40' : 'border-sage-200 bg-sage-50/70'} space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-xs font-bold text-sage-900">${escapeHtml(sec.title)}</h4>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-medium ${sec.isControl ? 'text-amber-800' : 'text-sage-600'}">${escapeHtml(badgeText)}</span>
+                  <button type="button" onclick="insertPhotoDesItem('${sec.key}', ${items.length - 1})" class="px-2.5 py-1 rounded-lg ${sec.isControl ? 'bg-amber-700 hover:bg-amber-800' : 'bg-sage-700 hover:bg-sage-800'} text-white text-[11px] font-semibold transition">
+                    ${sec.isControl ? '+ Add Photo Before No. ' + runningPhotoNo : '+ Add Item'}
+                  </button>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                ${rowsHtml || `<p class="text-xs text-sage-500 italic py-1">No items. Click "+ Add" above to insert one.</p>`}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function getOrderedPhotoDescriptionsForDocx() {
+      const ordered = [];
+      const orderKeys = ['apBefore', 'ewBefore', 'spDuring', 'apAfter', 'ewAfter'];
+      if (includeAddRM) {
+        orderKeys.push('apAddMon', 'ewAddMon');
+      }
+      orderKeys.forEach(k => {
+        (photoDesState[k] || []).forEach(item => {
+          ordered.push(item.text || '');
+        });
+      });
+      return ordered;
+    }
+
+    /**
+     * Returns the full ordered list of Photo Numbers (1, 2, 3, ...) matching Tab 2's sequence:
+     * Control Photos -> Affected Premises Before -> External Wall Before -> Suspected Premises During ->
+     * Affected Premises After -> External Wall After -> Additional Monitoring (if enabled).
+     */
+    function getOrderedPhotoNumbersForDocx() {
+      const sectionOrder = ['controlPhotos', 'apBefore', 'ewBefore', 'spDuring', 'apAfter', 'ewAfter'];
+      if (includeAddRM) {
+        sectionOrder.push('apAddMon', 'ewAddMon');
+      }
+      const numbers = [];
+      let counter = 1;
+      sectionOrder.forEach(secKey => {
+        const items = photoDesState[secKey] || [];
+        items.forEach(() => {
+          numbers.push(String(counter++));
+        });
+      });
+      return numbers;
+    }
+
+    /**
+     * Automatically adds or deletes photo table slots (<PN> / <Des> pairs) in Word XML
+     * so each photo section has the exact number of entries required by the active AF and PTA counts.
+     */
+    function syncPhotoTableSlotsInDocxXml(docXml) {
+      try {
+        return transformDocxXmlSafely(docXml, (xmlDoc) => {
+          const body = xmlDoc.getElementsByTagName('w:body')[0];
+          if (!body) return;
+
+          const pnTagRegex = /(?:<|«)\s*PN\s*(?:>|»)/i;
+          const slotTagRegex = /(?:<|«)\s*(?:PN|Des)\s*(?:>|»)/i;
+
+          const sectionTables = {
+            controlPhotos: [],
+            apBefore: [],
+            ewBefore: [],
+            spDuring: [],
+            apAfter: [],
+            ewAfter: [],
+            apAddMon: [],
+            ewAddMon: []
+          };
+
+          let currentSection = '';
+          Array.from(body.childNodes).forEach(node => {
+            if (node.nodeName === 'w:p') {
+              const heading = (node.textContent || '').replace(/\s+/g, ' ').trim();
+              if (/Control\s*Photo/i.test(heading) && !pnTagRegex.test(heading)) currentSection = 'controlPhotos';
+              else if (/Affected Premises\s*-\s*Before Test/i.test(heading)) currentSection = 'apBefore';
+              else if (/External Wall\s*-\s*Before Test/i.test(heading)) currentSection = 'ewBefore';
+              else if (/Suspected Premises\s*-\s*During Test/i.test(heading)) currentSection = 'spDuring';
+              else if (/Affected Premises\s*-\s*After Test/i.test(heading)) currentSection = 'apAfter';
+              else if (/External Wall\s*-\s*After Test/i.test(heading)) currentSection = 'ewAfter';
+              else if (/Affected Premises\s*-\s*Additional Monitoring/i.test(heading)) currentSection = 'apAddMon';
+              else if (/External Wall\s*-\s*Additional Monitoring/i.test(heading)) currentSection = 'ewAddMon';
+            } else if (node.nodeName === 'w:tbl' && currentSection && sectionTables[currentSection]) {
+              const tblText = node.textContent || '';
+              if (slotTagRegex.test(tblText)) {
+                sectionTables[currentSection].push(node);
+              }
+            }
+          });
+
+          const clearCellContentPreserveProps = (tc) => {
+            if (!tc) return;
+            const paragraphs = Array.from(tc.getElementsByTagName('w:p'));
+            paragraphs.forEach((p, pIdx) => {
+              if (pIdx > 0 && p.parentNode === tc) {
+                tc.removeChild(p);
+                return;
+              }
+              Array.from(p.childNodes).forEach(ch => {
+                if (ch.nodeName !== 'w:pPr') {
+                  p.removeChild(ch);
+                }
+              });
+            });
+          };
+
+          Object.entries(sectionTables).forEach(([secKey, tables]) => {
+            if (!tables || tables.length === 0) return;
+            const isSectionVisible = (secKey !== 'apAddMon' && secKey !== 'ewAddMon') || includeAddRM;
+            const targetCount = isSectionVisible ? (photoDesState[secKey] || []).length : 0;
+
+            if (targetCount === 0) {
+              tables.forEach(tbl => {
+                if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
+              });
+              return;
+            }
+
+            const primaryTbl = tables[0];
+            for (let t = 1; t < tables.length; t++) {
+              if (tables[t].parentNode) tables[t].parentNode.removeChild(tables[t]);
+            }
+
+            const allRows = Array.from(primaryTbl.getElementsByTagName('w:tr'));
+            if (allRows.length === 0) return;
+
+            const sampleSlotRow = allRows.find(tr => slotTagRegex.test(tr.textContent || ''));
+            if (!sampleSlotRow) return;
+
+            const sampleCells = Array.from(sampleSlotRow.getElementsByTagName('w:tc'));
+            const slotCellIndices = [];
+            sampleCells.forEach((tc, cIdx) => {
+              if (slotTagRegex.test(tc.textContent || '')) {
+                slotCellIndices.push(cIdx);
+              }
+            });
+
+            const rowBlocks = [];
+            let i = 0;
+            while (i < allRows.length) {
+              const curRow = allRows[i];
+              const curHasSlot = slotTagRegex.test(curRow.textContent || '');
+              const nextRow = allRows[i + 1];
+              const nextHasSlot = nextRow ? slotTagRegex.test(nextRow.textContent || '') : false;
+
+              if (!curHasSlot && nextRow && nextHasSlot) {
+                rowBlocks.push({ imageRow: curRow, captionRow: nextRow });
+                i += 2;
+              } else if (curHasSlot && nextRow && !nextHasSlot && (nextRow.textContent || '').trim() === '') {
+                rowBlocks.push({ imageRow: nextRow, captionRow: curRow });
+                i += 2;
+              } else if (curHasSlot) {
+                rowBlocks.push({ imageRow: null, captionRow: curRow });
+                i += 1;
+              } else {
+                i += 1;
+              }
+            }
+
+            if (rowBlocks.length === 0) return;
+
+            const slotsPerBlock = Math.max(1, slotCellIndices.length);
+            const requiredBlocks = Math.ceil(targetCount / slotsPerBlock);
+            const templateBlock = rowBlocks[rowBlocks.length - 1];
+
+            while (rowBlocks.length < requiredBlocks) {
+              const newImageRow = templateBlock.imageRow ? templateBlock.imageRow.cloneNode(true) : null;
+              const newCaptionRow = templateBlock.captionRow.cloneNode(true);
+              if (newImageRow) primaryTbl.appendChild(newImageRow);
+              primaryTbl.appendChild(newCaptionRow);
+              rowBlocks.push({ imageRow: newImageRow, captionRow: newCaptionRow });
+            }
+
+            while (rowBlocks.length > requiredBlocks) {
+              const extraBlock = rowBlocks.pop();
+              if (extraBlock.imageRow && extraBlock.imageRow.parentNode === primaryTbl) {
+                primaryTbl.removeChild(extraBlock.imageRow);
+              }
+              if (extraBlock.captionRow && extraBlock.captionRow.parentNode === primaryTbl) {
+                primaryTbl.removeChild(extraBlock.captionRow);
+              }
+            }
+
+            const remainder = targetCount % slotsPerBlock;
+            if (remainder > 0 && slotsPerBlock > 1) {
+              const lastBlock = rowBlocks[rowBlocks.length - 1];
+              const capCells = Array.from(lastBlock.captionRow.getElementsByTagName('w:tc'));
+              const imgCells = lastBlock.imageRow ? Array.from(lastBlock.imageRow.getElementsByTagName('w:tc')) : [];
+
+              for (let s = remainder; s < slotsPerBlock; s++) {
+                const cellIdx = slotCellIndices[s];
+                if (capCells[cellIdx]) clearCellContentPreserveProps(capCells[cellIdx]);
+                if (imgCells[cellIdx]) clearCellContentPreserveProps(imgCells[cellIdx]);
+              }
+            }
+          });
+        });
+      } catch (e) {
+        console.warn('syncPhotoTableSlotsInDocxXml warning:', e);
+        return docXml;
+      }
+    }
+
     // =========================================================================
     // 4. DATE NORMALIZATION, PAYLOAD & LIVE PREVIEW
     // =========================================================================
-    const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-    function formatDayMonthYear(dd, mm, yyyy) {
-      const dayNum = parseInt(dd, 10);
-      const monthIdx = parseInt(mm, 10) - 1;
-      if (isNaN(dayNum) || monthIdx < 0 || monthIdx > 11 || !yyyy) {
-        return `${dd}/${mm}/${yyyy}`;
-      }
-      return `${dayNum} ${SHORT_MONTHS[monthIdx]} ${yyyy}`;
-    }
-
-    function normalizeDateValue(rawVal) {
+    function formatReportDate(rawVal) {
       if (!rawVal) return '';
       const trimmed = String(rawVal).trim();
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
         const [yyyy, mm, dd] = trimmed.split('-');
-        return formatDayMonthYear(dd, mm, yyyy);
+        const mIdx = parseInt(mm, 10) - 1;
+        return `${parseInt(dd, 10)} ${months[mIdx] || mm} ${yyyy}`;
       }
       if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(trimmed)) {
         const [dd, mm, yyyy] = trimmed.split('/');
-        return formatDayMonthYear(dd, mm, yyyy);
-      }
-      if (/^\d{8}$/.test(trimmed)) {
-        const dd = trimmed.slice(0, 2);
-        const mm = trimmed.slice(2, 4);
-        const yyyy = trimmed.slice(4, 8);
-        return formatDayMonthYear(dd, mm, yyyy);
+        const mIdx = parseInt(mm, 10) - 1;
+        return `${parseInt(dd, 10)} ${months[mIdx] || mm} ${yyyy}`;
       }
       return trimmed;
     }
@@ -2074,94 +2705,29 @@
         const [dd, mm, yyyy] = trimmed.split('/');
         return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
       }
-      const namedMatch = trimmed.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
-      if (namedMatch) {
-        const dd = namedMatch[1].padStart(2, '0');
-        const monthIdx = SHORT_MONTHS.findIndex(m => m.toLowerCase() === namedMatch[2].toLowerCase());
-        const yyyy = namedMatch[3];
-        if (monthIdx >= 0) {
-          return `${yyyy}-${String(monthIdx + 1).padStart(2, '0')}-${dd}`;
-        }
-      }
-      if (/^\d{8}$/.test(trimmed)) {
-        const dd = trimmed.slice(0, 2);
-        const mm = trimmed.slice(2, 4);
-        const yyyy = trimmed.slice(4, 8);
-        return `${yyyy}-${mm}-${dd}`;
-      }
       return '';
     }
 
     function buildTagPayload() {
       const payload = {
-        Contract_No: currentContractCode,
-        Agreement_No: currentContractCode
+        Contract_No: currentContractCode
       };
 
-      const dateTags = new Set(['Check_Date', 'MC_1st_Date', 'M_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date']);
+      const dateTags = new Set(['Check_Date', 'MC_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date', 'Cease_Date']);
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
         if (!tag) return;
-
-        const isAddRMTag =
-          tag === 'ARM_Date' ||
-          tag === 'ARM_Time' ||
-          tag === 'MC_ARM_time' ||
-          tag === 'ARM_MC_Time' ||
-          tag.startsWith('ARM_MC_Time_AF') ||
-          /^ARM_AF\d+_Time$/.test(tag);
-
-        const afMatch = tag.match(/^(?:AF|MC_Time_AF|MC_1st_AF|RM_AF|ARM_AF|ARM_MC_Time_AF)(\d+)(?:_Time)?$/);
-        const isInactiveAF = afMatch && parseInt(afMatch[1], 10) > afCount;
-
-        if ((isAddRMTag && !includeAddRM) || isInactiveAF) {
-          payload[tag] = '';
-          return;
-        }
-
         let val = el.value || '';
         if (dateTags.has(tag)) {
-          val = normalizeDateValue(val);
+          val = formatReportDate(val);
         }
         payload[tag] = val;
       });
 
-      // Exact variable aliases matching all requested template tags
-      payload.TO_No = payload.TO || '';
-      payload.Assignment_No = payload.Case_No || '';
-      payload.Contract_No = currentContractCode;
-      payload.Agreement_No = currentContractCode;
-      payload.M_1st_Date = payload.MC_1st_Date || '';
-      payload.M_1st_Time = payload.MC_1st_Time || '';
-      payload.MC_1st_time = payload.MC_1st_Time || '';
-
-      // Per-AF 1st MC Time, RM MC Time & Add RM MC Time aliases (<MC_1st_AF1_Time>, <RM_AF1_Time>, <ARM_AF1_Time>, etc.)
-      for (let i = 1; i <= 4; i++) {
-        if (i <= afCount) {
-          const armAfVal = includeAddRM ? (payload[`ARM_MC_Time_AF${i}`] || '') : '';
-          payload[`MC_1st_AF${i}_Time`] = payload[`MC_Time_AF${i}`] || '';
-          payload[`RM_AF${i}_Time`] = currentReportType === 'Dry Case' ? '' : (payload[`RM_AF${i}_Time`] || '');
-          payload[`ARM_MC_Time_AF${i}`] = armAfVal;
-          payload[`ARM_AF${i}_Time`] = armAfVal;
-        } else {
-          payload[`MC_Time_AF${i}`] = '';
-          payload[`MC_1st_AF${i}_Time`] = '';
-          payload[`RM_AF${i}_Time`] = '';
-          payload[`ARM_MC_Time_AF${i}`] = '';
-          payload[`ARM_AF${i}_Time`] = '';
-        }
-      }
-
-      if (currentReportType === 'Dry Case') {
-        payload.PT_Date = '';
-        payload.PT_Time = '';
-        payload.RM_Date = '';
-        payload.RM_Time = '';
-        payload.MC_RM_time = '';
-        payload.PTA1 = '';
-        payload.PTA2 = '';
-        payload.PTA = '';
-      }
+      const caseVal = payload.Case_No || '';
+      payload.Assignment_No = caseVal;
+      const toVal = payload.TO || '';
+      payload.TO_No = toVal;
 
       if (!includeAddRM) {
         payload.ARM_Date = '';
@@ -2170,36 +2736,59 @@
         payload.ARM_MC_Time = '';
       }
 
-      if (payload.CP_Contact !== undefined) {
-        payload.CP_Name = payload.CP_Contact;
-        payload.CP_Tel = '';
-      }
-      if (payload.UCP_Contact !== undefined) {
-        payload.UCP_Name = payload.UCP_Contact;
-        payload.UCP_Tel = '';
+      if (currentReportType !== 'Negative and Cease') {
+        payload.Cease_Date = '';
+      } else if (!payload.Cease_Date) {
+        const source = document.getElementById('ceaseDateSourceSelect')?.value || 'RM';
+        payload.Cease_Date = source === 'ARM' ? (payload.ARM_Date || '') : (payload.RM_Date || '');
       }
 
-      for (let i = 5; i <= 10; i++) {
-        if (i <= afCount) {
-          const rec = extraAFRecords[i - 5];
-          const mcTimeVal = typeof rec === 'object' && rec ? (rec.mcTime || '') : '';
-          const rmMcVal = currentReportType !== 'Dry Case' && typeof rec === 'object' && rec ? (rec.rmMcTime || '') : '';
-          const armMcVal = includeAddRM && typeof rec === 'object' && rec ? (rec.armMcTime || '') : '';
-          payload[`AF${i}`] = typeof rec === 'string' ? rec : (rec && rec.location ? rec.location : '');
-          payload[`MC_Time_AF${i}`] = mcTimeVal;
-          payload[`MC_1st_AF${i}_Time`] = mcTimeVal;
-          payload[`RM_AF${i}_Time`] = rmMcVal;
-          payload[`ARM_MC_Time_AF${i}`] = armMcVal;
-          payload[`ARM_AF${i}_Time`] = armMcVal;
+      for (let i = 1; i <= Math.max(4, afCount); i++) {
+        const active = i <= afCount;
+        let afLoc = '';
+        let mc1st = '';
+        let rmMc = '';
+        let armMc = '';
+
+        if (i <= 4) {
+          afLoc = active ? (document.querySelector(`[data-tag="AF${i}"]`)?.value || '') : '';
+          mc1st = active ? (document.querySelector(`[data-tag="MC_Time_AF${i}"]`)?.value || '') : '';
+          rmMc = active ? (document.querySelector(`[data-tag="RM_AF${i}_Time"]`)?.value || '') : '';
+          armMc = (active && includeAddRM) ? (document.querySelector(`[data-tag="ARM_MC_Time_AF${i}"]`)?.value || '') : '';
         } else {
-          payload[`AF${i}`] = '';
-          payload[`MC_Time_AF${i}`] = '';
-          payload[`MC_1st_AF${i}_Time`] = '';
-          payload[`RM_AF${i}_Time`] = '';
-          payload[`ARM_MC_Time_AF${i}`] = '';
-          payload[`ARM_AF${i}_Time`] = '';
+          const rec = extraAFRecords[i - 5] || {};
+          afLoc = active ? (rec.location || '') : '';
+          mc1st = active ? (rec.mcTime || '') : '';
+          rmMc = active ? (rec.rmMcTime || '') : '';
+          armMc = (active && includeAddRM) ? (rec.armMcTime || '') : '';
         }
+
+        payload[`AF${i}`] = afLoc;
+        payload[`MC_Time_AF${i}`] = mc1st;
+        payload[`MC_1st_AF${i}_Time`] = mc1st;
+        payload[`RM_AF${i}_Time`] = rmMc;
+        payload[`ARM_MC_Time_AF${i}`] = armMc;
+        payload[`ARM_AF${i}_Time`] = armMc;
       }
+
+      const activePTAs = [];
+      for (let i = 1; i <= Math.max(4, ptaCount); i++) {
+        const active = i <= ptaCount;
+        let ptaVal = '';
+        let pnVal = '';
+        if (i <= 4) {
+          ptaVal = active ? (document.getElementById(`pta${i}Input`)?.value || '') : '';
+          pnVal = active ? (document.getElementById(`pnPta${i}Input`)?.value || '') : '';
+        } else {
+          const rec = extraPTARecords[i - 5] || {};
+          ptaVal = active ? (rec.text || '') : '';
+          pnVal = active ? (rec.pn || '') : '';
+        }
+        payload[`PTA${i}`] = ptaVal;
+        payload[`PN_PTA${i}`] = pnVal;
+        if (active && ptaVal.trim()) activePTAs.push(ptaVal.trim());
+      }
+      payload.PTA = activePTAs.join(', ');
 
       return payload;
     }
@@ -2209,64 +2798,13 @@
       const tbody = document.getElementById('tagPreviewTbody');
       if (!tbody) return;
       const payload = buildTagPayload();
-
-      const primaryVariables = [
-        'TO_No',
-        'Assignment_No',
-        'Contract_No',
-        'JO_Ref',
-        'Attn',
-        'Tel',
-        'Check_Date',
-        'CP_Address',
-        'CP_Usage',
-        'CP_Contact',
-        'UCP_Address',
-        'UCP_Usage',
-        'UCP_Contact',
-        'A',
-        'B',
-        'C1',
-        'C2',
-        'MC_1st_Date',
-        'MC_1st_Time',
-        'PT_Date',
-        'PT_Time',
-        'ARM_Date',
-        'ARM_Time',
-        'RM_Date',
-        'RM_Time',
-        'PTA1',
-        'PTA2',
-        'PTA',
-        'AF1',
-        'AF2',
-        'AF3',
-        'MC_1st_AF1_Time',
-        'MC_1st_AF2_Time',
-        'MC_1st_AF3_Time',
-        'ARM_AF1_Time',
-        'ARM_AF2_Time',
-        'ARM_AF3_Time',
-        'RM_AF1_Time',
-        'RM_AF2_Time',
-        'RM_AF3_Time'
-      ];
-
-      for (let i = 4; i <= afCount; i++) {
-        primaryVariables.push(`AF${i}`, `MC_1st_AF${i}_Time`, `ARM_AF${i}_Time`, `RM_AF${i}_Time`);
-      }
-
-      tbody.innerHTML = primaryVariables.map(key => {
-        const val = payload[key] ?? '';
-        const displayTag = `<${key}>`;
-        return `
-          <tr>
-            <td class="px-3 py-1.5 font-mono font-semibold text-sage-800">${escapeHtml(displayTag)}</td>
-            <td class="px-3 py-1.5 text-sage-900">${val !== '' ? escapeHtml(String(val)) : '<span class="text-sage-400 italic">(empty)</span>'}</td>
-          </tr>
-        `;
-      }).join('');
+      const entries = Object.entries(payload);
+      tbody.innerHTML = entries.map(([key, val]) => `
+        <tr>
+          <td class="px-3 py-1.5 font-mono font-semibold text-sage-800">&lt;${escapeHtml(key)}&gt;</td>
+          <td class="px-3 py-1.5 text-sage-900">${val ? escapeHtml(String(val)) : '<span class="text-sage-400 italic">(empty)</span>'}</td>
+        </tr>
+      `).join('');
     }
 
     function switchTab(tabId) {
@@ -2289,7 +2827,7 @@
     }
 
     // =========================================================================
-    // 5. DOCX TEMPLATE UPLOAD & REPORT GENERATION
+    // 5. DOCX XML HELPERS & REPORT GENERATION
     // =========================================================================
     function handleTemplateUpload(event) {
       const file = event.target.files && event.target.files[0];
@@ -2307,7 +2845,7 @@
             base64
           }));
         } catch (err) {
-          console.warn('Template too large for localStorage persistence; active for this session:', err);
+          console.warn('Template too large for localStorage persistence:', err);
         }
 
         const statusEl = document.getElementById('templateStatusText');
@@ -2330,87 +2868,102 @@
         .replace(/'/g, '&apos;');
     }
 
-    /**
-     * Safely removes specific column indices from a Word table (<w:tbl>) while keeping
-     * <w:tblGrid> (<w:gridCol>) synchronized so Microsoft Word opens the .docx without errors.
-     */
-    function removeTableColumnsSafely(tblEl, colIndicesToRemove) {
-      if (!tblEl || !colIndicesToRemove || colIndicesToRemove.size === 0) return;
-      const rows = Array.from(tblEl.getElementsByTagName('w:tr'));
-      if (rows.length === 0) return;
+    function transformDocxXmlSafely(xmlString, mutatorFn) {
+      const openTagMatch = xmlString.match(/^([\s\S]*?)(<w:(?:document|hdr|ftr)\b[^>]*>)/);
+      const originalOpenTag = openTagMatch ? openTagMatch[2] : null;
 
-      // Ensure every row has a uniform cell count (no horizontal gridSpan merges) before removing columns
-      const firstRowCells = Array.from(rows[0].getElementsByTagName('w:tc'));
-      const expectedCols = firstRowCells.length;
-      if (expectedCols <= 1) return;
-
-      for (const tr of rows) {
-        const cells = Array.from(tr.getElementsByTagName('w:tc'));
-        if (cells.length !== expectedCols) return;
-        for (const tc of cells) {
-          if (tc.getElementsByTagName('w:gridSpan').length > 0) return;
-        }
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlString, 'application/xml');
+      if (xmlDoc.getElementsByTagName('parsererror').length > 0) {
+        return xmlString;
       }
 
-      const sortedCols = Array.from(colIndicesToRemove).sort((a, b) => b - a);
-      const tblGrid = tblEl.getElementsByTagName('w:tblGrid')[0];
+      mutatorFn(xmlDoc);
+
+      let serialized = new XMLSerializer().serializeToString(xmlDoc);
+      if (originalOpenTag) {
+        serialized = serialized.replace(/<w:(?:document|hdr|ftr)\b[^>]*>/, originalOpenTag);
+      }
+      return serialized;
+    }
+
+    function removeTableColumnsSafely(tbl, colIndicesToRemove) {
+      if (!tbl || !colIndicesToRemove || colIndicesToRemove.length === 0) return;
+      const removeSet = new Set(colIndicesToRemove);
+
+      const tblGrid = tbl.getElementsByTagName('w:tblGrid')[0];
       if (tblGrid) {
         const gridCols = Array.from(tblGrid.getElementsByTagName('w:gridCol'));
-        sortedCols.forEach(idx => {
-          if (gridCols[idx] && gridCols[idx].parentNode === tblGrid) {
-            tblGrid.removeChild(gridCols[idx]);
+        gridCols.forEach((gc, idx) => {
+          if (removeSet.has(idx) && gc.parentNode === tblGrid) {
+            tblGrid.removeChild(gc);
           }
         });
       }
 
+      const rows = Array.from(tbl.getElementsByTagName('w:tr'));
       rows.forEach(tr => {
-        const cells = Array.from(tr.getElementsByTagName('w:tc'));
-        sortedCols.forEach(idx => {
-          if (cells[idx] && cells[idx].parentNode === tr) {
-            tr.removeChild(cells[idx]);
+        const cells = Array.from(tr.childNodes).filter(n => n.nodeName === 'w:tc');
+        let gridCursor = 0;
+        cells.forEach(tc => {
+          const tcPr = tc.getElementsByTagName('w:tcPr')[0];
+          const gridSpanEl = tcPr ? tcPr.getElementsByTagName('w:gridSpan')[0] : null;
+          const span = gridSpanEl ? Math.max(1, parseInt(gridSpanEl.getAttribute('w:val') || '1', 10)) : 1;
+
+          let removedInSpan = 0;
+          for (let offset = 0; offset < span; offset++) {
+            if (removeSet.has(gridCursor + offset)) removedInSpan++;
           }
+
+          if (removedInSpan >= span) {
+            if (tc.parentNode === tr) tr.removeChild(tc);
+          } else if (removedInSpan > 0 && gridSpanEl) {
+            const newSpan = span - removedInSpan;
+            if (newSpan <= 1) {
+              tcPr.removeChild(gridSpanEl);
+            } else {
+              gridSpanEl.setAttribute('w:val', String(newSpan));
+            }
+          }
+          gridCursor += span;
         });
       });
     }
 
-    /**
-     * When Add RM is not selected, removes:
-     * 1) Columns containing <ARM_Date> (with <w:tblGrid> kept in sync).
-     * 2) Tables containing <ARM_AF1_Time>, <ARM_AF2_Time>, <ARM_AF3_Time> (or <ARM_MC_Time_AF...>).
-     */
     function pruneAddRMElementsInDocxXml(docXml) {
       if (includeAddRM) return docXml;
       try {
         return transformDocxXmlSafely(docXml, (xmlDoc) => {
-          const armAfTimeRegex = /(?:<|«)\s*ARM_(?:MC_Time_)?AF\d+(?:_Time)?\s*(?:>|»)/i;
-          const armDateRegex = /(?:<|«)\s*ARM_Date\s*(?:>|»)/i;
-
           const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
           tables.forEach(tbl => {
-            if (!tbl.parentNode) return;
             const tblText = tbl.textContent || '';
-
-            // 1. Remove any table inserted with <ARM_AF1_Time>, <ARM_AF2_Time>, <ARM_AF3_Time>, etc.
-            if (armAfTimeRegex.test(tblText)) {
-              tbl.parentNode.removeChild(tbl);
+            if (/ARM_(?:AF\d+_Time|MC_Time_AF\d+)/i.test(tblText)) {
+              if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
               return;
             }
 
-            // 2. Remove any column containing <ARM_Date>
-            if (armDateRegex.test(tblText)) {
-              const colsToRemove = new Set();
-              const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-              rows.forEach(tr => {
-                const cells = Array.from(tr.getElementsByTagName('w:tc'));
-                cells.forEach((tc, colIdx) => {
-                  if (armDateRegex.test(tc.textContent || '')) {
-                    colsToRemove.add(colIdx);
-                  }
-                });
+            const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+            const armColIndices = new Set();
+            rows.forEach(tr => {
+              const cells = Array.from(tr.childNodes).filter(n => n.nodeName === 'w:tc');
+              let colIdx = 0;
+              cells.forEach(tc => {
+                const cellTxt = (tc.textContent || '').trim();
+                const tcPr = tc.getElementsByTagName('w:tcPr')[0];
+                const gridSpanEl = tcPr ? tcPr.getElementsByTagName('w:gridSpan')[0] : null;
+                const span = gridSpanEl ? Math.max(1, parseInt(gridSpanEl.getAttribute('w:val') || '1', 10)) : 1;
+                if (
+                  span === 1 &&
+                  (/(?:<|«)\s*ARM_Date\s*(?:>|»)/i.test(cellTxt) || /\bARM\b|Add(?:itional)?\s*RM/i.test(cellTxt))
+                ) {
+                  armColIndices.add(colIdx);
+                }
+                colIdx += span;
               });
-              if (colsToRemove.size > 0) {
-                removeTableColumnsSafely(tbl, colsToRemove);
-              }
+            });
+
+            if (armColIndices.size > 0) {
+              removeTableColumnsSafely(tbl, Array.from(armColIndices));
             }
           });
         });
@@ -2423,142 +2976,29 @@
     function applySectionCheckboxesInDocxXml(docXml) {
       try {
         return transformDocxXmlSafely(docXml, (xmlDoc) => {
-          const W14_NS = 'http://schemas.microsoft.com/office/word/2010/wordml';
-
-          const setBoxStateInContainer = (containerEl, isChecked) => {
-            const sdts = Array.from(containerEl.getElementsByTagName('w:sdt'));
-            sdts.forEach(sdt => {
-              const cb = sdt.getElementsByTagNameNS(W14_NS, 'checkbox')[0] || sdt.getElementsByTagName('w14:checkbox')[0];
-              if (cb) {
-                const checkedEl = cb.getElementsByTagNameNS(W14_NS, 'checked')[0] || cb.getElementsByTagName('w14:checked')[0];
-                if (checkedEl) checkedEl.setAttribute('w14:val', isChecked ? '1' : '0');
-              }
-              const tNodes = Array.from(sdt.getElementsByTagName('w:t'));
-              tNodes.forEach(t => {
-                if (/[☐☑□■]/.test(t.textContent || '')) {
-                  t.textContent = (t.textContent || '').replace(/[☐☑□■]/g, isChecked ? '☑' : '☐');
-                }
-              });
-            });
-
-            const tNodes = Array.from(containerEl.getElementsByTagName('w:t'));
-            tNodes.forEach(t => {
-              let parent = t.parentNode;
-              let inSdt = false;
-              while (parent && parent.nodeType === 1) {
-                if (parent.nodeName === 'w:sdt') { inSdt = true; break; }
-                parent = parent.parentNode;
-              }
-              if (!inSdt && /[☐☑□■]/.test(t.textContent || '')) {
-                t.textContent = (t.textContent || '').replace(/[☐☑□■]/g, isChecked ? '☑' : '☐');
-              }
-            });
-          };
+          const selectedDyes = new Set();
+          getActiveSec31Rows().forEach(r => {
+            if (r.stateRef && r.stateRef.dye) selectedDyes.add(r.stateRef.dye.trim());
+          });
+          if (SEC32_STATE.hasLabReport && SEC32_STATE.hasColour) {
+            SEC32_STATE.selectedColours.forEach(c => selectedDyes.add(c.trim()));
+          }
+          if (selectedDyes.size === 0) return;
 
           const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
-          let activeAfIndex = 1;
+          paragraphs.forEach(p => {
+            const pText = p.textContent || '';
+            const matchedDye = Array.from(selectedDyes).find(dye => pText.includes(dye));
+            if (!matchedDye) return;
 
-          // Collect chosen colour dyes from Section 3.1 rows and Section 3.2 selections
-          const chosenDyes = new Set();
-          if (currentReportType !== 'Dry Case') {
-            getActiveSec31Rows().forEach(r => {
-              if (r.stateRef && r.stateRef.dye) {
-                chosenDyes.add(r.stateRef.dye.trim());
+            const tNodes = Array.from(p.getElementsByTagName('w:t'));
+            tNodes.forEach(t => {
+              if ((t.textContent || '').includes('☐')) {
+                t.textContent = t.textContent.replace(/☐/g, '☑');
               }
             });
-            if (SEC32_STATE.hasLabReport && SEC32_STATE.hasColour) {
-              SEC32_STATE.selectedColours.forEach(c => {
-                if (c) chosenDyes.add(c.trim());
-              });
-            }
-          }
-
-          const matchesDyeLabel = (containerText, dyeCode) => {
-            const cleanCode = dyeCode.replace(/\*/g, '').trim();
-            if (!cleanCode) return false;
-            const escaped = cleanCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const regex = new RegExp(`(?:^|[^A-Za-z0-9])${escaped}\\*?(?:$|[^A-Za-z0-9])`, 'i');
-            return regex.test(containerText);
-          };
-
-          paragraphs.forEach(p => {
-            const text = p.textContent || '';
-            const afMatch = text.match(/(?:«|<)\s*AF(\d+)\s*(?:»|>)/i);
-            if (afMatch) {
-              activeAfIndex = parseInt(afMatch[1], 10);
-            }
-
-            const meta = afMeta[activeAfIndex] || { severity: '<35', symptom: 'no_dripping' };
-
-            if (text.includes('MC < 35%') || text.includes('MC > 80%') || text.includes('35%')) {
-              const cells = Array.from(p.parentNode?.nodeName === 'w:tc' ? p.parentNode.parentNode.getElementsByTagName('w:tc') : []);
-              if (cells.length > 1) {
-                cells.forEach(tc => {
-                  const cTxt = tc.textContent || '';
-                  if (cTxt.includes('< 35%') || cTxt.includes('<35%')) {
-                    setBoxStateInContainer(tc, meta.severity === '<35');
-                  } else if (cTxt.includes('80%') && (cTxt.includes('35%') || cTxt.includes('≤') || cTxt.includes('<='))) {
-                    setBoxStateInContainer(tc, meta.severity === '35-80');
-                  } else if (cTxt.includes('> 80%') || cTxt.includes('>80%')) {
-                    setBoxStateInContainer(tc, meta.severity === '>80');
-                  }
-                });
-              }
-            }
-
-            if (text.includes('dripping') || text.includes('droplet')) {
-              const cells = Array.from(p.parentNode?.nodeName === 'w:tc' ? p.parentNode.parentNode.getElementsByTagName('w:tc') : []);
-              if (cells.length > 1) {
-                cells.forEach(tc => {
-                  const cTxt = (tc.textContent || '').toLowerCase();
-                  if (cTxt.includes('no dripping')) {
-                    setBoxStateInContainer(tc, meta.symptom === 'no_dripping');
-                  } else if (cTxt.includes('water dripping')) {
-                    setBoxStateInContainer(tc, meta.symptom === 'dripping');
-                  } else if (cTxt.includes('water droplet')) {
-                    setBoxStateInContainer(tc, meta.symptom === 'droplet');
-                  }
-                });
-              }
-            }
-
-            // Tick colour dye checkboxes in Word tables/paragraphs matching chosen dyes
-            if (/[☐☑□■]/.test(text) || p.getElementsByTagName('w:sdt').length > 0) {
-              const matchedKnownDyes = DYE_OPTIONS.filter(d => matchesDyeLabel(text, d));
-              if (matchedKnownDyes.length > 0) {
-                const parentTc = p.parentNode?.nodeName === 'w:tc' ? p.parentNode : null;
-                if (parentTc && matchedKnownDyes.length === 1) {
-                  const isChosen = Array.from(chosenDyes).some(cd => matchesDyeLabel(text, cd));
-                  setBoxStateInContainer(parentTc, isChosen);
-                } else {
-                  // Handle multiple dyes inside a single paragraph/line
-                  const tokens = text.split(/([☐☑□■])/);
-                  let currentBoxState = null;
-                  const stateQueue = [];
-                  for (let i = 0; i < tokens.length; i++) {
-                    if (/[☐☑□■]/.test(tokens[i])) {
-                      const labelAfter = tokens[i + 1] || '';
-                      const isChosen = Array.from(chosenDyes).some(cd => matchesDyeLabel(labelAfter, cd));
-                      stateQueue.push(isChosen);
-                    }
-                  }
-                  if (stateQueue.length > 0) {
-                    let qIdx = 0;
-                    const tNodes = Array.from(p.getElementsByTagName('w:t'));
-                    tNodes.forEach(t => {
-                      const str = t.textContent || '';
-                      if (/[☐☑□■]/.test(str)) {
-                        t.textContent = str.replace(/[☐☑□■]/g, () => {
-                          const flag = stateQueue[qIdx] !== undefined ? stateQueue[qIdx] : false;
-                          qIdx++;
-                          return flag ? '☑' : '☐';
-                        });
-                      }
-                    });
-                  }
-                }
-              }
-            }
+            const checkedEls = Array.from(p.getElementsByTagName('w14:checked'));
+            checkedEls.forEach(el => el.setAttribute('w14:val', '1'));
           });
         });
       } catch (e) {
@@ -2567,57 +3007,58 @@
       }
     }
 
-    function replaceMergeTagsAcrossXml(xmlStr, payload) {
-      try {
-        return transformDocxXmlSafely(xmlStr, (xmlDoc) => {
-          const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
-          paragraphs.forEach(p => {
-            const tNodes = Array.from(p.getElementsByTagName('w:t')).filter(t => {
-              let parent = t.parentNode;
-              while (parent && parent !== p) {
-                if (parent.nodeName === 'w:p') return false;
-                parent = parent.parentNode;
-              }
-              return true;
-            });
-            if (tNodes.length === 0) return;
-            const fullText = tNodes.map(t => t.textContent || '').join('');
-            if (!fullText.includes('«') && !fullText.includes('<')) return;
+    function replaceMergeTagsAcrossXml(xmlString, payload) {
+      const pnQueue = getOrderedPhotoNumbersForDocx();
+      const desQueue = getOrderedPhotoDescriptionsForDocx();
+      let pnIdx = 0;
+      let desIdx = 0;
 
-            let replacedText = fullText;
-            Object.entries(payload).forEach(([key, val]) => {
-              const strVal = String(val ?? '');
-              const guillemetRegex = new RegExp(`«\\s*${key}\\s*»`, 'gi');
-              const angleRegex = new RegExp(`<\\s*${key}\\s*>`, 'gi');
-              replacedText = replacedText.replace(guillemetRegex, strVal).replace(angleRegex, strVal);
-            });
-            // Handle unclosed <Assignment_No typo if present in template
-            replacedText = replacedText.replace(/<\s*Assignment_No(?![>\w])/gi, String(payload.Assignment_No ?? ''));
-
-            if (replacedText !== fullText) {
-              tNodes[0].textContent = replacedText;
-              if (/^\s|\s$/.test(replacedText)) {
-                tNodes[0].setAttribute('xml:space', 'preserve');
-              }
-              for (let i = 1; i < tNodes.length; i++) {
-                tNodes[i].textContent = '';
-              }
+      return transformDocxXmlSafely(xmlString, (xmlDoc) => {
+        const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
+        paragraphs.forEach(p => {
+          const tNodes = Array.from(p.getElementsByTagName('w:t')).filter(t => {
+            let cur = t.parentNode;
+            while (cur && cur !== p) {
+              if (cur.nodeName === 'w:p') return false;
+              cur = cur.parentNode;
             }
+            return true;
           });
-        });
-      } catch (e) {
-        console.warn('XML DOM tag replacement fallback:', e);
-      }
+          if (tNodes.length === 0) return;
 
-      let updated = xmlStr;
-      Object.entries(payload).forEach(([key, val]) => {
-        const safeVal = escapeXml(val);
-        const guillemetRegex = new RegExp(`«\\s*${key}\\s*»`, 'gi');
-        const angleRegex = new RegExp(`&lt;\\s*${key}\\s*&gt;`, 'gi');
-        updated = updated.replace(guillemetRegex, safeVal).replace(angleRegex, safeVal);
+          const combined = tNodes.map(t => t.textContent || '').join('');
+          if (!combined.includes('<') && !combined.includes('«')) return;
+
+          let replaced = combined;
+
+          replaced = replaced.replace(/(?:<|«)\s*PN\s*(?:>|»)/gi, () => {
+            const val = pnIdx < pnQueue.length ? pnQueue[pnIdx++] : '';
+            return val;
+          });
+
+          replaced = replaced.replace(/(?:<|«)\s*Des\s*(?:>|»)/gi, () => {
+            const val = desIdx < desQueue.length ? desQueue[desIdx++] : '';
+            return val;
+          });
+
+          Object.entries(payload).forEach(([key, val]) => {
+            const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(?:<|«)\\s*${escapedKey}\\s*(?:>|»)`, 'gi');
+            replaced = replaced.replace(regex, () => String(val ?? ''));
+          });
+          replaced = replaced.replace(/<Assignment_No(?![>\w])/gi, () => String(payload.Assignment_No ?? ''));
+
+          if (replaced !== combined) {
+            tNodes[0].textContent = replaced;
+            if (/^\s|\s$/.test(replaced)) {
+              tNodes[0].setAttribute('xml:space', 'preserve');
+            }
+            for (let i = 1; i < tNodes.length; i++) {
+              tNodes[i].textContent = '';
+            }
+          }
+        });
       });
-      updated = updated.replace(/&lt;\s*Assignment_No(?!(?:&gt;|\w))/gi, escapeXml(payload.Assignment_No ?? ''));
-      return updated;
     }
 
     function generateDocxReport() {
@@ -2631,8 +3072,8 @@
         const zip = new PizZip(buffer);
         const payload = buildTagPayload();
 
-        const xmlTargets = Object.keys(zip.files).filter(
-          name => /^word\/(document|header\d*|footer\d*)\.xml$/.test(name)
+        const xmlTargets = Object.keys(zip.files).filter(name =>
+          name === 'word/document.xml' || /^word\/(?:header|footer)\d*\.xml$/.test(name)
         );
 
         xmlTargets.forEach(fileName => {
@@ -2641,6 +3082,7 @@
           let xml = fileObj.asText();
           if (fileName === 'word/document.xml') {
             xml = pruneAddRMElementsInDocxXml(xml);
+            xml = syncPhotoTableSlotsInDocxXml(xml);
             xml = applySectionCheckboxesInDocxXml(xml);
           }
           xml = replaceMergeTagsAcrossXml(xml, payload);
@@ -2652,9 +3094,9 @@
           mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         });
 
-        const safeCaseNo = (payload.Assignment_No || 'Draft').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const safeType = currentReportType.replace(/\s+/g, '_');
-        const filename = `${currentDistrict}_${safeCaseNo}_${safeType}_Report.docx`;
+        const casePart = (payload.Case_No || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const typePart = currentReportType.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const filename = `${currentDistrict}_${casePart}_${typePart}.docx`;
 
         if (typeof saveAs !== 'undefined') {
           saveAs(outBlob, filename);
@@ -2663,16 +3105,14 @@
           const a = document.createElement('a');
           a.href = url;
           a.download = filename;
-          document.body.appendChild(a);
           a.click();
-          document.body.removeChild(a);
           URL.revokeObjectURL(url);
         }
 
-        showToast(`Downloaded "${filename}".`);
+        showToast(`Generated and downloaded "${filename}".`);
       } catch (err) {
         console.error('Error generating .docx report:', err);
-        showToast('Error generating .docx report.', 'error');
+        showToast('Error generating .docx report. Check console for details.', 'error');
       }
     }
 
@@ -2681,33 +3121,37 @@
     // =========================================================================
     function loadSampleData() {
       setDistrict('RYT');
-      setReportType('Dry Case');
+      setReportType('Negative');
 
       const sampleValues = {
         Case_No: 'WO-2026-0891',
         JO_Ref: 'JO/RYT/2026/3319',
         Attn: 'Mr. Ng King Hung',
         Check_Date: getTodayIsoDate(),
-        TO: 'Wong Kam Man',
+        TO: 'TO/RYT/04',
         Tel: '3156 2099',
-        CP_Address: 'Flat B, 9/F, Block 2, Example Court, Kowloon',
+        CP_Address: 'Flat B, 9/F, Block 2, Example Court, Wong Tai Sin, Kowloon',
         CP_Usage: 'Residential Use',
         CP_Contact: 'Mr. Cheung (9123 4567)',
-        UCP_Address: 'Flat B, 10/F, Block 2, Example Court, Kowloon',
+        UCP_Address: 'Flat B, 10/F, Block 2, Example Court, Wong Tai Sin, Kowloon',
         UCP_Usage: 'Residential Use',
         UCP_Contact: 'Ms. Lam (9876 5432)',
-        MC_1st_Date: '2026-02-10',
+        MC_1st_Date: '2026-11-10',
         MC_1st_Time: '10:30',
         MC_Time: '10:45',
-        MC_Time_AF1: '10:45',
-        ARM_MC_Time: '11:15',
-        ARM_MC_Time_AF1: '11:15',
+        PT_Date: '2026-11-24',
+        PT_Time: '11:00',
+        RM_Date: '2026-12-08',
+        RM_Time: '11:30',
+        MC_RM_time: '11:45',
         AF1: 'Bathroom Ceiling',
+        MC_Time_AF1: '10:45',
+        RM_AF1_Time: '11:45',
         A: '1',
         B: '0',
-        C1: '0',
+        C1: '1',
         C2: '0',
-        D: '0'
+        D: '2'
       };
 
       Object.entries(sampleValues).forEach(([tag, val]) => {
@@ -2718,8 +3162,9 @@
       toggleAddRM(false);
       setAFCount(1);
       syncTestQuantitiesFromSec31();
+      rebuildPhotoDescriptions(true);
       updateTagPreviewTable();
-      showToast('Loaded sample RYT Dry Case data.');
+      showToast('Loaded sample investigation data.');
     }
 
     function importDraftJSON(event) {
@@ -2730,26 +3175,22 @@
         try {
           const draft = JSON.parse(e.target.result);
           if (draft.district) setDistrict(draft.district);
-          if (draft.reportType) {
-            setReportType(draft.reportType === 'Cease' ? 'Dry Case' : draft.reportType);
-          }
+          if (draft.reportType) setReportType(draft.reportType);
 
           if (draft.fields) {
-            const dateTags = new Set(['Check_Date', 'MC_1st_Date', 'M_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date']);
+            const dateTags = new Set(['Check_Date', 'MC_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date', 'Cease_Date']);
             Object.entries(draft.fields).forEach(([tag, val]) => {
-              const targetTag = tag === 'M_1st_Date' ? 'MC_1st_Date' : (tag === 'M_1st_Time' ? 'MC_1st_Time' : tag);
-              const el = document.querySelector(`[data-tag="${targetTag}"]`);
+              const el = document.querySelector(`[data-tag="${tag}"]`);
               if (el) {
-                el.value = dateTags.has(targetTag) ? toIsoDateForInput(val) : val;
+                el.value = dateTags.has(tag) ? toIsoDateForInput(val) : val;
               }
             });
           }
-
-          if (typeof draft.afCount === 'number') {
-            extraAFRecords = Array.isArray(draft.extraAFRecords) ? draft.extraAFRecords : [];
-            if (draft.afMeta) Object.assign(afMeta, draft.afMeta);
-            setAFCount(draft.afCount);
+          if (draft.ceaseDateSource) {
+            const ceaseSrcEl = document.getElementById('ceaseDateSourceSelect');
+            if (ceaseSrcEl) ceaseSrcEl.value = draft.ceaseDateSource;
           }
+          syncCeaseDateFromSource();
 
           if (draft.includeAddRM) {
             extraAddRMRecords = Array.isArray(draft.extraAddRMRecords) ? draft.extraAddRMRecords : [];
@@ -2774,30 +3215,23 @@
     }
 
     function resetAllFields() {
-      const cfg = DISTRICT_CONFIG[currentDistrict] || DISTRICT_CONFIG.RYT;
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
-        if (tag === 'Contract_No' || tag === 'Agreement_No') el.value = currentContractCode;
-        else if (tag === 'Attn') el.value = cfg.attn || '';
-        else if (tag === 'Tel') el.value = cfg.tel || '';
-        else if (tag === 'Check_Date') el.value = getTodayIsoDate();
+        if (tag === 'Contract_No') el.value = currentContractCode;
         else if (tag === 'CP_Usage' || tag === 'UCP_Usage') el.value = 'Residential Use';
         else if (tag === 'A') el.value = '1';
         else if (tag === 'B' || tag === 'C1' || tag === 'C2' || tag === 'D') el.value = '0';
         else el.value = '';
       });
-      const sec2MCTimeEl = document.getElementById('sec2MCTimeInput');
-      if (sec2MCTimeEl) sec2MCTimeEl.dataset.autoSynced = 'true';
-      const sec2ArmMCTimeEl = document.getElementById('sec2ARMMCTimeInput');
-      if (sec2ArmMCTimeEl) sec2ArmMCTimeEl.dataset.autoSynced = 'true';
-      const schedArmMCTimeEl = document.querySelector('[data-tag="MC_ARM_time"]');
-      if (schedArmMCTimeEl) schedArmMCTimeEl.dataset.autoSynced = 'true';
-
       const cb = document.getElementById('toggleAddRMCheckbox');
       if (cb) cb.checked = false;
       toggleAddRM(false);
+      const ceaseSrcEl = document.getElementById('ceaseDateSourceSelect');
+      if (ceaseSrcEl) ceaseSrcEl.value = 'RM';
+      syncCeaseDateFromSource();
       setAFCount(1);
       syncTestQuantitiesFromSec31();
+      rebuildPhotoDescriptions(true);
       updateTagPreviewTable();
       showToast('All fields reset.');
     }
@@ -2831,87 +3265,37 @@
     // 7. INITIALIZATION ON WINDOW LOAD
     // =========================================================================
     window.onload = function () {
+      document.querySelectorAll('[data-tag]').forEach(el => {
+        el.addEventListener('input', () => {
+          const tag = el.getAttribute('data-tag');
+          if (tag === 'RM_Date' || tag === 'ARM_Date') {
+            syncCeaseDateFromSource();
+          }
+          refreshScheduleOrdinals();
+          updateTagPreviewTable();
+        });
+        el.addEventListener('change', () => {
+          const tag = el.getAttribute('data-tag');
+          if (tag === 'RM_Date' || tag === 'ARM_Date') {
+            syncCeaseDateFromSource();
+          }
+          refreshScheduleOrdinals();
+          updateTagPreviewTable();
+        });
+      });
+
       const checkDateEl = document.querySelector('[data-tag="Check_Date"]');
       if (checkDateEl && !checkDateEl.value) {
         checkDateEl.value = getTodayIsoDate();
       }
 
-      const sec2MCTimeEl = document.getElementById('sec2MCTimeInput');
-      if (sec2MCTimeEl) {
-        sec2MCTimeEl.addEventListener('input', () => {
-          sec2MCTimeEl.dataset.autoSynced = sec2MCTimeEl.value ? 'false' : 'true';
-        });
-      }
-
-      const sec2ArmMCTimeEl = document.getElementById('sec2ARMMCTimeInput');
-      if (sec2ArmMCTimeEl) {
-        sec2ArmMCTimeEl.addEventListener('input', () => {
-          sec2ArmMCTimeEl.dataset.autoSynced = sec2ArmMCTimeEl.value ? 'false' : 'true';
-        });
-      }
-
-      const schedArmMCTimeEl = document.querySelector('[data-tag="MC_ARM_time"]');
-      if (schedArmMCTimeEl) {
-        schedArmMCTimeEl.addEventListener('input', () => {
-          schedArmMCTimeEl.dataset.autoSynced = schedArmMCTimeEl.value ? 'false' : 'true';
-        });
-      }
-
-      document.querySelectorAll('[data-tag]').forEach(el => {
-        el.addEventListener('input', () => {
-          refreshScheduleOrdinals();
-          updateTagPreviewTable();
-        });
-        el.addEventListener('change', () => {
-          refreshScheduleOrdinals();
-          updateTagPreviewTable();
-        });
-      });
-
-      const dryUrlInput = document.getElementById('urlTemplateDryCase');
-      if (dryUrlInput && !dryUrlInput.value) {
-        dryUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
-      }
-      const negUrlInput = document.getElementById('urlTemplateNegative');
-      if (negUrlInput && !negUrlInput.value) {
-        negUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx';
-      }
-      const negCeaseUrlInput = document.getElementById('urlTemplateNegativeAndCease');
-      if (negCeaseUrlInput && !negCeaseUrlInput.value) {
-        negCeaseUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
-      }
-
-      ['pta1Input', 'pta2Input', 'ptaCombinedInput'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.dataset.autoSynced = 'true';
-          el.addEventListener('input', () => {
-            el.dataset.autoSynced = el.value ? 'false' : 'true';
-          });
-        }
-      });
-
-      for (let i = 1; i <= 4; i++) {
-        const afMcEl = document.querySelector(`[data-tag="MC_Time_AF${i}"]`);
-        if (afMcEl) {
-          afMcEl.addEventListener('input', () => {
-            afMcEl.dataset.autoSynced = afMcEl.value ? 'false' : 'true';
-          });
-        }
-        const afArmEl = document.querySelector(`[data-tag="ARM_MC_Time_AF${i}"]`);
-        if (afArmEl) {
-          afArmEl.addEventListener('input', () => {
-            afArmEl.dataset.autoSynced = afArmEl.value ? 'false' : 'true';
-          });
-        }
-      }
-
       initSec32ColourCheckboxes();
       renderSec31TestRows();
-      syncTestQuantitiesFromSec31();
       setDistrict('RYT');
       setReportType('Dry Case');
       setAFCount(1);
+      setPTACount(3);
+      rebuildPhotoDescriptions(true);
       updatePersistentContextBar();
       updateTagPreviewTable();
     };
