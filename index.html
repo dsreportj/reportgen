@@ -506,8 +506,33 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- AF1 -->
             <div id="afCard-1" class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 1 (&lt;AF1&gt;)</label>
-              <input type="text" data-tag="AF1" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bathroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-xs font-bold text-sage-800">Seepage Location 1 (&lt;AF1&gt;)</label>
+                <span id="afCombinedPreview-1" class="text-[11px] font-semibold text-sage-700 bg-white px-2 py-0.5 rounded border border-sage-200 truncate max-w-[180px]">—</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="space-y-1">
+                  <select id="afPartASelect-1" onchange="onAFComboChange(1)" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900">
+                    <option value="">— Part A —</option>
+                    <option value="Ceiling of ">Ceiling of </option>
+                    <option value="Wall of ">Wall of </option>
+                    <option value="__custom__">Other (custom text)</option>
+                  </select>
+                  <input type="text" id="afPartACustom-1" oninput="onAFComboChange(1)" placeholder="Custom Part A..." class="hidden w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1 text-xs">
+                </div>
+                <div class="space-y-1">
+                  <select id="afPartBSelect-1" onchange="onAFComboChange(1)" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900">
+                    <option value="">— Part B —</option>
+                    <option value="Bathroom">Bathroom</option>
+                    <option value="Bedroom">Bedroom</option>
+                    <option value="Living Room">Living Room</option>
+                    <option value="Kitchen">Kitchen</option>
+                    <option value="__custom__">Other (custom text)</option>
+                  </select>
+                  <input type="text" id="afPartBCustom-1" oninput="onAFComboChange(1)" placeholder="Custom Part B..." class="hidden w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1 text-xs">
+                </div>
+              </div>
+              <input type="hidden" data-tag="AF1" value="">
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF1_Time&gt;)</label>
@@ -544,8 +569,33 @@
 
             <!-- AF2 -->
             <div id="afCard-2" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 2 (&lt;AF2&gt;)</label>
-              <input type="text" data-tag="AF2" oninput="syncAFOptionsInSec3()" placeholder="e.g., Kitchen Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-xs font-bold text-sage-800">Seepage Location 2 (&lt;AF2&gt;)</label>
+                <span id="afCombinedPreview-2" class="text-[11px] font-semibold text-sage-700 bg-white px-2 py-0.5 rounded border border-sage-200 truncate max-w-[180px]">—</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="space-y-1">
+                  <select id="afPartASelect-2" onchange="onAFComboChange(2)" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900">
+                    <option value="">— Part A —</option>
+                    <option value="Ceiling of ">Ceiling of </option>
+                    <option value="Wall of ">Wall of </option>
+                    <option value="__custom__">Other (custom text)</option>
+                  </select>
+                  <input type="text" id="afPartACustom-2" oninput="onAFComboChange(2)" placeholder="Custom Part A..." class="hidden w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1 text-xs">
+                </div>
+                <div class="space-y-1">
+                  <select id="afPartBSelect-2" onchange="onAFComboChange(2)" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900">
+                    <option value="">— Part B —</option>
+                    <option value="Bathroom">Bathroom</option>
+                    <option value="Bedroom">Bedroom</option>
+                    <option value="Living Room">Living Room</option>
+                    <option value="Kitchen">Kitchen</option>
+                    <option value="__custom__">Other (custom text)</option>
+                  </select>
+                  <input type="text" id="afPartBCustom-2" oninput="onAFComboChange(2)" placeholder="Custom Part B..." class="hidden w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1 text-xs">
+                </div>
+              </div>
+              <input type="hidden" data-tag="AF2" value="">
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF2_Time&gt;)</label>
@@ -582,8 +632,33 @@
 
             <!-- AF3 -->
             <div id="afCard-3" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 3 (&lt;AF3&gt;)</label>
-              <input type="text" data-tag="AF3" oninput="syncAFOptionsInSec3()" placeholder="e.g., Living Room Wall" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-xs font-bold text-sage-800">Seepage Location 3 (&lt;AF3&gt;)</label>
+                <span id="afCombinedPreview-3" class="text-[11px] font-semibold text-sage-700 bg-white px-2 py-0.5 rounded border border-sage-200 truncate max-w-[180px]">—</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="space-y-1">
+                  <select id="afPartASelect-3" onchange="onAFComboChange(3)" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900">
+                    <option value="">— Part A —</option>
+                    <option value="Ceiling of ">Ceiling of </option>
+                    <option value="Wall of ">Wall of </option>
+                    <option value="__custom__">Other (custom text)</option>
+                  </select>
+                  <input type="text" id="afPartACustom-3" oninput="onAFComboChange(3)" placeholder="Custom Part A..." class="hidden w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1 text-xs">
+                </div>
+                <div class="space-y-1">
+                  <select id="afPartBSelect-3" onchange="onAFComboChange(3)" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900">
+                    <option value="">— Part B —</option>
+                    <option value="Bathroom">Bathroom</option>
+                    <option value="Bedroom">Bedroom</option>
+                    <option value="Living Room">Living Room</option>
+                    <option value="Kitchen">Kitchen</option>
+                    <option value="__custom__">Other (custom text)</option>
+                  </select>
+                  <input type="text" id="afPartBCustom-3" oninput="onAFComboChange(3)" placeholder="Custom Part B..." class="hidden w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1 text-xs">
+                </div>
+              </div>
+              <input type="hidden" data-tag="AF3" value="">
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF3_Time&gt;)</label>
@@ -620,8 +695,33 @@
 
             <!-- AF4 -->
             <div id="afCard-4" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-              <label class="block text-xs font-bold text-sage-800">Seepage Location 4 (&lt;AF4&gt;)</label>
-              <input type="text" data-tag="AF4" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bedroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-xs font-bold text-sage-800">Seepage Location 4 (&lt;AF4&gt;)</label>
+                <span id="afCombinedPreview-4" class="text-[11px] font-semibold text-sage-700 bg-white px-2 py-0.5 rounded border border-sage-200 truncate max-w-[180px]">—</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="space-y-1">
+                  <select id="afPartASelect-4" onchange="onAFComboChange(4)" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900">
+                    <option value="">— Part A —</option>
+                    <option value="Ceiling of ">Ceiling of </option>
+                    <option value="Wall of ">Wall of </option>
+                    <option value="__custom__">Other (custom text)</option>
+                  </select>
+                  <input type="text" id="afPartACustom-4" oninput="onAFComboChange(4)" placeholder="Custom Part A..." class="hidden w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1 text-xs">
+                </div>
+                <div class="space-y-1">
+                  <select id="afPartBSelect-4" onchange="onAFComboChange(4)" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900">
+                    <option value="">— Part B —</option>
+                    <option value="Bathroom">Bathroom</option>
+                    <option value="Bedroom">Bedroom</option>
+                    <option value="Living Room">Living Room</option>
+                    <option value="Kitchen">Kitchen</option>
+                    <option value="__custom__">Other (custom text)</option>
+                  </select>
+                  <input type="text" id="afPartBCustom-4" oninput="onAFComboChange(4)" placeholder="Custom Part B..." class="hidden w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1 text-xs">
+                </div>
+              </div>
+              <input type="hidden" data-tag="AF4" value="">
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF4_Time&gt;)</label>
@@ -1803,6 +1903,102 @@
     // =========================================================================
     // 3. SECTION 2 (AF1 - AFn), SECTION 3.1 / 3.2 & PHOTO DESCRIPTIONS (<Des>)
     // =========================================================================
+    const AF_PART_A_PRESETS = ['Ceiling of ', 'Wall of '];
+    const AF_PART_B_PRESETS = ['Bathroom', 'Bedroom', 'Living Room', 'Kitchen'];
+
+    function computeCombinedAFName(partASel, partACust, partBSel, partBCust) {
+      const partA = partASel === '__custom__' ? (partACust || '') : (partASel || '');
+      const partB = partBSel === '__custom__' ? (partBCust || '') : (partBSel || '');
+      if (partA && partB && !/\s$/.test(partA) && !/^\s/.test(partB)) {
+        return `${partA} ${partB}`.trim();
+      }
+      return `${partA}${partB}`.trim();
+    }
+
+    function onAFComboChange(idx) {
+      if (idx <= 4) {
+        const selA = document.getElementById(`afPartASelect-${idx}`);
+        const custA = document.getElementById(`afPartACustom-${idx}`);
+        const selB = document.getElementById(`afPartBSelect-${idx}`);
+        const custB = document.getElementById(`afPartBCustom-${idx}`);
+        const hiddenEl = document.querySelector(`[data-tag="AF${idx}"]`);
+        const previewEl = document.getElementById(`afCombinedPreview-${idx}`);
+
+        if (custA) custA.classList.toggle('hidden', !selA || selA.value !== '__custom__');
+        if (custB) custB.classList.toggle('hidden', !selB || selB.value !== '__custom__');
+
+        const combined = computeCombinedAFName(
+          selA ? selA.value : '',
+          custA ? custA.value : '',
+          selB ? selB.value : '',
+          custB ? custB.value : ''
+        );
+        if (hiddenEl) hiddenEl.value = combined;
+        if (previewEl) previewEl.textContent = combined || '—';
+      } else {
+        const rec = extraAFRecords[idx - 5];
+        if (rec) {
+          rec.location = computeCombinedAFName(rec.partASel, rec.partACust, rec.partBSel, rec.partBCust);
+          const previewEl = document.getElementById(`afCombinedPreview-${idx}`);
+          if (previewEl) previewEl.textContent = rec.location || '—';
+        }
+      }
+      syncAFOptionsInSec3();
+      updateTagPreviewTable();
+    }
+
+    function setAFValueFromText(idx, fullText) {
+      const text = String(fullText || '').trim();
+      let partASel = '';
+      let partACust = '';
+      let partBSel = '';
+      let partBCust = '';
+
+      if (text) {
+        const matchedA = AF_PART_A_PRESETS.find(p => text.toLowerCase().startsWith(p.trim().toLowerCase()));
+        if (matchedA) {
+          partASel = matchedA;
+          const remainder = text.slice(matchedA.trim().length).trim();
+          const matchedB = AF_PART_B_PRESETS.find(b => b.toLowerCase() === remainder.toLowerCase());
+          if (matchedB) {
+            partBSel = matchedB;
+          } else if (remainder) {
+            partBSel = '__custom__';
+            partBCust = remainder;
+          }
+        } else {
+          const matchedB = AF_PART_B_PRESETS.find(b => b.toLowerCase() === text.toLowerCase());
+          if (matchedB) {
+            partBSel = matchedB;
+          } else {
+            partASel = '__custom__';
+            partACust = text;
+          }
+        }
+      }
+
+      if (idx <= 4) {
+        const selA = document.getElementById(`afPartASelect-${idx}`);
+        const custA = document.getElementById(`afPartACustom-${idx}`);
+        const selB = document.getElementById(`afPartBSelect-${idx}`);
+        const custB = document.getElementById(`afPartBCustom-${idx}`);
+        if (selA) selA.value = partASel;
+        if (custA) custA.value = partACust;
+        if (selB) selB.value = partBSel;
+        if (custB) custB.value = partBCust;
+        onAFComboChange(idx);
+      } else {
+        const rec = extraAFRecords[idx - 5];
+        if (rec) {
+          rec.partASel = partASel;
+          rec.partACust = partACust;
+          rec.partBSel = partBSel;
+          rec.partBCust = partBCust;
+          rec.location = computeCombinedAFName(partASel, partACust, partBSel, partBCust);
+        }
+      }
+    }
+
     function setAFCount(val) {
       const count = Math.max(1, Math.min(10, parseInt(val, 10) || 1));
       afCount = count;
@@ -1824,7 +2020,18 @@
       const defaultMc = document.getElementById('sec2MCTimeInput')?.value || '';
       const defaultArm = document.getElementById('sec2ARMMCTimeInput')?.value || '';
       while (extraAFRecords.length < Math.max(0, count - 4)) {
-        extraAFRecords.push({ location: '', mcTime: defaultMc, rmMcTime: '', armMcTime: defaultArm, autoSyncedMc: true, autoSyncedArm: true });
+        extraAFRecords.push({
+          location: '',
+          partASel: '',
+          partACust: '',
+          partBSel: '',
+          partBCust: '',
+          mcTime: defaultMc,
+          rmMcTime: '',
+          armMcTime: defaultArm,
+          autoSyncedMc: true,
+          autoSyncedArm: true
+        });
       }
       if (extraAFRecords.length > Math.max(0, count - 4)) {
         extraAFRecords = extraAFRecords.slice(0, Math.max(0, count - 4));
@@ -1857,13 +2064,55 @@
       const isDry = currentReportType === 'Dry Case';
       container.innerHTML = extraAFRecords.map((rec, idx) => {
         const afNum = idx + 5;
-        const obj = typeof rec === 'object' && rec ? rec : { location: String(rec || ''), mcTime: '', rmMcTime: '', armMcTime: '' };
+        const obj = typeof rec === 'object' && rec ? rec : { location: String(rec || ''), partASel: '', partACust: '', partBSel: '', partBCust: '', mcTime: '', rmMcTime: '', armMcTime: '' };
+        if (obj.partASel === undefined) obj.partASel = '';
+        if (obj.partACust === undefined) obj.partACust = '';
+        if (obj.partBSel === undefined) obj.partBSel = '';
+        if (obj.partBCust === undefined) obj.partBCust = '';
+        if (obj.location && !obj.partASel && !obj.partBSel) {
+          obj.partASel = '__custom__';
+          obj.partACust = obj.location;
+        }
+        obj.location = computeCombinedAFName(obj.partASel, obj.partACust, obj.partBSel, obj.partBCust);
         extraAFRecords[idx] = obj;
         const meta = afMeta[afNum] || { severity: isDry ? '<35' : '35-80', symptom: 'no_dripping' };
+
+        const partAOpts = [
+          `<option value="" ${obj.partASel === '' ? 'selected' : ''}>— Part A —</option>`,
+          `<option value="Ceiling of " ${obj.partASel === 'Ceiling of ' ? 'selected' : ''}>Ceiling of </option>`,
+          `<option value="Wall of " ${obj.partASel === 'Wall of ' ? 'selected' : ''}>Wall of </option>`,
+          `<option value="__custom__" ${obj.partASel === '__custom__' ? 'selected' : ''}>Other (custom text)</option>`
+        ].join('');
+
+        const partBOpts = [
+          `<option value="" ${obj.partBSel === '' ? 'selected' : ''}>— Part B —</option>`,
+          `<option value="Bathroom" ${obj.partBSel === 'Bathroom' ? 'selected' : ''}>Bathroom</option>`,
+          `<option value="Bedroom" ${obj.partBSel === 'Bedroom' ? 'selected' : ''}>Bedroom</option>`,
+          `<option value="Living Room" ${obj.partBSel === 'Living Room' ? 'selected' : ''}>Living Room</option>`,
+          `<option value="Kitchen" ${obj.partBSel === 'Kitchen' ? 'selected' : ''}>Kitchen</option>`,
+          `<option value="__custom__" ${obj.partBSel === '__custom__' ? 'selected' : ''}>Other (custom text)</option>`
+        ].join('');
+
         return `
           <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
-            <label class="block text-xs font-bold text-sage-800">Seepage Location ${afNum} (&lt;AF${afNum}&gt;)</label>
-            <input type="text" value="${escapeHtml(obj.location || '')}" oninput="extraAFRecords[${idx}].location = this.value; syncAFOptionsInSec3(); updateTagPreviewTable();" placeholder="e.g., Corridor Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-xs font-bold text-sage-800">Seepage Location ${afNum} (&lt;AF${afNum}&gt;)</label>
+              <span id="afCombinedPreview-${afNum}" class="text-[11px] font-semibold text-sage-700 bg-white px-2 py-0.5 rounded border border-sage-200 truncate max-w-[180px]">${escapeHtml(obj.location || '—')}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <select onchange="extraAFRecords[${idx}].partASel = this.value; renderExtraAFInputs(); onAFComboChange(${afNum});" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900">
+                  ${partAOpts}
+                </select>
+                <input type="text" value="${escapeHtml(obj.partACust)}" oninput="extraAFRecords[${idx}].partACust = this.value; onAFComboChange(${afNum});" placeholder="Custom Part A..." class="${obj.partASel === '__custom__' ? '' : 'hidden'} w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1 text-xs">
+              </div>
+              <div class="space-y-1">
+                <select onchange="extraAFRecords[${idx}].partBSel = this.value; renderExtraAFInputs(); onAFComboChange(${afNum});" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs font-medium text-sage-900">
+                  ${partBOpts}
+                </select>
+                <input type="text" value="${escapeHtml(obj.partBCust)}" oninput="extraAFRecords[${idx}].partBCust = this.value; onAFComboChange(${afNum});" placeholder="Custom Part B..." class="${obj.partBSel === '__custom__' ? '' : 'hidden'} w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1 text-xs">
+              </div>
+            </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF${afNum}_Time&gt;)</label>
@@ -2293,30 +2542,38 @@
 
       if (sectionKey === 'spDuring') {
         const activeRows = getActiveSec31Rows();
-        const hasST = activeRows.some(r => r.hasST) || (parseInt(document.querySelector('[data-tag="C1"]')?.value || '0', 10) > 0);
         const ptaList = getActivePTAList();
-        const perPTASequence = hasST
-          ? [
-              'General condition before test.',
-              'General condition during spraying test.',
-              'General condition during spraying test.',
-              'General condition during ponding test.',
-              'General condition during ponding test.',
-              'General condition during ponding test.',
-              'General condition during ponding test.',
-              'General condition during after test.'
-            ]
-          : [
-              'General condition before test.',
-              'General condition during ponding test.',
-              'General condition during ponding test.',
-              'General condition during ponding test.',
-              'General condition during ponding test.',
-              'General condition during after test.'
-            ];
+        const ptWithSTSequence = [
+          'General condition before test.',
+          'General condition during spraying test.',
+          'General condition during spraying test.',
+          'General condition during ponding test.',
+          'General condition during ponding test.',
+          'General condition during ponding test.',
+          'General condition during ponding test.',
+          'General condition during after test.'
+        ];
+        const ptOnlySequence = [
+          'General condition before test.',
+          'General condition during ponding test.',
+          'General condition during ponding test.',
+          'General condition during ponding test.',
+          'General condition during ponding test.',
+          'General condition during after test.'
+        ];
 
         const list = [];
         ptaList.forEach(ptaLabel => {
+          const normalizedLabel = ptaLabel.trim().toLowerCase();
+          const matchingRows = activeRows.filter(r => r.areaLabel.trim().toLowerCase() === normalizedLabel);
+          // Kitchen and Balcony only perform PT (no ST); other areas check whether ST is active for that area
+          const isKitchenOrBalcony = normalizedLabel === 'kitchen' || normalizedLabel === 'balcony';
+          const areaHasST = !isKitchenOrBalcony && (
+            matchingRows.length > 0
+              ? matchingRows.some(r => r.hasST)
+              : (parseInt(document.querySelector('[data-tag="C1"]')?.value || '0', 10) > 0)
+          );
+          const perPTASequence = areaHasST ? ptWithSTSequence : ptOnlySequence;
           perPTASequence.forEach(text => {
             list.push({ group: ptaLabel, text });
           });
@@ -3155,12 +3412,17 @@
       };
 
       Object.entries(sampleValues).forEach(([tag, val]) => {
+        if (/^AF[1-4]$/.test(tag)) {
+          setAFValueFromText(parseInt(tag.replace('AF', ''), 10), val);
+          return;
+        }
         const el = document.querySelector(`[data-tag="${tag}"]`);
         if (el) el.value = val;
       });
 
       toggleAddRM(false);
       setAFCount(1);
+      setAFValueFromText(1, 'Ceiling of Bathroom');
       syncTestQuantitiesFromSec31();
       rebuildPhotoDescriptions(true);
       updateTagPreviewTable();
@@ -3180,6 +3442,10 @@
           if (draft.fields) {
             const dateTags = new Set(['Check_Date', 'MC_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date', 'Cease_Date']);
             Object.entries(draft.fields).forEach(([tag, val]) => {
+              if (/^AF[1-4]$/.test(tag)) {
+                setAFValueFromText(parseInt(tag.replace('AF', ''), 10), val);
+                return;
+              }
               const el = document.querySelector(`[data-tag="${tag}"]`);
               if (el) {
                 el.value = dateTags.has(tag) ? toIsoDateForInput(val) : val;
@@ -3229,6 +3495,10 @@
       const ceaseSrcEl = document.getElementById('ceaseDateSourceSelect');
       if (ceaseSrcEl) ceaseSrcEl.value = 'RM';
       syncCeaseDateFromSource();
+      for (let i = 1; i <= 4; i++) {
+        setAFValueFromText(i, '');
+      }
+      extraAFRecords = [];
       setAFCount(1);
       syncTestQuantitiesFromSec31();
       rebuildPhotoDescriptions(true);
