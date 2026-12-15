@@ -713,28 +713,36 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="p-2.5 rounded-lg border border-sage-200 bg-white flex flex-wrap items-center justify-between gap-2">
-                  <span id="sec31Bath1TitleLabel" class="text-xs font-bold text-sage-900">Bathroom Fixture:</span>
-                  <div class="flex items-center gap-3 text-xs">
+                  <span id="sec31Bath1TitleLabel" class="text-xs font-bold text-sage-900">Bathroom Tests:</span>
+                  <div class="flex flex-wrap items-center gap-3 text-xs">
                     <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input type="radio" name="sec31Bath1Fixture" value="shower" checked onchange="setSec31BathroomFixture(0, 'shower')" class="text-sage-700">
+                      <input type="checkbox" id="sec31Bath1Floor" checked onchange="toggleSec31BathroomItem(0, 'floor', this.checked)" class="rounded border-sage-300 text-sage-700">
+                      <span>Floor Slab (PT)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="checkbox" id="sec31Bath1Shower" checked onchange="toggleSec31BathroomItem(0, 'shower', this.checked)" class="rounded border-sage-300 text-sage-700">
                       <span>Shower Area (PT + ST)</span>
                     </label>
                     <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input type="radio" name="sec31Bath1Fixture" value="bathtub" onchange="setSec31BathroomFixture(0, 'bathtub')" class="text-sage-700">
+                      <input type="checkbox" id="sec31Bath1Bathtub" onchange="toggleSec31BathroomItem(0, 'bathtub', this.checked)" class="rounded border-sage-300 text-sage-700">
                       <span>Bathtub (ST)</span>
                     </label>
                   </div>
                 </div>
 
                 <div id="sec31Bath2ConfigCard" class="hidden p-2.5 rounded-lg border border-sage-200 bg-white flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-sage-900">Guest Bathroom Fixture:</span>
-                  <div class="flex items-center gap-3 text-xs">
+                  <span class="text-xs font-bold text-sage-900">Guest Bathroom Tests:</span>
+                  <div class="flex flex-wrap items-center gap-3 text-xs">
                     <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input type="radio" name="sec31Bath2Fixture" value="shower" checked onchange="setSec31BathroomFixture(1, 'shower')" class="text-sage-700">
+                      <input type="checkbox" id="sec31Bath2Floor" checked onchange="toggleSec31BathroomItem(1, 'floor', this.checked)" class="rounded border-sage-300 text-sage-700">
+                      <span>Floor Slab (PT)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="checkbox" id="sec31Bath2Shower" checked onchange="toggleSec31BathroomItem(1, 'shower', this.checked)" class="rounded border-sage-300 text-sage-700">
                       <span>Shower Area (PT + ST)</span>
                     </label>
                     <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input type="radio" name="sec31Bath2Fixture" value="bathtub" onchange="setSec31BathroomFixture(1, 'bathtub')" class="text-sage-700">
+                      <input type="checkbox" id="sec31Bath2Bathtub" onchange="toggleSec31BathroomItem(1, 'bathtub', this.checked)" class="rounded border-sage-300 text-sage-700">
                       <span>Bathtub (ST)</span>
                     </label>
                   </div>
@@ -1010,13 +1018,17 @@
       otherAreaName: '',
       bathrooms: [
         {
-          fixture: 'shower',
+          hasFloor: true,
+          hasShower: true,
+          hasBathtub: false,
           showerRow: { dye: '', sign: 'No', afKey: 'AF1' },
           bathtubRow: { dye: '', sign: 'No', afKey: 'AF1' },
           floorRow: { dye: '', sign: 'No', afKey: 'AF1' }
         },
         {
-          fixture: 'shower',
+          hasFloor: true,
+          hasShower: true,
+          hasBathtub: false,
           showerRow: { dye: '', sign: 'No', afKey: 'AF1' },
           bathtubRow: { dye: '', sign: 'No', afKey: 'AF1' },
           floorRow: { dye: '', sign: 'No', afKey: 'AF1' }
@@ -1765,16 +1777,21 @@
         for (let b = 0; b < bathCount; b++) {
           const title = bathCount === 1 ? 'Bathroom' : (b === 0 ? 'Master Bathroom' : 'Guest Bathroom');
           const bathObj = SEC31_STATE.bathrooms[b];
-          if (bathObj.fixture === 'bathtub') {
+          const hasFloor = bathObj.hasFloor !== undefined ? bathObj.hasFloor : true;
+          const hasShower = bathObj.hasShower !== undefined ? bathObj.hasShower : (bathObj.fixture !== 'bathtub');
+          const hasBathtub = bathObj.hasBathtub !== undefined ? bathObj.hasBathtub : (bathObj.fixture === 'bathtub');
+
+          if (hasFloor) {
             rows.push({
-              id: `bath_${b}_bathtub`,
+              id: `bath_${b}_floor`,
               areaLabel: title,
-              locationLabel: 'Bathtub (ST)',
-              hasPT: false,
-              hasST: true,
-              stateRef: bathObj.bathtubRow
+              locationLabel: 'Floor Slab (PT)',
+              hasPT: true,
+              hasST: false,
+              stateRef: bathObj.floorRow
             });
-          } else {
+          }
+          if (hasShower) {
             rows.push({
               id: `bath_${b}_shower`,
               areaLabel: title,
@@ -1784,14 +1801,16 @@
               stateRef: bathObj.showerRow
             });
           }
-          rows.push({
-            id: `bath_${b}_floor`,
-            areaLabel: title,
-            locationLabel: 'Floor Slab (PT)',
-            hasPT: true,
-            hasST: false,
-            stateRef: bathObj.floorRow
-          });
+          if (hasBathtub) {
+            rows.push({
+              id: `bath_${b}_bathtub`,
+              areaLabel: title,
+              locationLabel: 'Bathtub (ST)',
+              hasPT: false,
+              hasST: true,
+              stateRef: bathObj.bathtubRow
+            });
+          }
         }
       }
       if (SEC31_STATE.areas.kitchen) {
@@ -1884,7 +1903,7 @@
       const bath1Lbl = document.getElementById('sec31Bath1TitleLabel');
       const bath2Card = document.getElementById('sec31Bath2ConfigCard');
       if (bath1Lbl) {
-        bath1Lbl.textContent = SEC31_STATE.bathroomCount === 2 ? 'Master Bathroom Fixture:' : 'Bathroom Fixture:';
+        bath1Lbl.textContent = SEC31_STATE.bathroomCount === 2 ? 'Master Bathroom Tests:' : 'Bathroom Tests:';
       }
       if (bath2Card) {
         bath2Card.classList.toggle('hidden', SEC31_STATE.bathroomCount !== 2);
@@ -1894,10 +1913,13 @@
       updateTagPreviewTable();
     }
 
-    function setSec31BathroomFixture(bathIdx, fixture) {
-      if (SEC31_STATE.bathrooms[bathIdx]) {
-        SEC31_STATE.bathrooms[bathIdx].fixture = fixture;
-      }
+    function toggleSec31BathroomItem(bathIdx, itemKey, checked) {
+      const bathObj = SEC31_STATE.bathrooms[bathIdx];
+      if (!bathObj) return;
+      if (itemKey === 'floor') bathObj.hasFloor = !!checked;
+      else if (itemKey === 'shower') bathObj.hasShower = !!checked;
+      else if (itemKey === 'bathtub') bathObj.hasBathtub = !!checked;
+
       renderSec31TestRows();
       syncTestQuantitiesFromSec31();
       updateTagPreviewTable();
@@ -2365,6 +2387,29 @@
           const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
           let activeAfIndex = 1;
 
+          // Collect chosen colour dyes from Section 3.1 rows and Section 3.2 selections
+          const chosenDyes = new Set();
+          if (currentReportType !== 'Dry Case') {
+            getActiveSec31Rows().forEach(r => {
+              if (r.stateRef && r.stateRef.dye) {
+                chosenDyes.add(r.stateRef.dye.trim());
+              }
+            });
+            if (SEC32_STATE.hasLabReport && SEC32_STATE.hasColour) {
+              SEC32_STATE.selectedColours.forEach(c => {
+                if (c) chosenDyes.add(c.trim());
+              });
+            }
+          }
+
+          const matchesDyeLabel = (containerText, dyeCode) => {
+            const cleanCode = dyeCode.replace(/\*/g, '').trim();
+            if (!cleanCode) return false;
+            const escaped = cleanCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(?:^|[^A-Za-z0-9])${escaped}\\*?(?:$|[^A-Za-z0-9])`, 'i');
+            return regex.test(containerText);
+          };
+
           paragraphs.forEach(p => {
             const text = p.textContent || '';
             const afMatch = text.match(/(?:«|<)\s*AF(\d+)\s*(?:»|>)/i);
@@ -2403,6 +2448,44 @@
                     setBoxStateInContainer(tc, meta.symptom === 'droplet');
                   }
                 });
+              }
+            }
+
+            // Tick colour dye checkboxes in Word tables/paragraphs matching chosen dyes
+            if (/[☐☑□■]/.test(text) || p.getElementsByTagName('w:sdt').length > 0) {
+              const matchedKnownDyes = DYE_OPTIONS.filter(d => matchesDyeLabel(text, d));
+              if (matchedKnownDyes.length > 0) {
+                const parentTc = p.parentNode?.nodeName === 'w:tc' ? p.parentNode : null;
+                if (parentTc && matchedKnownDyes.length === 1) {
+                  const isChosen = Array.from(chosenDyes).some(cd => matchesDyeLabel(text, cd));
+                  setBoxStateInContainer(parentTc, isChosen);
+                } else {
+                  // Handle multiple dyes inside a single paragraph/line
+                  const tokens = text.split(/([☐☑□■])/);
+                  let currentBoxState = null;
+                  const stateQueue = [];
+                  for (let i = 0; i < tokens.length; i++) {
+                    if (/[☐☑□■]/.test(tokens[i])) {
+                      const labelAfter = tokens[i + 1] || '';
+                      const isChosen = Array.from(chosenDyes).some(cd => matchesDyeLabel(labelAfter, cd));
+                      stateQueue.push(isChosen);
+                    }
+                  }
+                  if (stateQueue.length > 0) {
+                    let qIdx = 0;
+                    const tNodes = Array.from(p.getElementsByTagName('w:t'));
+                    tNodes.forEach(t => {
+                      const str = t.textContent || '';
+                      if (/[☐☑□■]/.test(str)) {
+                        t.textContent = str.replace(/[☐☑□■]/g, () => {
+                          const flag = stateQueue[qIdx] !== undefined ? stateQueue[qIdx] : false;
+                          qIdx++;
+                          return flag ? '☑' : '☐';
+                        });
+                      }
+                    });
+                  }
+                }
               }
             }
           });
