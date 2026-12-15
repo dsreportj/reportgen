@@ -276,7 +276,7 @@
                   <p class="text-[11px] font-bold uppercase tracking-wider text-sage-500 mb-2">Appendix D — Case Contact (CP)</p>
                   <div>
                     <label class="block text-xs font-medium text-sage-700 mb-1">CP Contact (&lt;CP_Contact&gt;)</label>
-                    <input type="text" data-tag="CP_Contact" placeholder="e.g., Mr. Wong (9123 4567)" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                    <textarea rows="3" data-tag="CP_Contact" placeholder="Paste contact details or paragraph here (e.g., Name, Tel, Access notes)..." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
                   </div>
                 </div>
               </div>
@@ -304,7 +304,7 @@
                   <p class="text-[11px] font-bold uppercase tracking-wider text-sage-500 mb-2">Appendix D — Case Contact (UCP)</p>
                   <div>
                     <label class="block text-xs font-medium text-sage-700 mb-1">UCP Contact (&lt;UCP_Contact&gt;)</label>
-                    <input type="text" data-tag="UCP_Contact" placeholder="e.g., Ms. Lee (9876 5432)" class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                    <textarea rows="3" data-tag="UCP_Contact" placeholder="Paste contact details or paragraph here (e.g., Name, Tel, Access notes)..." class="w-full rounded-xl border border-sage-300 px-3 py-2 text-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20"></textarea>
                   </div>
                 </div>
               </div>
@@ -565,6 +565,10 @@
                   </div>
                 </div>
               </div>
+              <div class="pt-1.5 border-t border-sage-200/70">
+                <label class="block text-[11px] font-semibold text-sage-800 mb-1">Affected Premises Photo No. (&lt;PN_AF1&gt;)</label>
+                <input type="text" id="pnAf1Input" data-tag="PN_AF1" oninput="this.dataset.manual='true'; updateTagPreviewTable();" placeholder="e.g., 1-2,4,8-9" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+              </div>
             </div>
 
             <!-- AF2 -->
@@ -627,6 +631,10 @@
                     <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="af_sym_2" value="droplet" onchange="updateAFMeta(2, 'symptom', this.value)" class="text-sage-700"><span>water droplet</span></label>
                   </div>
                 </div>
+              </div>
+              <div class="pt-1.5 border-t border-sage-200/70">
+                <label class="block text-[11px] font-semibold text-sage-800 mb-1">Affected Premises Photo No. (&lt;PN_AF2&gt;)</label>
+                <input type="text" id="pnAf2Input" data-tag="PN_AF2" oninput="this.dataset.manual='true'; updateTagPreviewTable();" placeholder="e.g., 5-7,12-14" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
               </div>
             </div>
 
@@ -691,6 +699,10 @@
                   </div>
                 </div>
               </div>
+              <div class="pt-1.5 border-t border-sage-200/70">
+                <label class="block text-[11px] font-semibold text-sage-800 mb-1">Affected Premises Photo No. (&lt;PN_AF3&gt;)</label>
+                <input type="text" id="pnAf3Input" data-tag="PN_AF3" oninput="this.dataset.manual='true'; updateTagPreviewTable();" placeholder="e.g., 8-10,15-17" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+              </div>
             </div>
 
             <!-- AF4 -->
@@ -754,11 +766,24 @@
                   </div>
                 </div>
               </div>
+              <div class="pt-1.5 border-t border-sage-200/70">
+                <label class="block text-[11px] font-semibold text-sage-800 mb-1">Affected Premises Photo No. (&lt;PN_AF4&gt;)</label>
+                <input type="text" id="pnAf4Input" data-tag="PN_AF4" oninput="this.dataset.manual='true'; updateTagPreviewTable();" placeholder="e.g., 11-13,18-20" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+              </div>
             </div>
           </div>
 
           <!-- Dynamic container for AF5+ -->
           <div id="extraAFContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <!-- External Wall Photo No. (<PN_EW>) -->
+          <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <label for="pnEwInput" class="block text-xs font-bold text-sage-900">External Wall Photo No. (&lt;PN_EW&gt;)</label>
+              <p class="text-[11px] text-sage-600">Photo numbers for External Wall (Before Test, After Test, and Additional Monitoring), e.g. <code class="bg-white px-1 rounded border border-sage-200">1,4,9</code></p>
+            </div>
+            <input type="text" id="pnEwInput" data-tag="PN_EW" oninput="this.dataset.manual='true'; updateTagPreviewTable();" placeholder="e.g., 1,4,9" class="w-full sm:w-56 rounded-lg border border-sage-300 bg-white px-3 py-1.5 text-xs font-medium text-sage-900 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+          </div>
         </div>
 
         <!-- Section 3.1: Record of Ponding Test (PT) / Spraying Test (ST) & Section 3.2 -->
@@ -773,7 +798,7 @@
           <!-- Tested Area Variables (<PTA1>, <PTA2>, <PTA3>, ...) -->
           <div class="space-y-3 p-3.5 rounded-xl border border-sage-200 bg-sage-50/50">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-sage-900">Tested Areas (&lt;PTA1&gt;, &lt;PTA2&gt;, &lt;PTA3&gt;, ...) &amp; Photo No. (&lt;PN_PTA1&gt;..&lt;PN_PTA4&gt;)</span>
+              <span class="text-xs font-bold text-sage-900">Tested Areas (&lt;PTA1&gt;, &lt;PTA2&gt;, &lt;PTA3&gt;, ...) &amp; Photo No. (&lt;PN_PTA1a&gt;/&lt;PN_PTA1b&gt;, &lt;PN_PTA2&gt;..&lt;PN_PTA4&gt;)</span>
               <div class="flex items-center gap-2">
                 <label for="ptaCountInput" class="text-[11px] font-semibold text-sage-700">No. of PTAs:</label>
                 <input type="number" id="ptaCountInput" min="1" max="10" value="3" oninput="setPTACount(this.value)" class="w-14 rounded-lg border border-sage-300 bg-white px-2 py-1 text-xs font-bold text-center text-sage-800">
@@ -783,41 +808,47 @@
               <div id="ptaCard-1" class="p-2.5 rounded-lg border border-sage-200 bg-white space-y-2">
                 <div>
                   <label class="block text-xs font-semibold text-sage-800 mb-1">Tested Area 1 (&lt;PTA1&gt;)</label>
-                  <input type="text" id="pta1Input" data-tag="PTA1" placeholder="e.g., Bathroom" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  <input type="text" id="pta1Input" data-tag="PTA1" oninput="this.dataset.autoSynced='false'; rebuildPhotoDescriptions(false); updateTagPreviewTable();" placeholder="e.g., Bathroom" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
-                <div>
-                  <label class="block text-[11px] font-medium text-sage-700 mb-1">Photo No. for PTA 1 (&lt;PN_PTA1&gt;)</label>
-                  <input type="text" id="pnPta1Input" data-tag="PN_PTA1" placeholder="e.g., 8-15" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Shower / Bathtub Photo (&lt;PN_PTA1a&gt;)</label>
+                    <input type="text" id="pnPta1aInput" data-tag="PN_PTA1a" oninput="this.dataset.manual='true'; updateTagPreviewTable();" placeholder="e.g., 5-15" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Floor Slab Photo (&lt;PN_PTA1b&gt;)</label>
+                    <input type="text" id="pnPta1bInput" data-tag="PN_PTA1b" oninput="this.dataset.manual='true'; updateTagPreviewTable();" placeholder="e.g., 16-19" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  </div>
                 </div>
               </div>
               <div id="ptaCard-2" class="p-2.5 rounded-lg border border-sage-200 bg-white space-y-2">
                 <div>
                   <label class="block text-xs font-semibold text-sage-800 mb-1">Tested Area 2 (&lt;PTA2&gt;)</label>
-                  <input type="text" id="pta2Input" data-tag="PTA2" placeholder="e.g., Kitchen" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  <input type="text" id="pta2Input" data-tag="PTA2" oninput="this.dataset.autoSynced='false'; rebuildPhotoDescriptions(false); updateTagPreviewTable();" placeholder="e.g., Kitchen" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Photo No. for PTA 2 (&lt;PN_PTA2&gt;)</label>
-                  <input type="text" id="pnPta2Input" data-tag="PN_PTA2" placeholder="e.g., 16-23" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  <input type="text" id="pnPta2Input" data-tag="PN_PTA2" oninput="this.dataset.manual='true'; updateTagPreviewTable();" placeholder="e.g., 16-23" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
               </div>
               <div id="ptaCard-3" class="p-2.5 rounded-lg border border-sage-200 bg-white space-y-2">
                 <div>
                   <label class="block text-xs font-semibold text-sage-800 mb-1">Tested Area 3 (&lt;PTA3&gt;)</label>
-                  <input type="text" id="pta3Input" data-tag="PTA3" placeholder="e.g., Balcony" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  <input type="text" id="pta3Input" data-tag="PTA3" oninput="this.dataset.autoSynced='false'; rebuildPhotoDescriptions(false); updateTagPreviewTable();" placeholder="e.g., Balcony" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Photo No. for PTA 3 (&lt;PN_PTA3&gt;)</label>
-                  <input type="text" id="pnPta3Input" data-tag="PN_PTA3" placeholder="e.g., 24-31" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  <input type="text" id="pnPta3Input" data-tag="PN_PTA3" oninput="this.dataset.manual='true'; updateTagPreviewTable();" placeholder="e.g., 24-31" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
               </div>
               <div id="ptaCard-4" class="hidden p-2.5 rounded-lg border border-sage-200 bg-white space-y-2">
                 <div>
                   <label class="block text-xs font-semibold text-sage-800 mb-1">Tested Area 4 (&lt;PTA4&gt;)</label>
-                  <input type="text" id="pta4Input" data-tag="PTA4" placeholder="e.g., Other Area" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  <input type="text" id="pta4Input" data-tag="PTA4" oninput="this.dataset.autoSynced='false'; rebuildPhotoDescriptions(false); updateTagPreviewTable();" placeholder="e.g., Other Area" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
                 <div>
                   <label class="block text-[11px] font-medium text-sage-700 mb-1">Photo No. for PTA 4 (&lt;PN_PTA4&gt;)</label>
-                  <input type="text" id="pnPta4Input" data-tag="PN_PTA4" placeholder="e.g., 32-39" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  <input type="text" id="pnPta4Input" data-tag="PN_PTA4" oninput="this.dataset.manual='true'; updateTagPreviewTable();" placeholder="e.g., 32-39" class="w-full rounded-lg border border-sage-300 bg-sage-50/40 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 </div>
               </div>
             </div>
@@ -856,7 +887,7 @@
                 </label>
                 <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-sage-800">
                   <input type="radio" name="sec31BathCount" value="2" onchange="setSec31BathroomCount(2)" class="text-sage-700">
-                  <span>2 Bathrooms (Titles: <strong>Master Bathroom</strong> &amp; <strong>Guest Bathroom</strong>)</span>
+                  <span>2 Bathrooms (Titles: <strong>Master Bathroom</strong> &amp; <strong>Guest Bathroom</strong> → copies &lt;PTA1&gt; formatting to PTA2)</span>
                 </label>
               </div>
 
@@ -962,12 +993,12 @@
           </div>
         </div>
 
-        <!-- Section 4/5: Photo Table Descriptions (<Des>) -->
+        <!-- Section 5: Photo Table Descriptions (<Des>) -->
         <div id="photoDescriptionsCard" class="hidden bg-white rounded-2xl border border-sage-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sage-100 pb-3">
             <div>
-              <h3 class="text-sm font-bold text-sage-950">Photo Table Descriptions (&lt;Des&gt;)</h3>
-              <p class="text-xs text-sage-600">Sequence numbers (#1, #2, ...) are shown here for reference only and will not be inserted into the exported .docx.</p>
+              <h3 class="text-sm font-bold text-sage-950">Section 5: Control Photos (5.1) &amp; Photo Table Descriptions (&lt;Des&gt;, 5.2)</h3>
+              <p class="text-xs text-sage-600">Standard sequence items follow AF and PTA automatically; only extra inserted descriptions can be reordered or removed.</p>
             </div>
             <button type="button" onclick="rebuildPhotoDescriptions(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sage-100 hover:bg-sage-200 text-sage-800 border border-sage-300 transition">
               Sync Sequence from AF &amp; PTA
@@ -1035,7 +1066,7 @@
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
                     <label for="urlTemplateNegative" class="w-32 font-semibold text-sage-800 shrink-0">Negative URL:</label>
-                    <input type="url" id="urlTemplateNegative" value="https://github.com/dsreportj/reportgen/blob/be9c22ca4105328dd73fa059b833c6119b94b228/RKT_Negative.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                    <input type="url" id="urlTemplateNegative" value="https://github.com/dsreportj/reportgen/blob/55d909fda714e4270bf995fde9e78c9faeb56509/RKT_Negative.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
                     <label for="urlTemplateNegativeAndCease" class="w-32 font-semibold text-sage-800 shrink-0">Neg &amp; Cease URL:</label>
@@ -1062,14 +1093,28 @@
               <p class="text-xs text-sage-600">
                 Merges all entered fields into the active Word template and downloads the <code class="bg-sage-100 px-1 rounded">.docx</code> report.
               </p>
-              <button type="button" onclick="generateDocxReport()" class="px-5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                <span>Generate &amp; Download .docx</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="inspectLoadedTemplateTags()" class="px-3.5 py-2 rounded-xl bg-sage-100 hover:bg-sage-200 text-sage-900 border border-sage-300 text-xs font-semibold transition">
+                  Inspect Template Tags
+                </button>
+                <button type="button" onclick="generateDocxReport()" class="px-5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>Generate &amp; Download .docx</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Template Inspector Output -->
+            <div id="templateInspectorPanel" class="hidden p-3.5 rounded-xl border border-sage-200 bg-sage-50 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sage-950" id="templateInspectorTitle">Loaded Template Inspection</span>
+                <button type="button" onclick="document.getElementById('templateInspectorPanel').classList.add('hidden')" class="text-sage-600 hover:text-sage-900 font-semibold">Close</button>
+              </div>
+              <div id="templateInspectorBody" class="space-y-1.5 text-sage-800 max-h-60 overflow-y-auto"></div>
             </div>
           </div>
 
@@ -1094,8 +1139,16 @@
                 <span id="summaryRuleAF" class="font-semibold text-sage-900">1 (AF1)</span>
               </li>
               <li class="flex items-center justify-between">
-                <span>Photo Table Slots:</span>
-                <span id="summaryRulePhotos" class="font-semibold text-sage-900">Auto-Scaled to AF &amp; PTA</span>
+                <span>Section 3.1 Rules:</span>
+                <span id="summaryRuleSec31" class="font-semibold text-sage-900">Shower (PT+ST)</span>
+              </li>
+              <li class="flex items-center justify-between">
+                <span>Section 5.1 Control Photos:</span>
+                <span id="summaryRuleControlPhotos" class="font-semibold text-sage-900">1 Photo (AF1)</span>
+              </li>
+              <li class="flex items-center justify-between">
+                <span>Section 5.2 AP/EW/SP Photos:</span>
+                <span id="summaryRulePhotos" class="font-semibold text-sage-900">3 AP Before + Sequential</span>
               </li>
             </ul>
           </div>
@@ -1230,10 +1283,6 @@
       spDuring: [
         'General condition before test.',
         'General condition during spraying test.',
-        'General condition during spraying test.',
-        'General condition during ponding test.',
-        'General condition during ponding test.',
-        'General condition during ponding test.',
         'General condition during ponding test.',
         'General condition during after test.'
       ],
@@ -1257,7 +1306,7 @@
 
     let uploadedTemplateBuffer = null;
     let uploadedTemplateName = '';
-    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v3_';
+    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v4_';
 
     const DEFAULT_TEMPLATE_FILES = {
       'Positive': 'RYT_Positive.docx',
@@ -1268,7 +1317,7 @@
 
     const GITHUB_TEMPLATE_URLS = {
       'Positive': '',
-      'Negative': 'https://raw.githubusercontent.com/dsreportj/reportgen/be9c22ca4105328dd73fa059b833c6119b94b228/RKT_Negative.docx',
+      'Negative': 'https://raw.githubusercontent.com/dsreportj/reportgen/55d909fda714e4270bf995fde9e78c9faeb56509/RKT_Negative.docx',
       'Negative and Cease': 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx',
       'Dry Case': 'https://raw.githubusercontent.com/dsreportj/reportgen/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx'
     };
@@ -1340,8 +1389,22 @@
       </w:tr>
     </w:tbl>
     <w:p><w:r><w:t>Quantities: (a) &lt;A&gt; | (b) &lt;B&gt; | (c1) &lt;C1&gt; | (c2) &lt;C2&gt; | (d) &lt;D&gt;</w:t></w:r></w:p>
-    <w:p><w:r><w:t>Tested Areas: &lt;PTA1&gt; (Photo &lt;PN_PTA1&gt;), &lt;PTA2&gt; (Photo &lt;PN_PTA2&gt;), &lt;PTA3&gt; (Photo &lt;PN_PTA3&gt;), &lt;PTA4&gt; (Photo &lt;PN_PTA4&gt;)</w:t></w:r></w:p>
+    <w:p><w:r><w:t>3.1 Record of Ponding Test (PT) / Spraying Test (ST)</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Tested Area 1: &lt;PTA1&gt; (Shower/Bathtub Photo &lt;PN_PTA1a&gt;, Floor Slab Photo &lt;PN_PTA1b&gt;)</w:t></w:r></w:p>
+    <w:tbl>
+      <w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid>
+      <w:tr><w:tc><w:p><w:r><w:t>Area</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>&lt;PTA1&gt;</w:t></w:r></w:p></w:tc></w:tr>
+      <w:tr><w:tc><w:p><w:r><w:t>Floor Slab (PT)</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Tested</w:t></w:r></w:p></w:tc></w:tr>
+      <w:tr><w:tc><w:p><w:r><w:t>Shower Area (PT+ST)</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Tested</w:t></w:r></w:p></w:tc></w:tr>
+    </w:tbl>
+    <w:p><w:r><w:t>Tested Area 2: &lt;PTA2&gt; (Photo &lt;PN_PTA2&gt;)</w:t></w:r></w:p>
+    <w:tbl>
+      <w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid>
+      <w:tr><w:tc><w:p><w:r><w:t>Area</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>&lt;PTA2&gt;</w:t></w:r></w:p></w:tc></w:tr>
+      <w:tr><w:tc><w:p><w:r><w:t>Floor Slab (PT)</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Tested</w:t></w:r></w:p></w:tc></w:tr>
+    </w:tbl>
     <w:p><w:r><w:t>Seepage Locations: &lt;AF1&gt; (&lt;MC_1st_AF1_Time&gt;), &lt;AF2&gt; (&lt;MC_1st_AF2_Time&gt;), &lt;AF3&gt; (&lt;MC_1st_AF3_Time&gt;)</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Photo References: AF1=&lt;PN_AF1&gt; | AF2=&lt;PN_AF2&gt; | EW=&lt;PN_EW&gt;</w:t></w:r></w:p>
   </w:body>
 </w:document>`;
 
@@ -1469,13 +1532,13 @@
 
     function clearSavedTemplateUrls() {
       GITHUB_TEMPLATE_URLS['Positive'] = '';
-      GITHUB_TEMPLATE_URLS['Negative'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/be9c22ca4105328dd73fa059b833c6119b94b228/RKT_Negative.docx';
+      GITHUB_TEMPLATE_URLS['Negative'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/55d909fda714e4270bf995fde9e78c9faeb56509/RKT_Negative.docx';
       GITHUB_TEMPLATE_URLS['Negative and Cease'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
       GITHUB_TEMPLATE_URLS['Dry Case'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
       const posEl = document.getElementById('urlTemplatePositive');
       if (posEl) posEl.value = '';
       const negEl = document.getElementById('urlTemplateNegative');
-      if (negEl) negEl.value = 'https://github.com/dsreportj/reportgen/blob/be9c22ca4105328dd73fa059b833c6119b94b228/RKT_Negative.docx';
+      if (negEl) negEl.value = 'https://github.com/dsreportj/reportgen/blob/55d909fda714e4270bf995fde9e78c9faeb56509/RKT_Negative.docx';
       const negCeaseEl = document.getElementById('urlTemplateNegativeAndCease');
       if (negCeaseEl) negCeaseEl.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
       const dryEl = document.getElementById('urlTemplateDryCase');
@@ -1492,8 +1555,10 @@
       const form = document.getElementById('loginPasswordForm');
       const hint = document.getElementById('clickToUnlockHint');
       const input = document.getElementById('loginPasswordInput');
+      const errorMsg = document.getElementById('loginErrorMsg');
       if (form) form.classList.remove('hidden');
       if (hint) hint.textContent = 'Enter password below';
+      if (errorMsg) errorMsg.classList.add('hidden');
       if (input) {
         input.focus();
         input.select();
@@ -2049,6 +2114,10 @@
       if (ruleAFEl) {
         ruleAFEl.textContent = `${count} (${getActiveAFKeys().join(', ')})`;
       }
+      const ctrlRuleEl = document.getElementById('summaryRuleControlPhotos');
+      if (ctrlRuleEl) {
+        ctrlRuleEl.textContent = `${count} Photo${count > 1 ? 's' : ''} (${getActiveAFKeys().join(', ')})`;
+      }
       updateTagPreviewTable();
     }
 
@@ -2229,6 +2298,58 @@
       return list;
     }
 
+    function getSec31AreaConfigs() {
+      const configs = [];
+      if (SEC31_STATE.areas.bathroom) {
+        const bathCount = SEC31_STATE.bathroomCount === 2 ? 2 : 1;
+        for (let b = 0; b < bathCount; b++) {
+          const title = bathCount === 1 ? 'Bathroom' : (b === 0 ? 'Master Bathroom' : 'Guest Bathroom');
+          const bathObj = SEC31_STATE.bathrooms[b];
+          configs.push({
+            type: 'bathroom',
+            bathIdx: b,
+            title,
+            templatePrototype: 1,
+            hasFloor: !!bathObj.hasFloor,
+            hasShower: !!bathObj.hasShower,
+            hasBathtub: !!bathObj.hasBathtub
+          });
+        }
+      }
+      if (SEC31_STATE.areas.kitchen) {
+        configs.push({
+          type: 'kitchen',
+          title: 'Kitchen',
+          templatePrototype: 2,
+          hasFloor: true,
+          hasShower: false,
+          hasBathtub: false
+        });
+      }
+      if (SEC31_STATE.areas.balcony) {
+        configs.push({
+          type: 'balcony',
+          title: 'Balcony',
+          templatePrototype: 2,
+          hasFloor: true,
+          hasShower: false,
+          hasBathtub: false
+        });
+      }
+      if (SEC31_STATE.areas.other) {
+        const customName = (SEC31_STATE.otherAreaName || '').trim() || 'Other Areas';
+        configs.push({
+          type: 'other',
+          title: customName,
+          templatePrototype: 2,
+          hasFloor: true,
+          hasShower: false,
+          hasBathtub: false
+        });
+      }
+      return configs;
+    }
+
     function getActiveSec31Rows() {
       const rows = [];
       if (SEC31_STATE.areas.bathroom) {
@@ -2303,19 +2424,8 @@
     }
 
     function syncPTAVariablesFromSec31() {
-      const areaNames = [];
-      if (SEC31_STATE.areas.bathroom) {
-        if (SEC31_STATE.bathroomCount === 2) {
-          areaNames.push('Master Bathroom', 'Guest Bathroom');
-        } else {
-          areaNames.push('Bathroom');
-        }
-      }
-      if (SEC31_STATE.areas.kitchen) areaNames.push('Kitchen');
-      if (SEC31_STATE.areas.balcony) areaNames.push('Balcony');
-      if (SEC31_STATE.areas.other) {
-        areaNames.push((SEC31_STATE.otherAreaName || '').trim() || 'Other Areas');
-      }
+      const areaConfigs = getSec31AreaConfigs();
+      const areaNames = areaConfigs.map(c => c.title);
 
       if (areaNames.length > 0 && areaNames.length !== ptaCount) {
         const allAuto = [1, 2, 3, 4].every(i => {
@@ -2342,6 +2452,28 @@
         }
       }
       renderExtraPTAInputs();
+      updateSec31RuleSummary();
+    }
+
+    function updateSec31RuleSummary() {
+      const summaryEl = document.getElementById('summaryRuleSec31');
+      if (!summaryEl) return;
+      const configs = getSec31AreaConfigs();
+      if (configs.length === 0) {
+        summaryEl.textContent = 'None selected';
+        return;
+      }
+      const parts = configs.map((cfg, idx) => {
+        if (cfg.type === 'bathroom') {
+          const items = [];
+          if (cfg.hasFloor) items.push('Floor');
+          if (cfg.hasBathtub) items.push('Bathtub (ST)');
+          else if (cfg.hasShower) items.push('Shower (PT+ST)');
+          return `PTA${idx + 1}: ${cfg.title} [${items.join('+') || 'Floor'}]`;
+        }
+        return `PTA${idx + 1}: ${cfg.title} (PTA2 fmt)`;
+      });
+      summaryEl.textContent = parts.join(' • ');
     }
 
     function syncTestQuantitiesFromSec31() {
@@ -2390,9 +2522,23 @@
     function toggleSec31BathroomItem(bathIdx, itemKey, checked) {
       const bathObj = SEC31_STATE.bathrooms[bathIdx];
       if (!bathObj) return;
-      if (itemKey === 'floor') bathObj.hasFloor = !!checked;
-      else if (itemKey === 'shower') bathObj.hasShower = !!checked;
-      else if (itemKey === 'bathtub') bathObj.hasBathtub = !!checked;
+      if (itemKey === 'floor') {
+        bathObj.hasFloor = !!checked;
+      } else if (itemKey === 'shower') {
+        bathObj.hasShower = !!checked;
+        if (checked) {
+          bathObj.hasBathtub = false;
+          const tubCb = document.getElementById(`sec31Bath${bathIdx + 1}Bathtub`);
+          if (tubCb) tubCb.checked = false;
+        }
+      } else if (itemKey === 'bathtub') {
+        bathObj.hasBathtub = !!checked;
+        if (checked) {
+          bathObj.hasShower = false;
+          const shwCb = document.getElementById(`sec31Bath${bathIdx + 1}Shower`);
+          if (shwCb) shwCb.checked = false;
+        }
+      }
       renderSec31TestRows();
       syncTestQuantitiesFromSec31();
       updateTagPreviewTable();
@@ -2415,6 +2561,7 @@
       if (field === 'sign') {
         renderSec31TestRows();
       }
+      updateTagPreviewTable();
     }
 
     function renderSec31TestRows() {
@@ -2520,28 +2667,32 @@
 
       if (sectionKey === 'controlPhotos') {
         return afKeys.map((k, idx) => {
+          const afNum = idx + 1;
           const afLabel = getAFDisplayValue(k);
           return {
             group: `${k}: ${afLabel}`,
-            text: `Control Photo No. ${idx + 1} (${afLabel})`,
-            isCustom: true
+            afNum,
+            text: `Control Photo No. ${afNum} (${afLabel})`,
+            isCustom: false,
+            isExtra: false
           };
         });
       }
 
       if (sectionKey === 'apBefore' || sectionKey === 'apAfter' || sectionKey === 'apAddMon') {
         const list = [];
-        afKeys.forEach(k => {
+        afKeys.forEach((k, idx) => {
+          const afNum = idx + 1;
           const afLabel = getAFDisplayValue(k);
           afSequence.forEach(text => {
-            list.push({ group: afLabel, text });
+            list.push({ group: afLabel, afNum, text, isCustom: false, isExtra: false });
           });
         });
         return list;
       }
 
       if (sectionKey === 'ewBefore' || sectionKey === 'ewAfter' || sectionKey === 'ewAddMon') {
-        return ewSingle.map(text => ({ group: 'External Wall', text }));
+        return ewSingle.map(text => ({ group: 'External Wall', text, isCustom: false, isExtra: false }));
       }
 
       if (sectionKey === 'spDuring') {
@@ -2567,7 +2718,8 @@
         ];
 
         const list = [];
-        ptaList.forEach(ptaLabel => {
+        ptaList.forEach((ptaLabel, ptaIdx) => {
+          const ptaNum = ptaIdx + 1;
           const normalizedLabel = ptaLabel.trim().toLowerCase();
           const matchingRows = activeRows.filter(r => r.areaLabel.trim().toLowerCase() === normalizedLabel);
           const isKitchenOrBalcony = normalizedLabel === 'kitchen' || normalizedLabel === 'balcony';
@@ -2578,7 +2730,8 @@
           );
           const perPTASequence = areaHasST ? ptWithSTSequence : ptOnlySequence;
           perPTASequence.forEach(text => {
-            list.push({ group: ptaLabel, text });
+            const subType = /spraying/i.test(text) ? 'a' : (/ponding/i.test(text) ? 'b' : null);
+            list.push({ group: ptaLabel, ptaNum, subType, text, isCustom: false, isExtra: false });
           });
         });
         return list;
@@ -2592,17 +2745,118 @@
       sectionKeys.forEach(key => {
         const defaults = buildDefaultPhotoDesList(key);
         const existing = photoDesState[key] || [];
-        if (forceReset || existing.length !== defaults.length) {
+
+        if (forceReset) {
           photoDesState[key] = defaults;
-        } else {
-          photoDesState[key] = defaults.map((defItem, idx) => ({
-            group: defItem.group,
-            text: existing[idx] && typeof existing[idx].text === 'string' ? existing[idx].text : defItem.text,
-            isCustom: existing[idx] ? existing[idx].isCustom : defItem.isCustom
-          }));
+          return;
         }
+
+        const existingStandard = existing.filter(item => !item.isExtra);
+        const existingExtras = existing.filter(item => item.isExtra);
+
+        const merged = defaults.map((defItem, idx) => {
+          const prev = existingStandard[idx];
+          if (key === 'controlPhotos') {
+            return {
+              group: defItem.group,
+              afNum: defItem.afNum,
+              text: prev && prev.isCustom ? prev.text : defItem.text,
+              isCustom: prev ? !!prev.isCustom : false,
+              isExtra: false
+            };
+          }
+          return {
+            group: defItem.group,
+            afNum: defItem.afNum,
+            ptaNum: defItem.ptaNum,
+            subType: defItem.subType,
+            text: prev && typeof prev.text === 'string' ? prev.text : defItem.text,
+            isCustom: prev ? !!prev.isCustom : false,
+            isExtra: false
+          };
+        });
+
+        existingExtras.forEach(extraItem => {
+          merged.push({ ...extraItem, isExtra: true });
+        });
+
+        photoDesState[key] = merged;
       });
       renderPhotoDescriptionsUI();
+      autoPopulatePhotoNumberRanges();
+    }
+
+    function formatPhotoRangeString(nums) {
+      const sorted = Array.from(new Set(nums.filter(n => Number.isFinite(n) && n > 0))).sort((a, b) => a - b);
+      if (sorted.length === 0) return '';
+      const ranges = [];
+      let start = sorted[0];
+      let end = sorted[0];
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] === end + 1) {
+          end = sorted[i];
+        } else {
+          ranges.push(start === end ? `${start}` : `${start}-${end}`);
+          start = end = sorted[i];
+        }
+      }
+      ranges.push(start === end ? `${start}` : `${start}-${end}`);
+      return ranges.join(',');
+    }
+
+    function autoPopulatePhotoNumberRanges() {
+      const sectionOrder = ['controlPhotos', 'apBefore', 'ewBefore', 'spDuring', 'apAfter', 'ewAfter'];
+      if (includeAddRM) {
+        sectionOrder.push('apAddMon', 'ewAddMon');
+      }
+
+      const ewNums = [];
+      const afNumsMap = { 1: [], 2: [], 3: [], 4: [] };
+      const pta1aNums = [];
+      const pta1bNums = [];
+      const ptaOtherNums = { 2: [], 3: [], 4: [] };
+
+      let counter = 1;
+      sectionOrder.forEach(secKey => {
+        const items = photoDesState[secKey] || [];
+        items.forEach(item => {
+          const pn = counter++;
+          if (secKey === 'ewBefore' || secKey === 'ewAfter' || secKey === 'ewAddMon') {
+            ewNums.push(pn);
+          } else if (secKey === 'apBefore' || secKey === 'apAfter' || secKey === 'apAddMon') {
+            const afNum = item.afNum || 1;
+            if (afNumsMap[afNum]) afNumsMap[afNum].push(pn);
+          } else if (secKey === 'spDuring') {
+            const ptaNum = item.ptaNum || 1;
+            if (ptaNum === 1) {
+              if (item.subType === 'a' || /spraying/i.test(item.text || '')) {
+                pta1aNums.push(pn);
+              } else if (item.subType === 'b' || /ponding/i.test(item.text || '')) {
+                pta1bNums.push(pn);
+              }
+            } else if (ptaOtherNums[ptaNum]) {
+              ptaOtherNums[ptaNum].push(pn);
+            }
+          }
+        });
+      });
+
+      const applyAutoVal = (id, nums) => {
+        const el = document.getElementById(id);
+        if (el && el.dataset.manual !== 'true') {
+          el.value = formatPhotoRangeString(nums);
+        }
+      };
+
+      applyAutoVal('pnEwInput', ewNums);
+      for (let i = 1; i <= 4; i++) {
+        applyAutoVal(`pnAf${i}Input`, i <= afCount ? afNumsMap[i] : []);
+      }
+      applyAutoVal('pnPta1aInput', pta1aNums);
+      applyAutoVal('pnPta1bInput', pta1bNums);
+      for (let i = 2; i <= 4; i++) {
+        applyAutoVal(`pnPta${i}Input`, i <= ptaCount ? ptaOtherNums[i] : []);
+      }
     }
 
     function selectPhotoDesPreset(sectionKey, idx, val) {
@@ -2614,23 +2868,30 @@
         photoDesState[sectionKey][idx].text = val;
       }
       renderPhotoDescriptionsUI();
+      autoPopulatePhotoNumberRanges();
     }
 
     function updatePhotoDesItem(sectionKey, idx, value) {
       if (photoDesState[sectionKey] && photoDesState[sectionKey][idx]) {
         photoDesState[sectionKey][idx].text = value;
+        if (sectionKey === 'controlPhotos') {
+          photoDesState[sectionKey][idx].isCustom = true;
+        }
       }
+      autoPopulatePhotoNumberRanges();
     }
 
     function movePhotoDesItem(sectionKey, idx, direction) {
       const list = photoDesState[sectionKey];
-      if (!list) return;
+      if (!list || !list[idx] || !list[idx].isExtra) return;
       const targetIdx = idx + direction;
       if (targetIdx < 0 || targetIdx >= list.length) return;
+      if (!list[targetIdx].isExtra) return;
       const temp = list[idx];
       list[idx] = list[targetIdx];
       list[targetIdx] = temp;
       renderPhotoDescriptionsUI();
+      autoPopulatePhotoNumberRanges();
     }
 
     function insertPhotoDesItem(sectionKey, insertAfterIdx) {
@@ -2640,23 +2901,29 @@
       const refItem = list[insertAfterIdx] || list[list.length - 1];
       const defaultGroup = refItem
         ? refItem.group
-        : (sectionKey === 'controlPhotos' ? 'Control Photo' : (sectionKey.startsWith('ew') ? 'External Wall' : (sectionKey === 'spDuring' ? 'PTA 1' : getAFDisplayValue('AF1'))));
+        : (sectionKey === 'controlPhotos' ? 'Extra Control Photo' : (sectionKey.startsWith('ew') ? 'External Wall' : (sectionKey === 'spDuring' ? 'PTA 1' : getAFDisplayValue('AF1'))));
       const defaultText = sectionKey === 'controlPhotos'
         ? `Control Photo No. ${list.length + 1}`
         : (presets[0] || '');
-      const targetPos = insertAfterIdx < 0 ? 0 : Math.min(list.length, insertAfterIdx + 1);
+      const targetPos = insertAfterIdx < 0 ? list.length : Math.min(list.length, insertAfterIdx + 1);
       list.splice(targetPos, 0, {
         group: defaultGroup,
+        afNum: refItem && refItem.afNum ? refItem.afNum : 1,
+        ptaNum: refItem && refItem.ptaNum ? refItem.ptaNum : 1,
         text: defaultText,
-        isCustom: sectionKey === 'controlPhotos'
+        isCustom: sectionKey === 'controlPhotos',
+        isExtra: true
       });
       renderPhotoDescriptionsUI();
+      autoPopulatePhotoNumberRanges();
     }
 
     function removePhotoDesItem(sectionKey, idx) {
-      if (!photoDesState[sectionKey]) return;
-      photoDesState[sectionKey].splice(idx, 1);
+      const list = photoDesState[sectionKey];
+      if (!list || !list[idx] || !list[idx].isExtra) return;
+      list.splice(idx, 1);
       renderPhotoDescriptionsUI();
+      autoPopulatePhotoNumberRanges();
     }
 
     function renderPhotoDescriptionsUI() {
@@ -2664,13 +2931,13 @@
       if (!container) return;
 
       const sections = [
-        { key: 'controlPhotos', title: 'Control Photos (Control Photo No. 1–' + afCount + ')', visible: true, isControl: true },
-        { key: 'apBefore', title: 'Affected Premises - Before Test', visible: true },
+        { key: 'controlPhotos', title: '5.1 Control Photos (Auto-scaled to ' + afCount + ' AF' + (afCount > 1 ? 's' : '') + ')', visible: true, isControl: true },
+        { key: 'apBefore', title: '5.2 Affected Premises - Before Test (3 per AF = ' + (afCount * 3) + ' standard)', visible: true },
         { key: 'ewBefore', title: 'External Wall - Before Test', visible: true },
         { key: 'spDuring', title: 'Suspected Premises - During Test', visible: true },
-        { key: 'apAfter', title: 'Affected Premises - After Test', visible: true },
+        { key: 'apAfter', title: 'Affected Premises - After Test (3 per AF = ' + (afCount * 3) + ' standard)', visible: true },
         { key: 'ewAfter', title: 'External Wall - After Test', visible: true },
-        { key: 'apAddMon', title: 'Affected Premises - Additional Monitoring', visible: includeAddRM },
+        { key: 'apAddMon', title: 'Affected Premises - Additional Monitoring (3 per AF = ' + (afCount * 3) + ' standard)', visible: includeAddRM },
         { key: 'ewAddMon', title: 'External Wall - Additional Monitoring', visible: includeAddRM }
       ];
 
@@ -2686,6 +2953,9 @@
             const photoNumber = runningPhotoNo++;
             const matchesPreset = presets.includes(item.text);
             const showCustomInput = item.isCustom || (!matchesPreset && item.text !== '');
+            const isExtra = !!item.isExtra;
+            const prevIsExtra = idx > 0 && !!items[idx - 1].isExtra;
+            const nextIsExtra = idx < items.length - 1 && !!items[idx + 1].isExtra;
 
             const optionsHtml = presets.map(p =>
               `<option value="${escapeHtml(p)}" ${!showCustomInput && item.text === p ? 'selected' : ''}>${escapeHtml(p)}</option>`
@@ -2693,7 +2963,7 @@
 
             return `
               <div class="space-y-1">
-                <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-white p-2 rounded-lg border ${sec.isControl ? 'border-amber-200/90' : 'border-sage-200/90'} shadow-2xs">
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-white p-2 rounded-lg border ${isExtra ? 'border-amber-300 bg-amber-50/30' : (sec.isControl ? 'border-amber-200/90' : 'border-sage-200/90')} shadow-2xs">
                   <span class="w-12 shrink-0 text-[11px] font-mono font-bold ${sec.isControl ? 'text-amber-800' : 'text-sage-700'} text-right">No. ${photoNumber}</span>
                   <span class="hidden md:inline-block w-32 shrink-0 truncate text-[11px] font-medium ${sec.isControl ? 'text-amber-900 bg-amber-100/80' : 'text-sage-700 bg-sage-100'} px-2 py-1 rounded-md" title="${escapeHtml(item.group)}">${escapeHtml(item.group)}</span>
                   <div class="flex-1 min-w-[200px] flex flex-col sm:flex-row gap-1.5">
@@ -2709,10 +2979,16 @@
                     `}
                   </div>
                   <div class="flex items-center gap-1 shrink-0 ml-auto">
-                    <button type="button" onclick="movePhotoDesItem('${sec.key}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="px-1.5 py-1 rounded border border-sage-200 text-[11px] font-bold text-sage-700 hover:bg-sage-100 disabled:opacity-30 disabled:pointer-events-none transition">↑</button>
-                    <button type="button" onclick="movePhotoDesItem('${sec.key}', ${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} title="Move Down" class="px-1.5 py-1 rounded border border-sage-200 text-[11px] font-bold text-sage-700 hover:bg-sage-100 disabled:opacity-30 disabled:pointer-events-none transition">↓</button>
-                    <button type="button" onclick="insertPhotoDesItem('${sec.key}', ${idx})" title="Insert item below" class="px-2 py-1 rounded border border-sage-300 bg-sage-50 text-[11px] font-semibold text-sage-800 hover:bg-sage-100 transition">+ Insert</button>
-                    <button type="button" onclick="removePhotoDesItem('${sec.key}', ${idx})" title="Remove item" class="px-1.5 py-1 rounded border border-rose-200 bg-rose-50 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition">×</button>
+                    ${!sec.isControl ? `
+                      <button type="button" onclick="insertPhotoDesItem('${sec.key}', ${idx})" title="Insert extra description below" class="px-2 py-1 rounded border border-sage-300 bg-sage-50 text-[11px] font-semibold text-sage-800 hover:bg-sage-100 transition">+ Insert</button>
+                    ` : ''}
+                    ${isExtra ? `
+                      <button type="button" onclick="movePhotoDesItem('${sec.key}', ${idx}, -1)" ${!prevIsExtra ? 'disabled' : ''} title="Move Extra Item Up" class="px-1.5 py-1 rounded border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-30 disabled:pointer-events-none transition">↑</button>
+                      <button type="button" onclick="movePhotoDesItem('${sec.key}', ${idx}, 1)" ${!nextIsExtra ? 'disabled' : ''} title="Move Extra Item Down" class="px-1.5 py-1 rounded border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-30 disabled:pointer-events-none transition">↓</button>
+                      <button type="button" onclick="removePhotoDesItem('${sec.key}', ${idx})" title="Remove extra item" class="px-1.5 py-1 rounded border border-rose-200 bg-rose-50 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition">×</button>
+                    ` : `
+                      <span class="px-1.5 py-1 text-[10px] font-medium text-sage-400 select-none">Seq</span>
+                    `}
                   </div>
                 </div>
               </div>
@@ -2722,7 +2998,7 @@
           const startNo = runningPhotoNo - items.length;
           const endNo = runningPhotoNo - 1;
           const badgeText = items.length > 0
-            ? (sec.isControl ? `Photo No. ${startNo}–${endNo} (Control Photos)` : `Starts at No. ${startNo} (${items.length} <Des>)`)
+            ? (sec.isControl ? `Photo No. ${startNo}–${endNo} (5.1 Control Photos)` : `Starts at No. ${startNo} (${items.length} <Des>)`)
             : '0 items';
 
           return `
@@ -2731,13 +3007,15 @@
                 <h4 class="text-xs font-bold text-sage-900">${escapeHtml(sec.title)}</h4>
                 <div class="flex items-center gap-2">
                   <span class="text-[11px] font-medium ${sec.isControl ? 'text-amber-800' : 'text-sage-600'}">${escapeHtml(badgeText)}</span>
-                  <button type="button" onclick="insertPhotoDesItem('${sec.key}', ${items.length - 1})" class="px-2.5 py-1 rounded-lg ${sec.isControl ? 'bg-amber-700 hover:bg-amber-800' : 'bg-sage-700 hover:bg-sage-800'} text-white text-[11px] font-semibold transition">
-                    ${sec.isControl ? '+ Add Photo Before No. ' + runningPhotoNo : '+ Add Item'}
-                  </button>
+                  ${!sec.isControl ? `
+                    <button type="button" onclick="insertPhotoDesItem('${sec.key}', ${items.length - 1})" class="px-2.5 py-1 rounded-lg bg-sage-700 hover:bg-sage-800 text-white text-[11px] font-semibold transition">
+                      + Add Extra Item
+                    </button>
+                  ` : ''}
                 </div>
               </div>
               <div class="space-y-1.5">
-                ${rowsHtml || `<p class="text-xs text-sage-500 italic py-1">No items. Click "+ Add" above to insert one.</p>`}
+                ${rowsHtml || `<p class="text-xs text-sage-500 italic py-1">No items.</p>`}
               </div>
             </div>
           `;
@@ -2775,17 +3053,186 @@
       return numbers;
     }
 
+    function replaceAFTagsInNode(node, targetAFNum) {
+      if (!node || !targetAFNum) return;
+      const tNodes = Array.from(node.getElementsByTagName('w:t'));
+      tNodes.forEach(t => {
+        const txt = t.textContent || '';
+        if (/(?:<|«)\s*AF\d+\s*(?:>|»)/i.test(txt)) {
+          t.textContent = txt.replace(/(?:<|«)\s*AF\d+\s*(?:>|»)/gi, `<AF${targetAFNum}>`);
+        }
+      });
+    }
+
+    function removeNodeWithFollowingEmptyParagraph(node) {
+      if (!node || !node.parentNode) return;
+      const next = node.nextSibling;
+      if (next && next.nodeName === 'w:p' && (next.textContent || '').trim() === '') {
+        const pPr = next.getElementsByTagName('w:pPr')[0];
+        if (!pPr || !pPr.getElementsByTagName('w:sectPr')[0]) {
+          next.parentNode.removeChild(next);
+        }
+      }
+      node.parentNode.removeChild(node);
+    }
+
+    function syncControlPhotosInDocxXml(xmlDoc) {
+      const body = xmlDoc.getElementsByTagName('w:body')[0];
+      if (!body) return;
+
+      const pnTagRegex = /(?:<|«)\s*PN\s*(?:>|»)/i;
+      const afTagRegex = /(?:<|«)\s*AF(\d+)\s*(?:>|»)/i;
+
+      const bodyChildren = Array.from(body.childNodes);
+      let sec51StartIdx = -1;
+      let sec51EndIdx = bodyChildren.length;
+
+      for (let i = 0; i < bodyChildren.length; i++) {
+        const node = bodyChildren[i];
+        if (node.nodeName !== 'w:p') continue;
+        const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+        if (sec51StartIdx === -1) {
+          if (/5\.1\b/i.test(txt) || (/Control\s*Photo/i.test(txt) && !pnTagRegex.test(txt) && !afTagRegex.test(txt))) {
+            sec51StartIdx = i;
+          }
+        } else {
+          if (/5\.2\b/i.test(txt) || /Affected Premises\s*-\s*Before Test/i.test(txt)) {
+            sec51EndIdx = i;
+            break;
+          }
+        }
+      }
+
+      if (sec51StartIdx === -1) return;
+
+      const controlItems = photoDesState.controlPhotos || [];
+      const targetCount = controlItems.length;
+
+      const controlTables = [];
+      for (let i = sec51StartIdx + 1; i < sec51EndIdx; i++) {
+        const node = bodyChildren[i];
+        if (node.nodeName === 'w:tbl') {
+          const tblText = node.textContent || '';
+          if (pnTagRegex.test(tblText) || afTagRegex.test(tblText) || /Control\s*Photo/i.test(tblText)) {
+            controlTables.push(node);
+          }
+        }
+      }
+
+      if (controlTables.length > 1) {
+        while (controlTables.length > targetCount) {
+          const extraTbl = controlTables.pop();
+          let prev = extraTbl.previousSibling;
+          while (prev && prev.nodeName === 'w:p' && (prev.textContent || '').trim() === '') {
+            const toDel = prev;
+            prev = prev.previousSibling;
+            toDel.parentNode.removeChild(toDel);
+          }
+          if (prev && prev.nodeName === 'w:p') {
+            const prevTxt = (prev.textContent || '').trim();
+            if (/Control\s*Photo/i.test(prevTxt) || afTagRegex.test(prevTxt)) {
+              prev.parentNode.removeChild(prev);
+            }
+          }
+          removeNodeWithFollowingEmptyParagraph(extraTbl);
+        }
+
+        while (controlTables.length < targetCount && controlTables.length > 0) {
+          const nextNum = controlTables.length + 1;
+          const templateTbl = controlTables[controlTables.length - 1];
+          const clonedTbl = templateTbl.cloneNode(true);
+          replaceAFTagsInNode(clonedTbl, nextNum);
+
+          const clonedTNodes = Array.from(clonedTbl.getElementsByTagName('w:t'));
+          clonedTNodes.forEach(t => {
+            if (/Control\s*Photo\s*(?:No\.?)?\s*\d+/i.test(t.textContent || '')) {
+              t.textContent = t.textContent.replace(/(Control\s*Photo\s*(?:No\.?)?\s*)\d+/gi, `$1${nextNum}`);
+            }
+          });
+
+          templateTbl.parentNode.insertBefore(clonedTbl, templateTbl.nextSibling);
+          controlTables.push(clonedTbl);
+        }
+
+        controlTables.forEach((tbl, idx) => {
+          const afNum = idx + 1;
+          replaceAFTagsInNode(tbl, afNum);
+          const tNodes = Array.from(tbl.getElementsByTagName('w:t'));
+          tNodes.forEach(t => {
+            if (/Control\s*Photo\s*(?:No\.?)?\s*\d+/i.test(t.textContent || '')) {
+              t.textContent = t.textContent.replace(/(Control\s*Photo\s*(?:No\.?)?\s*)\d+/gi, `$1${afNum}`);
+            }
+          });
+        });
+      } else if (controlTables.length === 1) {
+        const tbl = controlTables[0];
+        const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+        const rowBlocks = [];
+        let rIdx = 0;
+        while (rIdx < rows.length) {
+          const cur = rows[rIdx];
+          const curHasTag = pnTagRegex.test(cur.textContent || '') || afTagRegex.test(cur.textContent || '');
+          const nxt = rows[rIdx + 1];
+          const nxtHasTag = nxt ? (pnTagRegex.test(nxt.textContent || '') || afTagRegex.test(nxt.textContent || '')) : false;
+          if (!curHasTag && nxt && nxtHasTag) {
+            rowBlocks.push({ imgRow: cur, capRow: nxt });
+            rIdx += 2;
+          } else if (curHasTag) {
+            rowBlocks.push({ imgRow: null, capRow: cur });
+            rIdx += 1;
+          } else {
+            rIdx += 1;
+          }
+        }
+
+        if (rowBlocks.length > 0) {
+          while (rowBlocks.length > targetCount) {
+            const extra = rowBlocks.pop();
+            if (extra.imgRow && extra.imgRow.parentNode === tbl) tbl.removeChild(extra.imgRow);
+            if (extra.capRow && extra.capRow.parentNode === tbl) tbl.removeChild(extra.capRow);
+          }
+          while (rowBlocks.length < targetCount) {
+            const nextNum = rowBlocks.length + 1;
+            const tpl = rowBlocks[rowBlocks.length - 1];
+            const newImg = tpl.imgRow ? tpl.imgRow.cloneNode(true) : null;
+            const newCap = tpl.capRow.cloneNode(true);
+            replaceAFTagsInNode(newCap, nextNum);
+            if (newImg) tbl.appendChild(newImg);
+            tbl.appendChild(newCap);
+            rowBlocks.push({ imgRow: newImg, capRow: newCap });
+          }
+          rowBlocks.forEach((blk, idx) => {
+            replaceAFTagsInNode(blk.capRow, idx + 1);
+          });
+        }
+      }
+
+      const updatedChildren = Array.from(body.childNodes);
+      for (let i = sec51StartIdx + 1; i < updatedChildren.length; i++) {
+        const node = updatedChildren[i];
+        if (node.nodeName === 'w:p') {
+          const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+          if (/5\.2\b/i.test(txt) || /Affected Premises\s*-\s*Before Test/i.test(txt)) break;
+          const afMatch = txt.match(afTagRegex);
+          if (afMatch && parseInt(afMatch[1], 10) > targetCount) {
+            if (node.parentNode) node.parentNode.removeChild(node);
+          }
+        }
+      }
+    }
+
     function syncPhotoTableSlotsInDocxXml(docXml) {
       try {
         return transformDocxXmlSafely(docXml, (xmlDoc) => {
           const body = xmlDoc.getElementsByTagName('w:body')[0];
           if (!body) return;
 
+          syncControlPhotosInDocxXml(xmlDoc);
+
           const pnTagRegex = /(?:<|«)\s*PN\s*(?:>|»)/i;
           const slotTagRegex = /(?:<|«)\s*(?:PN|Des)\s*(?:>|»)/i;
 
           const sectionTables = {
-            controlPhotos: [],
             apBefore: [],
             ewBefore: [],
             spDuring: [],
@@ -2795,24 +3242,41 @@
             ewAddMon: []
           };
 
+          const allTrailingPhotoTables = [];
           let currentSection = '';
+          let inSection52OrLater = false;
+
           Array.from(body.childNodes).forEach(node => {
             if (node.nodeName === 'w:p') {
               const heading = (node.textContent || '').replace(/\s+/g, ' ').trim();
-              if (/Control\s*Photo/i.test(heading) && !pnTagRegex.test(heading)) currentSection = 'controlPhotos';
-              else if (/Affected Premises\s*-\s*Before Test/i.test(heading)) currentSection = 'apBefore';
+              if (/5\.2\b/i.test(heading) || /Affected Premises\s*-\s*Before Test/i.test(heading)) {
+                inSection52OrLater = true;
+              }
+              if (/Affected Premises\s*-\s*Before Test/i.test(heading)) currentSection = 'apBefore';
               else if (/External Wall\s*-\s*Before Test/i.test(heading)) currentSection = 'ewBefore';
               else if (/Suspected Premises\s*-\s*During Test/i.test(heading)) currentSection = 'spDuring';
               else if (/Affected Premises\s*-\s*After Test/i.test(heading)) currentSection = 'apAfter';
               else if (/External Wall\s*-\s*After Test/i.test(heading)) currentSection = 'ewAfter';
               else if (/Affected Premises\s*-\s*Additional Monitoring/i.test(heading)) currentSection = 'apAddMon';
               else if (/External Wall\s*-\s*Additional Monitoring/i.test(heading)) currentSection = 'ewAddMon';
-            } else if (node.nodeName === 'w:tbl' && currentSection && sectionTables[currentSection]) {
+              else if (/^Appendix\b|^6\.\s/i.test(heading)) {
+                currentSection = '';
+                inSection52OrLater = false;
+              }
+            } else if (node.nodeName === 'w:tbl') {
               const tblText = node.textContent || '';
               if (slotTagRegex.test(tblText)) {
-                sectionTables[currentSection].push(node);
+                if (currentSection && sectionTables[currentSection]) {
+                  sectionTables[currentSection].push(node);
+                } else if (inSection52OrLater) {
+                  allTrailingPhotoTables.push(node);
+                }
               }
             }
+          });
+
+          allTrailingPhotoTables.forEach(tbl => {
+            removeNodeWithFollowingEmptyParagraph(tbl);
           });
 
           const clearCellContentPreserveProps = (tc) => {
@@ -2834,20 +3298,49 @@
           Object.entries(sectionTables).forEach(([secKey, tables]) => {
             if (!tables || tables.length === 0) return;
             const isSectionVisible = (secKey !== 'apAddMon' && secKey !== 'ewAddMon') || includeAddRM;
-            const targetCount = isSectionVisible ? (photoDesState[secKey] || []).length : 0;
+            const itemsList = isSectionVisible ? (photoDesState[secKey] || []) : [];
+            const targetCount = itemsList.length;
 
             if (targetCount === 0) {
               tables.forEach(tbl => {
-                if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
+                removeNodeWithFollowingEmptyParagraph(tbl);
               });
               return;
             }
 
-            const primaryTbl = tables[0];
-            for (let t = 1; t < tables.length; t++) {
-              if (tables[t].parentNode) tables[t].parentNode.removeChild(tables[t]);
+            const isMultiSeparateTables = tables.length > 1;
+            const isAFPhotoSection = (secKey === 'apBefore' || secKey === 'apAfter' || secKey === 'apAddMon');
+
+            if (isMultiSeparateTables) {
+              while (tables.length > targetCount) {
+                const extraTbl = tables.pop();
+                removeNodeWithFollowingEmptyParagraph(extraTbl);
+              }
+              while (tables.length < targetCount) {
+                const newIdx = tables.length;
+                const itemMeta = itemsList[newIdx];
+                const afNum = (itemMeta && itemMeta.afNum) ? itemMeta.afNum : (Math.floor(newIdx / 3) + 1);
+                const templateIdx = isAFPhotoSection ? Math.min(tables.length - 1, newIdx % 3) : (tables.length - 1);
+                const templateTbl = tables[templateIdx];
+                const clonedTbl = templateTbl.cloneNode(true);
+                if (isAFPhotoSection) {
+                  replaceAFTagsInNode(clonedTbl, afNum);
+                }
+                const lastTbl = tables[tables.length - 1];
+                lastTbl.parentNode.insertBefore(clonedTbl, lastTbl.nextSibling);
+                tables.push(clonedTbl);
+              }
+              if (isAFPhotoSection) {
+                tables.forEach((tbl, idx) => {
+                  const itemMeta = itemsList[idx];
+                  const afNum = (itemMeta && itemMeta.afNum) ? itemMeta.afNum : (Math.floor(idx / 3) + 1);
+                  replaceAFTagsInNode(tbl, afNum);
+                });
+              }
+              return;
             }
 
+            const primaryTbl = tables[0];
             const allRows = Array.from(primaryTbl.getElementsByTagName('w:tr'));
             if (allRows.length === 0) return;
 
@@ -2888,9 +3381,11 @@
 
             const slotsPerBlock = Math.max(1, slotCellIndices.length);
             const requiredBlocks = Math.ceil(targetCount / slotsPerBlock);
-            const templateBlock = rowBlocks[rowBlocks.length - 1];
 
             while (rowBlocks.length < requiredBlocks) {
+              const nextBlockIdx = rowBlocks.length;
+              const tplIdx = isAFPhotoSection ? Math.min(rowBlocks.length - 1, nextBlockIdx % 3) : (rowBlocks.length - 1);
+              const templateBlock = rowBlocks[tplIdx];
               const newImageRow = templateBlock.imageRow ? templateBlock.imageRow.cloneNode(true) : null;
               const newCaptionRow = templateBlock.captionRow.cloneNode(true);
               if (newImageRow) primaryTbl.appendChild(newImageRow);
@@ -2908,6 +3403,20 @@
               }
             }
 
+            if (isAFPhotoSection) {
+              rowBlocks.forEach((blk, bIdx) => {
+                const capCells = Array.from(blk.captionRow.getElementsByTagName('w:tc'));
+                slotCellIndices.forEach((cellIdx, sIdx) => {
+                  const globalItemIdx = bIdx * slotsPerBlock + sIdx;
+                  if (globalItemIdx < targetCount && capCells[cellIdx]) {
+                    const itemMeta = itemsList[globalItemIdx];
+                    const afNum = (itemMeta && itemMeta.afNum) ? itemMeta.afNum : (Math.floor(globalItemIdx / 3) + 1);
+                    replaceAFTagsInNode(capCells[cellIdx], afNum);
+                  }
+                });
+              });
+            }
+
             const remainder = targetCount % slotsPerBlock;
             if (remainder > 0 && slotsPerBlock > 1) {
               const lastBlock = rowBlocks[rowBlocks.length - 1];
@@ -2921,6 +3430,17 @@
               }
             }
           });
+
+          if (!includeAddRM) {
+            Array.from(body.childNodes).forEach(node => {
+              if (node.nodeName === 'w:p') {
+                const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+                if (/^(?:Affected Premises|External Wall)\s*-\s*Additional Monitoring$/i.test(txt)) {
+                  if (node.parentNode) node.parentNode.removeChild(node);
+                }
+              }
+            });
+          }
         });
       } catch (e) {
         console.warn('syncPhotoTableSlotsInDocxXml warning:', e);
@@ -3061,21 +3581,34 @@
         payload[`LabDye${dIdx + 1}`] = labDyes.has(normalizeDyeName(dyeName)) ? '☑' : '☐';
       });
 
+      const areaConfigs = getSec31AreaConfigs();
+      const effectivePTACount = currentReportType !== 'Dry Case' && areaConfigs.length > 0
+        ? areaConfigs.length
+        : ptaCount;
+
       const activePTAs = [];
-      for (let i = 1; i <= Math.max(4, ptaCount); i++) {
-        const active = i <= ptaCount;
+      for (let i = 1; i <= Math.max(4, effectivePTACount); i++) {
+        const active = i <= effectivePTACount;
         let ptaVal = '';
         let pnVal = '';
         if (i <= 4) {
           ptaVal = active ? (document.getElementById(`pta${i}Input`)?.value || '') : '';
-          pnVal = active ? (document.getElementById(`pnPta${i}Input`)?.value || '') : '';
+          if (i === 1) {
+            const p1a = active ? (document.getElementById('pnPta1aInput')?.value || '') : '';
+            const p1b = active ? (document.getElementById('pnPta1bInput')?.value || '') : '';
+            payload.PN_PTA1a = p1a;
+            payload.PN_PTA1b = p1b;
+          } else {
+            pnVal = active ? (document.getElementById(`pnPta${i}Input`)?.value || '') : '';
+            payload[`PN_PTA${i}`] = pnVal;
+          }
         } else {
           const rec = extraPTARecords[i - 5] || {};
           ptaVal = active ? (rec.text || '') : '';
           pnVal = active ? (rec.pn || '') : '';
+          payload[`PN_PTA${i}`] = pnVal;
         }
         payload[`PTA${i}`] = ptaVal;
-        payload[`PN_PTA${i}`] = pnVal;
         if (active && ptaVal.trim()) activePTAs.push(ptaVal.trim());
 
         const ptaNorm = ptaVal.trim().toLowerCase();
@@ -3086,6 +3619,11 @@
         });
       }
       payload.PTA = activePTAs.join(', ');
+
+      payload.PN_EW = document.getElementById('pnEwInput')?.value || '';
+      for (let i = 1; i <= 4; i++) {
+        payload[`PN_AF${i}`] = i <= afCount ? (document.getElementById(`pnAf${i}Input`)?.value || '') : '';
+      }
 
       return payload;
     }
@@ -3099,7 +3637,7 @@
       tbody.innerHTML = entries.map(([key, val]) => `
         <tr>
           <td class="px-3 py-1.5 font-mono font-semibold text-sage-800">&lt;${escapeHtml(key)}&gt;</td>
-          <td class="px-3 py-1.5 text-sage-900">${val ? escapeHtml(String(val)) : '<span class="text-sage-400 italic">(empty)</span>'}</td>
+          <td class="px-3 py-1.5 text-sage-900 whitespace-pre-line">${val ? escapeHtml(String(val)) : '<span class="text-sage-400 italic">(empty)</span>'}</td>
         </tr>
       `).join('');
     }
@@ -3300,6 +3838,169 @@
       }
     }
 
+    function replacePTATagsInNode(node, targetNum) {
+      if (!node || !targetNum) return;
+      const tNodes = Array.from(node.getElementsByTagName('w:t'));
+      tNodes.forEach(t => {
+        let txt = t.textContent || '';
+        if (/(?:<|«)\s*(?:PN_PTA|PTA|Dye\d+_PTA)\d+/i.test(txt)) {
+          txt = txt.replace(/((?:<|«)\s*PN_PTA)\d+(\s*(?:>|»))/gi, `$1${targetNum}$2`);
+          txt = txt.replace(/((?:<|«)\s*PTA)\d+(\s*(?:>|»))/gi, `$1${targetNum}$2`);
+          txt = txt.replace(/((?:<|«)\s*Dye\d+_PTA)\d+(\s*(?:>|»))/gi, `$1${targetNum}$2`);
+          t.textContent = txt;
+        }
+      });
+    }
+
+    function configurePTABlockContent(nodes, cfg) {
+      if (!nodes || !cfg) return;
+      const isShowerOrBathtub = (txt) => /Shower\s*Area|Bathtub/i.test(txt);
+      const isFloorSlab = (txt) => /Floor\s*Slab/i.test(txt);
+
+      nodes.forEach(node => {
+        if (node.nodeName === 'w:tbl') {
+          const rows = Array.from(node.getElementsByTagName('w:tr'));
+          rows.forEach(tr => {
+            const rowText = tr.textContent || '';
+            if (isShowerOrBathtub(rowText)) {
+              if (cfg.type !== 'bathroom' || (!cfg.hasShower && !cfg.hasBathtub)) {
+                if (tr.parentNode) tr.parentNode.removeChild(tr);
+              } else if (cfg.hasBathtub) {
+                const tNodes = Array.from(tr.getElementsByTagName('w:t'));
+                tNodes.forEach(t => {
+                  const val = t.textContent || '';
+                  if (/Shower\s*Area\s*\(\s*PT\s*\+\s*ST\s*\)/i.test(val)) {
+                    t.textContent = val.replace(/Shower\s*Area\s*\(\s*PT\s*\+\s*ST\s*\)/gi, 'Bathtub (ST)');
+                  } else if (/Shower\s*Area/i.test(val)) {
+                    t.textContent = val.replace(/Shower\s*Area/gi, 'Bathtub (ST)');
+                  }
+                });
+              }
+            } else if (isFloorSlab(rowText)) {
+              if (cfg.type === 'bathroom' && !cfg.hasFloor) {
+                if (tr.parentNode) tr.parentNode.removeChild(tr);
+              }
+            }
+          });
+        } else if (node.nodeName === 'w:p') {
+          const pText = node.textContent || '';
+          if (isShowerOrBathtub(pText)) {
+            if (cfg.type !== 'bathroom' || (!cfg.hasShower && !cfg.hasBathtub)) {
+              if (node.parentNode) node.parentNode.removeChild(node);
+            } else if (cfg.hasBathtub) {
+              const tNodes = Array.from(node.getElementsByTagName('w:t'));
+              tNodes.forEach(t => {
+                const val = t.textContent || '';
+                if (/Shower\s*Area\s*\(\s*PT\s*\+\s*ST\s*\)/i.test(val)) {
+                  t.textContent = val.replace(/Shower\s*Area\s*\(\s*PT\s*\+\s*ST\s*\)/gi, 'Bathtub (ST)');
+                } else if (/Shower\s*Area/i.test(val)) {
+                  t.textContent = val.replace(/Shower\s*Area/gi, 'Bathtub (ST)');
+                }
+              });
+            }
+          } else if (isFloorSlab(pText)) {
+            if (cfg.type === 'bathroom' && !cfg.hasFloor) {
+              if (node.parentNode) node.parentNode.removeChild(node);
+            }
+          }
+        }
+      });
+    }
+
+    function applySection31RulesInDocxXml(docXml) {
+      if (currentReportType === 'Dry Case') return docXml;
+      try {
+        return transformDocxXmlSafely(docXml, (xmlDoc) => {
+          const body = xmlDoc.getElementsByTagName('w:body')[0];
+          if (!body) return;
+
+          const areaConfigs = getSec31AreaConfigs();
+          if (areaConfigs.length === 0) return;
+
+          const bodyChildren = Array.from(body.childNodes);
+          const ptaTagRegex = /(?:<|«)\s*(?:PN_PTA|PTA|Dye\d+_PTA)(\d+)\s*(?:>|»)/i;
+
+          let sec31StartIdx = -1;
+          let sec31EndIdx = bodyChildren.length;
+          for (let i = 0; i < bodyChildren.length; i++) {
+            const node = bodyChildren[i];
+            if (node.nodeName !== 'w:p') continue;
+            const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+            if (sec31StartIdx === -1) {
+              if (/3\.1\b|Record of Ponding Test/i.test(txt)) {
+                sec31StartIdx = i;
+              }
+            } else {
+              if (/3\.2\b|4\.\s|Analytical Report|Summary of Investigation/i.test(txt)) {
+                sec31EndIdx = i;
+                break;
+              }
+            }
+          }
+
+          if (sec31StartIdx === -1) return;
+
+          const ptaBlocks = {};
+          let currentPtaNum = null;
+          let firstBlockNode = null;
+          let afterLastBlockNode = bodyChildren[sec31EndIdx] || null;
+
+          for (let i = sec31StartIdx + 1; i < sec31EndIdx; i++) {
+            const node = bodyChildren[i];
+            const txt = node.textContent || '';
+            const match = txt.match(ptaTagRegex);
+            if (match) {
+              const detectedNum = parseInt(match[1], 10);
+              if (detectedNum !== currentPtaNum) {
+                currentPtaNum = detectedNum;
+                if (!ptaBlocks[currentPtaNum]) ptaBlocks[currentPtaNum] = [];
+              }
+            }
+            if (currentPtaNum !== null) {
+              if (!firstBlockNode) firstBlockNode = node;
+              ptaBlocks[currentPtaNum].push(node);
+            }
+          }
+
+          if (!firstBlockNode || Object.keys(ptaBlocks).length === 0) return;
+
+          const proto1Clones = (ptaBlocks[1] || []).map(n => n.cloneNode(true));
+          const proto2Source = ptaBlocks[2] && ptaBlocks[2].length > 0 ? ptaBlocks[2] : (ptaBlocks[1] || []);
+          const proto2Clones = proto2Source.map(n => n.cloneNode(true));
+
+          Object.values(ptaBlocks).forEach(nodeList => {
+            nodeList.forEach(node => {
+              if (node.parentNode === body) {
+                body.removeChild(node);
+              }
+            });
+          });
+
+          areaConfigs.forEach((cfg, idx) => {
+            const targetPtaNum = idx + 1;
+            const sourceClones = (cfg.templatePrototype === 1 && proto1Clones.length > 0)
+              ? proto1Clones
+              : proto2Clones;
+            const instanceNodes = sourceClones.map(n => n.cloneNode(true));
+
+            instanceNodes.forEach(n => replacePTATagsInNode(n, targetPtaNum));
+            configurePTABlockContent(instanceNodes, cfg);
+
+            instanceNodes.forEach(n => {
+              if (afterLastBlockNode && afterLastBlockNode.parentNode === body) {
+                body.insertBefore(n, afterLastBlockNode);
+              } else {
+                body.appendChild(n);
+              }
+            });
+          });
+        });
+      } catch (e) {
+        console.warn('applySection31RulesInDocxXml warning:', e);
+        return docXml;
+      }
+    }
+
     function pruneUnusedAFAndPTASectionsInDocxXml(docXml) {
       try {
         return transformDocxXmlSafely(docXml, (xmlDoc) => {
@@ -3315,94 +4016,72 @@
             : null;
           const activeAFRegex = new RegExp(`(?:<|«)\\s*(?:${Array.from({ length: afCount }, (_, idx) => `AF${idx + 1}`).join('|')})\\s*(?:>|»)`, 'i');
 
+          const areaConfigs = getSec31AreaConfigs();
+          const effectivePTACount = currentReportType !== 'Dry Case' && areaConfigs.length > 0
+            ? areaConfigs.length
+            : ptaCount;
+
           const unusedPTATags = [];
-          for (let i = ptaCount + 1; i <= 10; i++) {
+          for (let i = effectivePTACount + 1; i <= 10; i++) {
             unusedPTATags.push(`PTA${i}`);
           }
           const unusedPTARegex = unusedPTATags.length > 0
             ? new RegExp(`(?:<|«)\\s*(?:PN_)?(?:${unusedPTATags.join('|')})\\s*(?:>|»)`, 'i')
             : null;
-          const activePTARegex = new RegExp(`(?:<|«)\\s*(?:${Array.from({ length: ptaCount }, (_, idx) => `PTA${idx + 1}`).join('|')})\\s*(?:>|»)`, 'i');
+          const activePTARegex = new RegExp(`(?:<|«)\\s*(?:${Array.from({ length: effectivePTACount }, (_, idx) => `PTA${idx + 1}`).join('|')})\\s*(?:>|»)`, 'i');
 
           const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
           tables.forEach(tbl => {
             const tblText = tbl.textContent || '';
+            const rows = Array.from(tbl.getElementsByTagName('w:tr'));
 
             if (unusedAFRegex && unusedAFRegex.test(tblText)) {
               if (!activeAFRegex.test(tblText)) {
                 if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
                 return;
               } else {
-                const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-                let removingSubRows = false;
+                const colsToRemove = new Set();
                 rows.forEach(tr => {
-                  const rowText = tr.textContent || '';
-                  if (unusedAFRegex.test(rowText)) {
-                    removingSubRows = true;
-                    if (tr.parentNode) tr.parentNode.removeChild(tr);
-                  } else if (activeAFRegex.test(rowText) || /All concerned/i.test(rowText)) {
-                    removingSubRows = false;
-                  } else if (removingSubRows && (/Severity/i.test(rowText) || /Symptom/i.test(rowText))) {
-                    if (tr.parentNode) tr.parentNode.removeChild(tr);
-                  }
+                  const cells = Array.from(tr.childNodes).filter(n => n.nodeName === 'w:tc');
+                  let gridCursor = 0;
+                  cells.forEach(tc => {
+                    const tcPr = tc.getElementsByTagName('w:tcPr')[0];
+                    const gridSpanEl = tcPr ? tcPr.getElementsByTagName('w:gridSpan')[0] : null;
+                    const span = gridSpanEl ? Math.max(1, parseInt(gridSpanEl.getAttribute('w:val') || '1', 10)) : 1;
+                    const cText = tc.textContent || '';
+                    if (unusedAFRegex.test(cText) && !activeAFRegex.test(cText)) {
+                      for (let offset = 0; offset < span; offset++) {
+                        colsToRemove.add(gridCursor + offset);
+                      }
+                    }
+                    gridCursor += span;
+                  });
                 });
+                if (colsToRemove.size > 0) {
+                  removeTableColumnsSafely(tbl, Array.from(colsToRemove));
+                }
               }
             }
 
-            if (unusedPTARegex && unusedPTARegex.test(tblText)) {
-              if (!activePTARegex.test(tblText)) {
+            if (unusedPTARegex && unusedPTARegex.test(tbl.textContent || '')) {
+              if (!activePTARegex.test(tbl.textContent || '')) {
                 if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
-                return;
-              } else {
-                const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-                rows.forEach(tr => {
-                  const rowText = tr.textContent || '';
-                  if (unusedPTARegex.test(rowText) && !activePTARegex.test(rowText)) {
-                    if (tr.parentNode) tr.parentNode.removeChild(tr);
-                  }
-                });
               }
             }
           });
 
-          const bodyChildren = Array.from(body.childNodes);
-          for (let i = 0; i < bodyChildren.length; i++) {
-            const node = bodyChildren[i];
-            if (node.nodeName !== 'w:p') continue;
-            const pText = node.textContent || '';
-
-            const isUnusedAFPara = unusedAFRegex && unusedAFRegex.test(pText) && !activeAFRegex.test(pText);
-            const isUnusedPTAPara = unusedPTARegex && unusedPTARegex.test(pText) && !activePTARegex.test(pText);
-
-            if (isUnusedPTAPara) {
-              for (let j = i + 1; j < bodyChildren.length; j++) {
-                const nextNode = bodyChildren[j];
-                if (nextNode.nodeName === 'w:p') {
-                  if ((nextNode.textContent || '').trim() === '') continue;
-                  break;
-                }
-                if (nextNode.nodeName === 'w:tbl') {
-                  if (nextNode.parentNode) nextNode.parentNode.removeChild(nextNode);
-                  break;
-                }
-              }
+          const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
+          paragraphs.forEach(p => {
+            if (p.parentNode !== body) return;
+            const pText = p.textContent || '';
+            if (unusedAFRegex && unusedAFRegex.test(pText) && !activeAFRegex.test(pText)) {
+              body.removeChild(p);
+              return;
             }
-
-            if (isUnusedAFPara || isUnusedPTAPara) {
-              const pPr = node.getElementsByTagName('w:pPr')[0];
-              const sectPr = pPr ? pPr.getElementsByTagName('w:sectPr')[0] : null;
-              if (sectPr) {
-                Array.from(node.childNodes).forEach(ch => {
-                  if (ch !== pPr) node.removeChild(ch);
-                });
-                Array.from(pPr.childNodes).forEach(ch => {
-                  if (ch !== sectPr) pPr.removeChild(ch);
-                });
-              } else if (node.parentNode) {
-                node.parentNode.removeChild(node);
-              }
+            if (unusedPTARegex && unusedPTARegex.test(pText) && !activePTARegex.test(pText)) {
+              body.removeChild(p);
             }
-          }
+          });
         });
       } catch (e) {
         console.warn('pruneUnusedAFAndPTASectionsInDocxXml warning:', e);
@@ -3410,413 +4089,463 @@
       }
     }
 
-    function setCheckboxStateInNode(containerNode, boxIndexZeroBased, isChecked) {
-      if (!containerNode) return;
-      const sdtCheckboxes = Array.from(containerNode.getElementsByTagName('w14:checkbox'));
-      if (sdtCheckboxes.length > boxIndexZeroBased) {
-        const cb = sdtCheckboxes[boxIndexZeroBased];
-        const checkedEl = cb.getElementsByTagName('w14:checked')[0];
-        if (checkedEl) checkedEl.setAttribute('w14:val', isChecked ? '1' : '0');
-        let sdtNode = cb.parentNode;
-        while (sdtNode && sdtNode.nodeName !== 'w:sdt') sdtNode = sdtNode.parentNode;
-        if (sdtNode) {
-          const sdtContent = sdtNode.getElementsByTagName('w:sdtContent')[0];
-          if (sdtContent) {
-            Array.from(sdtContent.getElementsByTagName('w:t')).forEach(t => {
-              if (/[☐☑□■]/.test(t.textContent || '')) {
-                t.textContent = t.textContent.replace(/[☐☑□■]/g, isChecked ? '☑' : '☐');
-              }
-            });
-          }
-        }
-        return;
-      }
-
-      const boxTokens = [];
-      const walker = containerNode.ownerDocument.createTreeWalker(containerNode, NodeFilter.SHOW_ELEMENT);
-      let node = walker.nextNode();
-      while (node) {
-        if (node.nodeName === 'w:sym') {
-          const ch = (node.getAttribute('w:char') || '').toUpperCase();
-          if (['F06F', 'F0A3', 'F0A8', 'F0FE', 'F0FD', 'F052', '2610', '2611', '2612'].includes(ch)) {
-            boxTokens.push({ type: 'sym', el: node });
-          }
-        } else if (node.nodeName === 'w:t') {
-          const txt = node.textContent || '';
-          const regex = /[☐☑□■]/g;
-          let m;
-          while ((m = regex.exec(txt)) !== null) {
-            boxTokens.push({ type: 'text', el: node, offset: m.index, char: m[0] });
-          }
-        }
-        node = walker.nextNode();
-      }
-
-      const targetToken = boxTokens[boxIndexZeroBased];
-      if (!targetToken) return;
-
-      if (targetToken.type === 'sym') {
-        const font = (targetToken.el.getAttribute('w:font') || '').toLowerCase();
-        if (font.includes('wingdings') || font.includes('symbol')) {
-          targetToken.el.setAttribute('w:char', isChecked ? 'F0FE' : 'F0A3');
-        } else {
-          targetToken.el.setAttribute('w:char', isChecked ? '2611' : '2610');
-        }
-      } else if (targetToken.type === 'text') {
-        const el = targetToken.el;
-        const txt = el.textContent || '';
-        const isPuaWingdings = targetToken.char === '\uF0A3' || targetToken.char === '\uF052';
-        const replacementChar = isChecked
-          ? (isPuaWingdings ? '\uF052' : '☑')
-          : (isPuaWingdings ? '\uF0A3' : '☐');
-        el.textContent = txt.slice(0, targetToken.offset) + replacementChar + txt.slice(targetToken.offset + 1);
-      }
-    }
-
-    function setExclusiveCheckboxInNode(containerNode, targetIndexZeroBased) {
-      if (!containerNode) return;
-      const sdtCheckboxes = Array.from(containerNode.getElementsByTagName('w14:checkbox'));
-      if (sdtCheckboxes.length > 0) {
-        sdtCheckboxes.forEach((_, idx) => {
-          setCheckboxStateInNode(containerNode, idx, idx === targetIndexZeroBased);
-        });
-        return;
-      }
-
-      let count = 0;
-      const walker = containerNode.ownerDocument.createTreeWalker(containerNode, NodeFilter.SHOW_ELEMENT);
-      let node = walker.nextNode();
-      while (node) {
-        if (node.nodeName === 'w:sym') {
-          const ch = (node.getAttribute('w:char') || '').toUpperCase();
-          if (['F06F', 'F0A3', 'F0A8', 'F0FE', 'F0FD', 'F052', '2610', '2611', '2612'].includes(ch)) {
-            count++;
-          }
-        } else if (node.nodeName === 'w:t') {
-          const matches = (node.textContent || '').match(/[☐☑□■]/g);
-          if (matches) count += matches.length;
-        }
-        node = walker.nextNode();
-      }
-
-      for (let idx = 0; idx < count; idx++) {
-        setCheckboxStateInNode(containerNode, idx, idx === targetIndexZeroBased);
-      }
-    }
-
-    function applySectionCheckboxesInDocxXml(docXml) {
+    function applyAddRMOrderAndCountInDocxXml(docXml) {
+      if (!includeAddRM) return docXml;
       try {
         return transformDocxXmlSafely(docXml, (xmlDoc) => {
-          const sevIndexMap = { '<35': 0, '35-80': 1, '>80': 2 };
-          const symIndexMap = { dripping: 0, no_dripping: 1, droplet: 2 };
+          const isDry = currentReportType === 'Dry Case';
+          const swapped = !isDry && isAddRMLaterThanRM();
+          const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
 
-          const allTables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
-          allTables.forEach(tbl => {
+          tables.forEach(tbl => {
             const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-            let currentAFNum = null;
+            if (rows.length < 2) return;
+
+            let armColIdx = -1;
+            let rmColIdx = -1;
 
             rows.forEach(tr => {
-              const rowText = tr.textContent || '';
-              const afMatch = rowText.match(/(?:<|«)\s*AF(\d+)\s*(?:>|»)/i);
-              if (afMatch) {
-                currentAFNum = parseInt(afMatch[1], 10);
-              }
-              if (!currentAFNum || currentAFNum > afCount) return;
-
-              const meta = afMeta[currentAFNum] || {
-                severity: currentReportType === 'Dry Case' ? '<35' : '35-80',
-                symptom: 'no_dripping'
-              };
-              const targetSevIdx = sevIndexMap[meta.severity] !== undefined ? sevIndexMap[meta.severity] : 1;
-              const targetSymIdx = symIndexMap[meta.symptom] !== undefined ? symIndexMap[meta.symptom] : 1;
-
               const cells = Array.from(tr.getElementsByTagName('w:tc'));
-              cells.forEach(tc => {
-                const cText = tc.textContent || '';
-                const hasSev = /MC\s*<\s*35%|35%\s*[≤<]=?\s*MC|MC\s*>\s*80%/i.test(cText);
-                const hasSym = /dripping|droplet/i.test(cText);
-                if (hasSev && hasSym) {
-                  setCheckboxStateInNode(tc, 0, targetSevIdx === 0);
-                  setCheckboxStateInNode(tc, 1, targetSevIdx === 1);
-                  setCheckboxStateInNode(tc, 2, targetSevIdx === 2);
-                  setCheckboxStateInNode(tc, 3, targetSymIdx === 0);
-                  setCheckboxStateInNode(tc, 4, targetSymIdx === 1);
-                  setCheckboxStateInNode(tc, 5, targetSymIdx === 2);
-                } else if (hasSev) {
-                  setExclusiveCheckboxInNode(tc, targetSevIdx);
-                } else if (hasSym) {
-                  setExclusiveCheckboxInNode(tc, targetSymIdx);
-                }
+              cells.forEach((tc, cIdx) => {
+                const txt = tc.textContent || '';
+                if (/(?:<|«)\s*ARM_Date\s*(?:>|»)/i.test(txt)) armColIdx = cIdx;
+                if (/(?:<|«)\s*RM_Date\s*(?:>|»)/i.test(txt)) rmColIdx = cIdx;
               });
             });
-          });
 
-          const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
-          let paraAFNum = null;
-          paragraphs.forEach(p => {
-            const pText = p.textContent || '';
-            const afMatch = pText.match(/(?:<|«)\s*AF(\d+)\s*(?:>|»)/i);
-            if (afMatch) paraAFNum = parseInt(afMatch[1], 10);
+            if (armColIdx === -1) return;
 
-            if (paraAFNum && paraAFNum <= afCount) {
-              const meta = afMeta[paraAFNum] || { severity: '35-80', symptom: 'no_dripping' };
-              const targetSevIdx = sevIndexMap[meta.severity] !== undefined ? sevIndexMap[meta.severity] : 1;
-              const targetSymIdx = symIndexMap[meta.symptom] !== undefined ? symIndexMap[meta.symptom] : 1;
-
-              if (/MC\s*<\s*35%|35%\s*[≤<]=?\s*MC|MC\s*>\s*80%/i.test(pText) && /dripping|droplet/i.test(pText)) {
-                setCheckboxStateInNode(p, 0, targetSevIdx === 0);
-                setCheckboxStateInNode(p, 1, targetSevIdx === 1);
-                setCheckboxStateInNode(p, 2, targetSevIdx === 2);
-                setCheckboxStateInNode(p, 3, targetSymIdx === 0);
-                setCheckboxStateInNode(p, 4, targetSymIdx === 1);
-                setCheckboxStateInNode(p, 5, targetSymIdx === 2);
-              } else if (/MC\s*<\s*35%|35%\s*[≤<]=?\s*MC|MC\s*>\s*80%/i.test(pText)) {
-                setExclusiveCheckboxInNode(p, targetSevIdx);
-              } else if (/dripping|droplet/i.test(pText)) {
-                setExclusiveCheckboxInNode(p, targetSymIdx);
-              }
-            }
-          });
-
-          const dyeOrder = [
-            'SRB', 'BS', 'EY', 'FS', 'OII', 'RB', 'RWT',
-            'Allura Red AC', 'Fast Green FCF', 'Brilliant Blue FCF', 'Erythrosin B'
-          ];
-          const normalizeDyeName = (d) => String(d || '').replace(/\*/g, '').trim().toLowerCase();
-
-          const activeRows = getActiveSec31Rows();
-          const sec31DyesByArea = {};
-          activeRows.forEach(r => {
-            if (!r.stateRef || !r.stateRef.dye) return;
-            const areaKey = r.areaLabel.trim().toLowerCase();
-            if (!sec31DyesByArea[areaKey]) sec31DyesByArea[areaKey] = new Set();
-            sec31DyesByArea[areaKey].add(normalizeDyeName(r.stateRef.dye));
-          });
-
-          const allChosenSec31Dyes = new Set();
-          activeRows.forEach(r => {
-            if (r.stateRef && r.stateRef.dye) {
-              allChosenSec31Dyes.add(normalizeDyeName(r.stateRef.dye));
-            }
-          });
-
-          let ptaTableCursor = 0;
-          const activePTAs = getActivePTAList();
-          allTables.forEach(tbl => {
-            const tblText = tbl.textContent || '';
-            if (/SRB/i.test(tblText) && /Erythrosin\s*B/i.test(tblText)) {
-              const ptaName = (activePTAs[ptaTableCursor] || '').trim().toLowerCase();
-              ptaTableCursor++;
-              const targetDyeSet = (ptaName && sec31DyesByArea[ptaName]) ? sec31DyesByArea[ptaName] : allChosenSec31Dyes;
-
-              const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+            if (swapped && rmColIdx !== -1 && armColIdx < rmColIdx) {
               rows.forEach(tr => {
-                const rText = tr.textContent || '';
-                if (/SRB/i.test(rText) && /Erythrosin\s*B/i.test(rText)) {
-                  const cells = Array.from(tr.getElementsByTagName('w:tc'));
-                  const dyeCell = cells.find(tc => /SRB/i.test(tc.textContent || '') && /Erythrosin\s*B/i.test(tc.textContent || '')) || tr;
-                  dyeOrder.forEach((dyeName, idx) => {
-                    const isChecked = targetDyeSet.has(normalizeDyeName(dyeName));
-                    setCheckboxStateInNode(dyeCell, idx, isChecked);
+                const cells = Array.from(tr.getElementsByTagName('w:tc'));
+                if (cells[armColIdx] && cells[rmColIdx]) {
+                  const armCell = cells[armColIdx];
+                  const rmCell = cells[rmColIdx];
+                  const afterRm = rmCell.nextSibling;
+                  tr.insertBefore(armCell, afterRm);
+                }
+              });
+              const updatedCells = Array.from(rows[0].getElementsByTagName('w:tc'));
+              updatedCells.forEach((tc, idx) => {
+                const txt = (tc.textContent || '').trim();
+                if (/3rd/i.test(txt) && idx < updatedCells.length - 1) {
+                  tc.innerHTML = tc.innerHTML.replace(/3rd/gi, '4th');
+                }
+              });
+            }
+
+            if (addRMCount > 1) {
+              const currentRows = Array.from(tbl.getElementsByTagName('w:tr'));
+              let targetArmCol = -1;
+              currentRows.forEach(tr => {
+                Array.from(tr.getElementsByTagName('w:tc')).forEach((tc, idx) => {
+                  if (/(?:<|«)\s*ARM_Date\s*(?:>|»)/i.test(tc.textContent || '')) targetArmCol = idx;
+                });
+              });
+
+              if (targetArmCol !== -1) {
+                const tblGrid = tbl.getElementsByTagName('w:tblGrid')[0];
+                const gridCols = tblGrid ? Array.from(tblGrid.getElementsByTagName('w:gridCol')) : [];
+                const sampleGridCol = gridCols[targetArmCol] || gridCols[gridCols.length - 1];
+
+                for (let extraIdx = 0; extraIdx < extraAddRMRecords.length; extraIdx++) {
+                  const rec = extraAddRMRecords[extraIdx] || {};
+                  const inspOrdinal = isDry ? getOrdinal(extraIdx + 3) : (swapped ? getOrdinal(extraIdx + 5) : getOrdinal(extraIdx + 4));
+
+                  if (tblGrid && sampleGridCol) {
+                    const newGridCol = sampleGridCol.cloneNode(true);
+                    const refCol = gridCols[targetArmCol + extraIdx];
+                    tblGrid.insertBefore(newGridCol, refCol ? refCol.nextSibling : null);
+                  }
+
+                  currentRows.forEach(tr => {
+                    const cells = Array.from(tr.getElementsByTagName('w:tc'));
+                    const refCell = cells[targetArmCol + extraIdx];
+                    if (!refCell) return;
+                    const clonedCell = refCell.cloneNode(true);
+                    let cellXml = new XMLSerializer().serializeToString(clonedCell);
+
+                    if (extraIdx === 0) {
+                      cellXml = cellXml
+                        .replace(/(?:<|«)\s*ARM_Date\s*(?:>|»)/gi, escapeXml(formatReportDate(rec.date || '')))
+                        .replace(/(?:<|«)\s*ARM_Time\s*(?:>|»)/gi, escapeXml(rec.time || ''))
+                        .replace(/(?:<|«)\s*MC_ARM_time\s*(?:>|»)/gi, escapeXml(rec.mcTime || ''))
+                        .replace(/(?:<|«)\s*ARM_MC_Time\s*(?:>|»)/gi, escapeXml(rec.mcTime || ''))
+                        .replace(/\b(?:2nd|3rd|4th)\b/gi, inspOrdinal);
+                    } else {
+                      const prevRec = extraAddRMRecords[extraIdx - 1] || {};
+                      const prevOrd = isDry ? getOrdinal(extraIdx + 2) : (swapped ? getOrdinal(extraIdx + 4) : getOrdinal(extraIdx + 3));
+                      cellXml = cellXml
+                        .replace(escapeXml(formatReportDate(prevRec.date || '')), escapeXml(formatReportDate(rec.date || '')))
+                        .replace(escapeXml(prevRec.time || ''), escapeXml(rec.time || ''))
+                        .replace(escapeXml(prevRec.mcTime || ''), escapeXml(rec.mcTime || ''))
+                        .replace(prevOrd, inspOrdinal);
+                    }
+
+                    const tempDoc = new DOMParser().parseFromString(`<root xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${cellXml}</root>`, 'application/xml');
+                    const importedCell = xmlDoc.importNode(tempDoc.documentElement.firstChild, true);
+                    tr.insertBefore(importedCell, refCell.nextSibling);
                   });
                 }
-              });
+              }
             }
           });
-
-          paragraphs.forEach(p => {
-            const pText = p.textContent || '';
-            if (/SRB/i.test(pText) && /Erythrosin\s*B/i.test(pText)) {
-              dyeOrder.forEach((dyeName, idx) => {
-                const isChecked = allChosenSec31Dyes.has(normalizeDyeName(dyeName));
-                setCheckboxStateInNode(p, idx, isChecked);
-              });
-            }
-          });
-
-          if (SEC32_STATE.hasLabReport && SEC32_STATE.hasColour && SEC32_STATE.selectedColours.length > 0) {
-            const labDyes = new Set(SEC32_STATE.selectedColours.map(c => normalizeDyeName(c)));
-            paragraphs.forEach(p => {
-              const pText = p.textContent || '';
-              if (/SRB/i.test(pText) && /Erythrosin\s*B/i.test(pText)) return;
-              const normP = normalizeDyeName(pText);
-              const matchedDye = Array.from(labDyes).find(dye => normP.includes(dye));
-              if (!matchedDye) return;
-              setCheckboxStateInNode(p, 0, true);
-            });
-          }
         });
       } catch (e) {
-        console.warn('applySectionCheckboxesInDocxXml warning:', e);
+        console.warn('applyAddRMOrderAndCountInDocxXml warning:', e);
         return docXml;
       }
     }
 
-    function replaceMergeTagsAcrossXml(xmlString, payload) {
-      const pnQueue = getOrderedPhotoNumbersForDocx();
-      const desQueue = getOrderedPhotoDescriptionsForDocx();
-      let pnIdx = 0;
-      let desIdx = 0;
-
-      return transformDocxXmlSafely(xmlString, (xmlDoc) => {
-        const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
-        paragraphs.forEach(p => {
-          const tNodes = Array.from(p.getElementsByTagName('w:t')).filter(t => {
-            let cur = t.parentNode;
-            while (cur && cur !== p) {
-              if (cur.nodeName === 'w:p') return false;
-              cur = cur.parentNode;
-            }
-            return true;
+    function replaceMergedTagsInXml(xmlString, tagMap) {
+      const hasMultiLineTags = /\r|\n/.test(tagMap.CP_Contact || '') || /\r|\n/.test(tagMap.UCP_Contact || '');
+      let processedXml = xmlString.replace(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g, (pBlock) => {
+        const textSegments = [];
+        const tRegex = /<w:t(?:\s+[^>]*)?>([\s\S]*?)<\/w:t>/g;
+        let match;
+        while ((match = tRegex.exec(pBlock)) !== null) {
+          textSegments.push({
+            fullMatch: match[0],
+            innerText: match[1],
+            start: match.index,
+            end: match.index + match[0].length
           });
-          if (tNodes.length === 0) return;
+        }
+        if (textSegments.length === 0) return pBlock;
 
-          const combined = tNodes.map(t => t.textContent || '').join('');
-          if (!combined.includes('<') && !combined.includes('«')) return;
+        const combinedText = textSegments.map(s => s.innerText).join('');
+        if (!combinedText.includes('<') && !combinedText.includes('«') && !combinedText.includes('&lt;')) {
+          return pBlock;
+        }
 
-          let replaced = combined;
+        const decodeXmlEntities = (str) => str
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&amp;/g, '&')
+          .replace(/&quot;/g, '"')
+          .replace(/&apos;/g, "'");
 
-          replaced = replaced.replace(/(?:<|«)\s*PN\s*(?:>|»)/gi, () => {
-            const val = pnIdx < pnQueue.length ? pnQueue[pnIdx++] : '';
-            return val;
-          });
+        const decodedCombined = decodeXmlEntities(combinedText);
+        let replacedCombined = decodedCombined;
+        let anyReplaced = false;
 
-          replaced = replaced.replace(/(?:<|«)\s*Des\s*(?:>|»)/gi, () => {
-            const val = desIdx < desQueue.length ? desQueue[desIdx++] : '';
-            return val;
-          });
-
-          Object.entries(payload).forEach(([key, val]) => {
-            const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const regex = new RegExp(`(?:<|«)\\s*${escapedKey}\\s*(?:>|»)`, 'gi');
-            replaced = replaced.replace(regex, () => String(val ?? ''));
-          });
-          replaced = replaced.replace(/<Assignment_No(?![>\w])/gi, () => String(payload.Assignment_No ?? ''));
-
-          if (replaced !== combined) {
-            tNodes[0].textContent = replaced;
-            if (/^\s|\s$/.test(replaced)) {
-              tNodes[0].setAttribute('xml:space', 'preserve');
-            }
-            for (let i = 1; i < tNodes.length; i++) {
-              tNodes[i].textContent = '';
-            }
+        Object.entries(tagMap).forEach(([key, val]) => {
+          const safeVal = String(val !== undefined && val !== null ? val : '');
+          const angleRegex = new RegExp(`<\\s*${key}\\s*>`, 'g');
+          const guillemetRegex = new RegExp(`«\\s*${key}\\s*»`, 'g');
+          if (angleRegex.test(replacedCombined) || guillemetRegex.test(replacedCombined)) {
+            replacedCombined = replacedCombined
+              .replace(angleRegex, safeVal)
+              .replace(guillemetRegex, safeVal);
+            anyReplaced = true;
           }
         });
+
+        if (!anyReplaced) return pBlock;
+
+        const escapedResult = escapeXml(replacedCombined);
+        let rebuiltParagraph = '';
+        let lastIndex = 0;
+
+        textSegments.forEach((seg, idx) => {
+          rebuiltParagraph += pBlock.slice(lastIndex, seg.start);
+          if (idx === 0) {
+            rebuiltParagraph += `<w:t xml:space="preserve">${escapedResult}</w:t>`;
+          } else {
+            rebuiltParagraph += `<w:t></w:t>`;
+          }
+          lastIndex = seg.end;
+        });
+        rebuiltParagraph += pBlock.slice(lastIndex);
+        return rebuiltParagraph;
+      });
+
+      if (hasMultiLineTags) {
+        processedXml = processedXml.replace(/<w:t(?:\s+[^>]*)?>([\s\S]*?)<\/w:t>/g, (fullMatch, inner) => {
+          if (!/[\r\n]/.test(inner)) return fullMatch;
+          const parts = inner.split(/\r\n|\r|\n/);
+          return parts.map(p => `<w:t xml:space="preserve">${p}</w:t>`).join('</w:r><w:r><w:br/>');
+        });
+      }
+      return processedXml;
+    }
+
+    function replaceSequentialDescriptionsInXml(xmlString, descriptionsList, photoNumbersList) {
+      let desCursor = 0;
+      let pnCursor = 0;
+      return xmlString.replace(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g, (pBlock) => {
+        const textSegments = [];
+        const tRegex = /<w:t(?:\s+[^>]*)?>([\s\S]*?)<\/w:t>/g;
+        let match;
+        while ((match = tRegex.exec(pBlock)) !== null) {
+          textSegments.push({
+            fullMatch: match[0],
+            innerText: match[1],
+            start: match.index,
+            end: match.index + match[0].length
+          });
+        }
+        if (textSegments.length === 0) return pBlock;
+
+        const combinedText = textSegments.map(s => s.innerText).join('');
+        const decodedCombined = combinedText
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&amp;/g, '&')
+          .replace(/&quot;/g, '"')
+          .replace(/&apos;/g, "'");
+
+        const desRegex = /(?:<|«)\s*Des\s*(?:>|»)/gi;
+        const pnRegex = /(?:<|«)\s*PN\s*(?:>|»)/gi;
+        if (!desRegex.test(decodedCombined) && !pnRegex.test(decodedCombined)) return pBlock;
+
+        let replacedCombined = decodedCombined.replace(/(?:<|«)\s*PN\s*(?:>|»)/gi, () => {
+          const val = (photoNumbersList && pnCursor < photoNumbersList.length)
+            ? photoNumbersList[pnCursor]
+            : String(pnCursor + 1);
+          pnCursor++;
+          return val;
+        });
+
+        replacedCombined = replacedCombined.replace(/(?:<|«)\s*Des\s*(?:>|»)/gi, () => {
+          const val = desCursor < descriptionsList.length ? descriptionsList[desCursor] : '';
+          desCursor++;
+          return val;
+        });
+
+        const escapedResult = escapeXml(replacedCombined);
+        let rebuiltParagraph = '';
+        let lastIndex = 0;
+
+        textSegments.forEach((seg, idx) => {
+          rebuiltParagraph += pBlock.slice(lastIndex, seg.start);
+          if (idx === 0) {
+            rebuiltParagraph += `<w:t xml:space="preserve">${escapedResult}</w:t>`;
+          } else {
+            rebuiltParagraph += `<w:t></w:t>`;
+          }
+          lastIndex = seg.end;
+        });
+        rebuiltParagraph += pBlock.slice(lastIndex);
+        return rebuiltParagraph;
       });
     }
 
-    function generateDocxReport() {
+    function inspectLoadedTemplateTags() {
+      const panel = document.getElementById('templateInspectorPanel');
+      const titleEl = document.getElementById('templateInspectorTitle');
+      const bodyEl = document.getElementById('templateInspectorBody');
+      if (!panel || !bodyEl) return;
+
+      if (!uploadedTemplateBuffer) {
+        showToast('No .docx template loaded yet.', 'error');
+        return;
+      }
+
       try {
-        if (typeof PizZip === 'undefined') {
-          showToast('PizZip library is still loading. Please try again in a moment.', 'error');
-          return;
-        }
-
-        const buffer = uploadedTemplateBuffer || buildBuiltInDefaultTemplateBuffer(currentReportType);
-        const zip = new PizZip(buffer);
-        const payload = buildTagPayload();
-
-        const xmlTargets = Object.keys(zip.files).filter(name =>
-          name === 'word/document.xml' || /^word\/(?:header|footer)\d*\.xml$/.test(name)
+        const zip = new PizZip(uploadedTemplateBuffer);
+        const xmlFiles = Object.keys(zip.files).filter(
+          name => name.startsWith('word/') && name.endsWith('.xml') && !name.includes('_rels/')
         );
 
-        xmlTargets.forEach(fileName => {
-          const fileObj = zip.file(fileName);
-          if (!fileObj) return;
-          let xml = fileObj.asText();
+        const foundTags = new Set();
+        let pnCount = 0;
+        let desCount = 0;
+        const sectionHeadings = [];
+
+        xmlFiles.forEach(fileName => {
+          const content = zip.file(fileName).asText();
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(content, 'application/xml');
+          const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
+          paragraphs.forEach(p => {
+            const txt = (p.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!txt) return;
+            const matches = txt.match(/(?:<|«)\s*[A-Za-z0-9_]+\s*(?:>|»)/g);
+            if (matches) {
+              matches.forEach(m => {
+                const clean = m.replace(/[<>«»\s]/g, '');
+                if (clean.toUpperCase() === 'PN') pnCount++;
+                else if (clean.toUpperCase() === 'DES') desCount++;
+                else foundTags.add(clean);
+              });
+            }
+            if (/^(?:1\.|2\.|3\.|4\.|5\.|Appendix|Affected Premises|External Wall|Suspected Premises)/i.test(txt)) {
+              sectionHeadings.push(txt);
+            }
+          });
+        });
+
+        if (titleEl) {
+          titleEl.textContent = `Inspection: ${uploadedTemplateName || DEFAULT_TEMPLATE_FILES[currentReportType]} (${currentReportType})`;
+        }
+
+        const tagBadges = Array.from(foundTags).sort().map(t =>
+          `<span class="inline-block px-2 py-0.5 rounded bg-white border border-sage-300 font-mono text-[11px] text-sage-900">&lt;${escapeHtml(t)}&gt;</span>`
+        ).join(' ');
+
+        bodyEl.innerHTML = `
+          <div><strong>Photo Placeholders:</strong> <code>&lt;PN&gt;</code> × ${pnCount}, <code>&lt;Des&gt;</code> × ${desCount}</div>
+          <div><strong>Detected Merge Tags (${foundTags.size}):</strong><div class="flex flex-wrap gap-1 mt-1">${tagBadges || '<span class="text-sage-500">None</span>'}</div></div>
+          ${sectionHeadings.length > 0 ? `<div class="pt-1"><strong>Key Headings Found:</strong><ul class="list-disc pl-4 mt-0.5 text-[11px] text-sage-700">${sectionHeadings.slice(0, 15).map(h => `<li>${escapeHtml(h)}</li>`).join('')}</ul></div>` : ''}
+        `;
+        panel.classList.remove('hidden');
+      } catch (err) {
+        console.error('Inspect template error:', err);
+        showToast('Could not inspect the .docx template XML.', 'error');
+      }
+    }
+
+    async function generateDocxReport() {
+      if (!uploadedTemplateBuffer) {
+        await loadDefaultTemplateForType(currentReportType);
+      }
+      if (!uploadedTemplateBuffer) {
+        showToast('Default template could not be initialized.', 'error');
+        return;
+      }
+
+      try {
+        const zip = new PizZip(uploadedTemplateBuffer);
+        const tagMap = buildTagPayload();
+        const orderedPhotoDescriptions = getOrderedPhotoDescriptionsForDocx();
+        const orderedPhotoNumbers = getOrderedPhotoNumbersForDocx();
+
+        const xmlFiles = Object.keys(zip.files).filter(
+          name => name.startsWith('word/') && name.endsWith('.xml') && !name.includes('_rels/')
+        );
+
+        xmlFiles.forEach(fileName => {
+          let content = zip.file(fileName).asText();
           if (fileName === 'word/document.xml') {
-            xml = pruneAddRMElementsInDocxXml(xml);
-            xml = pruneUnusedAFAndPTASectionsInDocxXml(xml);
-            xml = syncPhotoTableSlotsInDocxXml(xml);
-            xml = applySectionCheckboxesInDocxXml(xml);
+            content = applySection31RulesInDocxXml(content);
+            content = pruneUnusedAFAndPTASectionsInDocxXml(content);
+            content = syncPhotoTableSlotsInDocxXml(content);
+            content = pruneAddRMElementsInDocxXml(content);
+            content = applyAddRMOrderAndCountInDocxXml(content);
           }
-          xml = replaceMergeTagsAcrossXml(xml, payload);
-          zip.file(fileName, xml);
+          content = replaceSequentialDescriptionsInXml(content, orderedPhotoDescriptions, orderedPhotoNumbers);
+          content = replaceMergedTagsInXml(content, tagMap);
+          zip.file(fileName, content);
         });
 
         const outBlob = zip.generate({
           type: 'blob',
-          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-          compression: 'DEFLATE'
+          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         });
 
-        const casePart = (payload.Case_No || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const typePart = currentReportType.replace(/[^a-zA-Z0-9_-]/g, '_');
-        const filename = `${currentDistrict}_${casePart}_${typePart}.docx`;
-
-        if (typeof saveAs !== 'undefined') {
-          saveAs(outBlob, filename);
-        } else {
-          const url = URL.createObjectURL(outBlob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          a.click();
-          URL.revokeObjectURL(url);
-        }
-
-        showToast(`Generated and downloaded "${filename}".`);
+        const safeCase = (tagMap.Case_No || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeType = currentReportType.replace(/[^a-zA-Z0-9_-]/g, '_');
+        saveAs(outBlob, `${currentDistrict}_${safeCase}_${safeType}.docx`);
+        showToast(`Generated ${currentDistrict} ${currentReportType} .docx report!`);
       } catch (err) {
-        console.error('Error generating .docx report:', err);
-        showToast('Error generating .docx report. Check console for details.', 'error');
+        console.error(err);
+        showToast('Error processing .docx file. Ensure it is a valid Word document.', 'error');
       }
     }
 
     // =========================================================================
-    // 6. SAMPLE DATA, DRAFT JSON & UTILITIES
+    // 6. SAMPLE DATA, DRAFT JSON, RESET & UTILITIES
     // =========================================================================
     function loadSampleData() {
       setDistrict('RYT');
       setReportType('Negative');
+      setAFCount(2);
 
-      const sampleValues = {
+      const samples = {
         Case_No: 'WO-2026-0891',
-        JO_Ref: 'JO/RYT/2026/3319',
-        Attn: 'Mr. Ng King Hung',
-        Check_Date: getTodayIsoDate(),
-        TO: 'TO/RYT/04',
+        JO_Ref: 'JO/RYT/2026/4412',
+        TO: 'TO-04',
         Tel: '3156 2099',
-        CP_Address: 'Flat B, 9/F, Block 2, Example Court, Wong Tai Sin, Kowloon',
+        Attn: 'Mr. Ng King Hung',
+        Check_Date: '2026-04-20',
+        CP_Address: 'Flat B, 14/F, Block 3, Sunshine Garden, Wong Tai Sin, Kowloon',
         CP_Usage: 'Residential Use',
-        CP_Contact: 'Mr. Cheung (9123 4567)',
-        UCP_Address: 'Flat B, 10/F, Block 2, Example Court, Wong Tai Sin, Kowloon',
+        CP_Contact: 'Mr. Chan Tai Man\nTel: 9123 4567\nAvailable weekday mornings after 10:00 AM',
+        UCP_Address: 'Flat B, 15/F, Block 3, Sunshine Garden, Wong Tai Sin, Kowloon',
         UCP_Usage: 'Residential Use',
-        UCP_Contact: 'Ms. Lam (9876 5432)',
-        MC_1st_Date: '2026-11-10',
-        MC_1st_Time: '10:30',
-        MC_Time: '10:45',
-        PT_Date: '2026-11-24',
+        UCP_Contact: 'Ms. Lee Siu Mei\nTel: 9876 5432\nAccess arranged via Building Management Office',
+        MC_1st_Date: '2026-04-02',
+        MC_1st_Time: '10:15',
+        MC_Time: '10:30',
+        MC_Time_AF1: '10:30',
+        MC_Time_AF2: '10:38',
+        PT_Date: '2026-04-09',
         PT_Time: '11:00',
-        RM_Date: '2026-12-08',
-        RM_Time: '11:30',
-        MC_RM_time: '11:45',
-        AF1: 'Bathroom Ceiling',
-        MC_Time_AF1: '10:45',
-        RM_AF1_Time: '11:45',
+        ARM_Date: '2026-04-12',
+        ARM_Time: '11:00',
+        MC_ARM_time: '11:15',
+        ARM_MC_Time: '11:15',
+        ARM_MC_Time_AF1: '11:15',
+        ARM_MC_Time_AF2: '11:22',
+        RM_Date: '2026-04-16',
+        RM_Time: '14:30',
+        MC_RM_time: '14:45',
+        RM_AF1_Time: '14:45',
+        RM_AF2_Time: '14:52',
         A: '1',
-        B: '0',
+        B: '1',
         C1: '1',
-        C2: '0',
+        C2: '1',
         D: '2'
       };
 
-      Object.entries(sampleValues).forEach(([tag, val]) => {
-        if (/^AF[1-4]$/.test(tag)) {
-          setAFValueFromText(parseInt(tag.replace('AF', ''), 10), val);
-          return;
-        }
+      setAFValueFromText(1, 'Ceiling of Bathroom');
+      setAFValueFromText(2, 'Wall of Bedroom');
+
+      Object.entries(samples).forEach(([tag, val]) => {
         const el = document.querySelector(`[data-tag="${tag}"]`);
         if (el) el.value = val;
       });
 
-      toggleAddRM(false);
-      setAFCount(1);
-      setAFValueFromText(1, 'Ceiling of Bathroom');
+      const addRmCb = document.getElementById('toggleAddRMCheckbox');
+      if (addRmCb) addRmCb.checked = true;
+      toggleAddRM(true);
+
+      updateAFMeta(1, 'severity', '35-80');
+      updateAFMeta(1, 'symptom', 'no_dripping');
+      const r1Sev = document.querySelector('input[name="af_sev_1"][value="35-80"]');
+      if (r1Sev) r1Sev.checked = true;
+      const r1Sym = document.querySelector('input[name="af_sym_1"][value="no_dripping"]');
+      if (r1Sym) r1Sym.checked = true;
+
+      updateAFMeta(2, 'severity', '35-80');
+      updateAFMeta(2, 'symptom', 'no_dripping');
+      const r2Sev = document.querySelector('input[name="af_sev_2"][value="35-80"]');
+      if (r2Sev) r2Sev.checked = true;
+      const r2Sym = document.querySelector('input[name="af_sym_2"][value="no_dripping"]');
+      if (r2Sym) r2Sym.checked = true;
+
+      SEC31_STATE.areas.bathroom = true;
+      SEC31_STATE.areas.kitchen = true;
+      SEC31_STATE.areas.balcony = false;
+      SEC31_STATE.areas.other = false;
+      SEC31_STATE.bathroomCount = 1;
+      SEC31_STATE.bathrooms[0].hasFloor = true;
+      SEC31_STATE.bathrooms[0].hasShower = true;
+      SEC31_STATE.bathrooms[0].hasBathtub = false;
+      SEC31_STATE.bathrooms[0].showerRow.dye = 'SRB';
+      SEC31_STATE.bathrooms[0].floorRow.dye = 'FS*';
+      SEC31_STATE.kitchenRow.dye = 'OII';
+      const cbBath = document.getElementById('sec31AreaBathroom');
+      if (cbBath) cbBath.checked = true;
+      const cbKit = document.getElementById('sec31AreaKitchen');
+      if (cbKit) cbKit.checked = true;
+      const cbBal = document.getElementById('sec31AreaBalcony');
+      if (cbBal) cbBal.checked = false;
+      const cbOth = document.getElementById('sec31AreaOther');
+      if (cbOth) cbOth.checked = false;
+      setSec31BathroomCount(1);
+      renderSec31TestRows();
       syncTestQuantitiesFromSec31();
+
+      ['pnEwInput', 'pnAf1Input', 'pnAf2Input', 'pnAf3Input', 'pnAf4Input', 'pnPta1aInput', 'pnPta1bInput', 'pnPta2Input', 'pnPta3Input', 'pnPta4Input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) delete el.dataset.manual;
+      });
       rebuildPhotoDescriptions(true);
       updateTagPreviewTable();
-      showToast('Loaded sample investigation data.');
+      showToast('Sample RYT Negative investigation data loaded.');
     }
 
     function importDraftJSON(event) {
@@ -3825,45 +4554,101 @@
       const reader = new FileReader();
       reader.onload = function (e) {
         try {
-          const draft = JSON.parse(e.target.result);
-          if (draft.district) setDistrict(draft.district);
-          if (draft.reportType) setReportType(draft.reportType);
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.district) setDistrict(parsed.district);
+          if (parsed.reportType) setReportType(parsed.reportType);
+          setAFCount(parsed.afCount || 1);
 
-          if (draft.fields) {
-            const dateTags = new Set(['Check_Date', 'MC_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date', 'Cease_Date']);
-            Object.entries(draft.fields).forEach(([tag, val]) => {
-              if (/^AF[1-4]$/.test(tag)) {
-                setAFValueFromText(parseInt(tag.replace('AF', ''), 10), val);
+          if (parsed.tags) {
+            const isoDateTags = new Set(['Check_Date', 'MC_1st_Date', 'PT_Date', 'ARM_Date', 'RM_Date', 'Cease_Date']);
+            Object.entries(parsed.tags).forEach(([k, v]) => {
+              if (k === 'Contract_No') return;
+              if (/^AF([1-4])$/.test(k)) {
+                const idx = parseInt(RegExp.$1, 10);
+                setAFValueFromText(idx, v);
                 return;
               }
-              const el = document.querySelector(`[data-tag="${tag}"]`);
+              const el = document.querySelector(`[data-tag="${k}"]`);
               if (el) {
-                el.value = dateTags.has(tag) ? toIsoDateForInput(val) : val;
+                el.value = isoDateTags.has(k) ? toIsoDateForInput(v) : v;
               }
             });
           }
-          if (draft.ceaseDateSource) {
-            const ceaseSrcEl = document.getElementById('ceaseDateSourceSelect');
-            if (ceaseSrcEl) ceaseSrcEl.value = draft.ceaseDateSource;
-          }
-          syncCeaseDateFromSource();
 
-          if (draft.includeAddRM) {
-            extraAddRMRecords = Array.isArray(draft.extraAddRMRecords) ? draft.extraAddRMRecords : [];
-            const cb = document.getElementById('toggleAddRMCheckbox');
-            if (cb) cb.checked = true;
-            toggleAddRM(true);
-            setAddRMCount(draft.addRMCount || 1);
+          if (Array.isArray(parsed.extraAFs)) {
+            parsed.extraAFs.forEach((rec, idx) => {
+              if (typeof rec === 'string') {
+                setAFValueFromText(idx + 5, rec);
+              } else if (rec && typeof rec === 'object') {
+                extraAFRecords[idx] = { ...rec };
+                if (!rec.partASel && !rec.partBSel && rec.location) {
+                  setAFValueFromText(idx + 5, rec.location);
+                }
+              }
+            });
+            renderExtraAFInputs();
+          }
+
+          const addRmCb = document.getElementById('toggleAddRMCheckbox');
+          if (addRmCb) addRmCb.checked = !!parsed.includeAddRM;
+          extraAddRMRecords = Array.isArray(parsed.extraAddRMs) ? parsed.extraAddRMs : [];
+          toggleAddRM(!!parsed.includeAddRM);
+          if (parsed.includeAddRM && parsed.addRMCount) {
+            setAddRMCount(parsed.addRMCount);
+          }
+
+          if (parsed.afMeta) {
+            Object.assign(afMeta, parsed.afMeta);
+            Object.entries(afMeta).forEach(([idx, m]) => {
+              const sEl = document.querySelector(`input[name="af_sev_${idx}"][value="${m.severity}"]`);
+              if (sEl) sEl.checked = true;
+              const yEl = document.querySelector(`input[name="af_sym_${idx}"][value="${m.symptom}"]`);
+              if (yEl) yEl.checked = true;
+            });
+          }
+
+          if (parsed.sec31) {
+            Object.assign(SEC31_STATE, parsed.sec31);
+            const cbBath = document.getElementById('sec31AreaBathroom');
+            if (cbBath) cbBath.checked = !!SEC31_STATE.areas.bathroom;
+            const cbKit = document.getElementById('sec31AreaKitchen');
+            if (cbKit) cbKit.checked = !!SEC31_STATE.areas.kitchen;
+            const cbBal = document.getElementById('sec31AreaBalcony');
+            if (cbBal) cbBal.checked = !!SEC31_STATE.areas.balcony;
+            const cbOth = document.getElementById('sec31AreaOther');
+            if (cbOth) cbOth.checked = !!SEC31_STATE.areas.other;
+            const othInput = document.getElementById('sec31OtherAreaName');
+            if (othInput) othInput.value = SEC31_STATE.otherAreaName || '';
+            const bathRadio = document.querySelector(`input[name="sec31BathCount"][value="${SEC31_STATE.bathroomCount}"]`);
+            if (bathRadio) bathRadio.checked = true;
+            setSec31BathroomCount(SEC31_STATE.bathroomCount);
+            renderSec31TestRows();
+            syncTestQuantitiesFromSec31();
+          }
+
+          if (parsed.sec32) {
+            Object.assign(SEC32_STATE, parsed.sec32);
+            const labRadio = document.querySelector(`input[name="sec32LabReport"][value="${SEC32_STATE.hasLabReport ? 'Yes' : 'No'}"]`);
+            if (labRadio) labRadio.checked = true;
+            setSec32LabReport(SEC32_STATE.hasLabReport ? 'Yes' : 'No');
+            const colRadio = document.querySelector(`input[name="sec32HasColour"][value="${SEC32_STATE.hasColour ? 'Yes' : 'No'}"]`);
+            if (colRadio) colRadio.checked = true;
+            setSec32HasColour(SEC32_STATE.hasColour ? 'Yes' : 'No');
+            initSec32ColourCheckboxes();
+          }
+
+          if (parsed.photoDesState) {
+            photoDesState = parsed.photoDesState;
+            renderPhotoDescriptionsUI();
+            autoPopulatePhotoNumberRanges();
           } else {
-            const cb = document.getElementById('toggleAddRMCheckbox');
-            if (cb) cb.checked = false;
-            toggleAddRM(false);
+            rebuildPhotoDescriptions(false);
           }
 
+          refreshScheduleOrdinals();
           updateTagPreviewTable();
-          showToast(`Loaded draft "${file.name}".`);
+          showToast('Draft loaded successfully.');
         } catch (err) {
-          console.error(err);
           showToast('Invalid JSON draft file.', 'error');
         }
       };
@@ -3873,27 +4658,72 @@
     function resetAllFields() {
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
-        if (tag === 'Contract_No') el.value = currentContractCode;
-        else if (tag === 'CP_Usage' || tag === 'UCP_Usage') el.value = 'Residential Use';
-        else if (tag === 'A') el.value = '1';
-        else if (tag === 'B' || tag === 'C1' || tag === 'C2' || tag === 'D') el.value = '0';
-        else el.value = '';
+        if (tag === 'Contract_No') return;
+        if (tag === 'Check_Date') {
+          el.value = getTodayIsoDate();
+        } else if (tag === 'CP_Usage' || tag === 'UCP_Usage') {
+          el.value = 'Residential Use';
+        } else if (tag === 'A') {
+          el.value = '1';
+        } else if (['B', 'C1', 'C2', 'D'].includes(tag)) {
+          el.value = '0';
+        } else {
+          el.value = '';
+        }
       });
-      const cb = document.getElementById('toggleAddRMCheckbox');
-      if (cb) cb.checked = false;
+
+      const addRmCb = document.getElementById('toggleAddRMCheckbox');
+      if (addRmCb) addRmCb.checked = false;
+      extraAddRMRecords = [];
       toggleAddRM(false);
-      const ceaseSrcEl = document.getElementById('ceaseDateSourceSelect');
-      if (ceaseSrcEl) ceaseSrcEl.value = 'RM';
-      syncCeaseDateFromSource();
+
+      extraAFRecords = [];
       for (let i = 1; i <= 4; i++) {
         setAFValueFromText(i, '');
       }
-      extraAFRecords = [];
       setAFCount(1);
-      syncTestQuantitiesFromSec31();
+
+      SEC31_STATE.areas = { bathroom: true, kitchen: false, balcony: false, other: false };
+      SEC31_STATE.bathroomCount = 1;
+      SEC31_STATE.otherAreaName = '';
+      SEC31_STATE.bathrooms.forEach(b => {
+        b.hasFloor = true;
+        b.hasShower = true;
+        b.hasBathtub = false;
+        b.showerRow = { dye: '', sign: 'No', afKey: 'AF1' };
+        b.bathtubRow = { dye: '', sign: 'No', afKey: 'AF1' };
+        b.floorRow = { dye: '', sign: 'No', afKey: 'AF1' };
+      });
+      SEC31_STATE.kitchenRow = { dye: '', sign: 'No', afKey: 'AF1' };
+      SEC31_STATE.balconyRow = { dye: '', sign: 'No', afKey: 'AF1' };
+      SEC31_STATE.otherRow = { dye: '', sign: 'No', afKey: 'AF1' };
+
+      const cbBath = document.getElementById('sec31AreaBathroom');
+      if (cbBath) cbBath.checked = true;
+      ['sec31AreaKitchen', 'sec31AreaBalcony', 'sec31AreaOther'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.checked = false;
+      });
+      setSec31BathroomCount(1);
+
+      SEC32_STATE.hasLabReport = false;
+      SEC32_STATE.hasColour = false;
+      SEC32_STATE.selectedColours = [];
+      const labNo = document.querySelector('input[name="sec32LabReport"][value="No"]');
+      if (labNo) labNo.checked = true;
+      setSec32LabReport('No');
+      initSec32ColourCheckboxes();
+
+      ['pnEwInput', 'pnAf1Input', 'pnAf2Input', 'pnAf3Input', 'pnAf4Input', 'pnPta1aInput', 'pnPta1bInput', 'pnPta2Input', 'pnPta3Input', 'pnPta4Input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) delete el.dataset.manual;
+      });
+
+      setDistrict('RYT');
+      setReportType('Dry Case');
       rebuildPhotoDescriptions(true);
       updateTagPreviewTable();
-      showToast('All fields reset.');
+      showToast('All fields cleared.');
     }
 
     function escapeHtml(str) {
@@ -3901,64 +4731,62 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;');
     }
 
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
       const toast = document.createElement('div');
-      const colorClasses = type === 'error'
-        ? 'bg-rose-700 text-white border-rose-800'
-        : 'bg-sage-800 text-white border-sage-900';
-      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-medium transition-opacity duration-300 ${colorClasses}`;
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white transition transform translate-y-0 ${
+        type === 'error' ? 'bg-rose-600' : 'bg-sage-800'
+      }`;
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
         toast.classList.add('opacity-0');
         setTimeout(() => toast.remove(), 300);
-      }, 3000);
+      }, 3200);
     }
 
-    // =========================================================================
-    // 7. INITIALIZATION ON WINDOW LOAD
-    // =========================================================================
-    window.onload = function () {
-      document.querySelectorAll('[data-tag]').forEach(el => {
-        el.addEventListener('input', () => {
-          const tag = el.getAttribute('data-tag');
-          if (tag === 'RM_Date' || tag === 'ARM_Date') {
-            syncCeaseDateFromSource();
-          }
+    // Live input listeners
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.hasAttribute('data-tag')) {
+        const tag = e.target.getAttribute('data-tag');
+        if (tag && /^MC_Time_AF[1-4]$/.test(tag)) {
+          e.target.dataset.autoSynced = 'false';
+        }
+        if (tag && /^ARM_MC_Time_AF[1-4]$/.test(tag)) {
+          e.target.dataset.autoSynced = 'false';
+        }
+        if (tag === 'MC_ARM_time') {
+          e.target.dataset.autoSynced = 'false';
+        }
+        if (tag === 'ARM_MC_Time') {
+          e.target.dataset.autoSynced = 'false';
+        }
+        if (tag === 'ARM_Date' || tag === 'RM_Date') {
           refreshScheduleOrdinals();
-          updateTagPreviewTable();
-        });
-        el.addEventListener('change', () => {
-          const tag = el.getAttribute('data-tag');
-          if (tag === 'RM_Date' || tag === 'ARM_Date') {
-            syncCeaseDateFromSource();
-          }
-          refreshScheduleOrdinals();
-          updateTagPreviewTable();
-        });
-      });
+          syncCeaseDateFromSource();
+        }
+        updateTagPreviewTable();
+      }
+    });
 
+    // Initialize default state on page load
+    window.addEventListener('DOMContentLoaded', () => {
       const checkDateEl = document.querySelector('[data-tag="Check_Date"]');
       if (checkDateEl && !checkDateEl.value) {
         checkDateEl.value = getTodayIsoDate();
       }
-
       initSec32ColourCheckboxes();
       renderSec31TestRows();
       setDistrict('RYT');
-      setReportType('Dry Case');
       setAFCount(1);
-      setPTACount(3);
+      setReportType('Dry Case');
       rebuildPhotoDescriptions(true);
-      updatePersistentContextBar();
       updateTagPreviewTable();
-    };
+    });
   </script>
 </body>
 </html>
