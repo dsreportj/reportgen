@@ -187,8 +187,8 @@
               <span id="districtSummaryBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-600 text-white tracking-wide">RYT • 5ON123</span>
               <h2 class="text-sm font-bold text-sage-950">Report Mode, District &amp; Template Condition</h2>
             </div>
-            <p id="reportTypeDesc" class="text-xs text-sage-700 mt-1">
-              Dry case report (RYT_Dry with Add Mon) where initial Moisture Content &lt; 35% (1st inspection only; add Add RM as 2nd, 3rd+ inspection if required).
+            <p id="addRMOffHint" class="text-[11px] text-sage-600">
+              Unchecked: Add RM dates/times will be left blank while keeping all table columns intact.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-3 shrink-0">
@@ -1035,7 +1035,7 @@
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
                     <label for="urlTemplateNegative" class="w-32 font-semibold text-sage-800 shrink-0">Negative URL:</label>
-                    <input type="url" id="urlTemplateNegative" value="https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                    <input type="url" id="urlTemplateNegative" value="https://github.com/dsreportj/reportgen/blob/9920cf80b9f74c4c02f1048f2d4c6a4f11919c8e/RKT_Negative.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
                     <label for="urlTemplateNegativeAndCease" class="w-32 font-semibold text-sage-800 shrink-0">Neg &amp; Cease URL:</label>
@@ -1264,7 +1264,7 @@
 
     const GITHUB_TEMPLATE_URLS = {
       'Positive': '',
-      'Negative': 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx',
+      'Negative': 'https://raw.githubusercontent.com/dsreportj/reportgen/9920cf80b9f74c4c02f1048f2d4c6a4f11919c8e/RKT_Negative.docx',
       'Negative and Cease': 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx',
       'Dry Case': 'https://raw.githubusercontent.com/dsreportj/reportgen/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx'
     };
@@ -1465,13 +1465,13 @@
 
     function clearSavedTemplateUrls() {
       GITHUB_TEMPLATE_URLS['Positive'] = '';
-      GITHUB_TEMPLATE_URLS['Negative'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx';
+      GITHUB_TEMPLATE_URLS['Negative'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/9920cf80b9f74c4c02f1048f2d4c6a4f11919c8e/RKT_Negative.docx';
       GITHUB_TEMPLATE_URLS['Negative and Cease'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
       GITHUB_TEMPLATE_URLS['Dry Case'] = 'https://raw.githubusercontent.com/dsreportj/reportgen/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
       const posEl = document.getElementById('urlTemplatePositive');
       if (posEl) posEl.value = '';
       const negEl = document.getElementById('urlTemplateNegative');
-      if (negEl) negEl.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative.docx';
+      if (negEl) negEl.value = 'https://github.com/dsreportj/reportgen/blob/9920cf80b9f74c4c02f1048f2d4c6a4f11919c8e/RKT_Negative.docx';
       const negCeaseEl = document.getElementById('urlTemplateNegativeAndCease');
       if (negCeaseEl) negCeaseEl.value = 'https://github.com/dsreportj/reportgen/blob/206cff9ffe18b91f54af20436b8f193906502bf6/RKT_Negative%2BCease.docx';
       const dryEl = document.getElementById('urlTemplateDryCase');
@@ -3000,6 +3000,9 @@
         payload.Cease_Date = source === 'ARM' ? (payload.ARM_Date || '') : (payload.RM_Date || '');
       }
 
+      const sevIndexMap = { '<35': 0, '35-80': 1, '>80': 2 };
+      const symIndexMap = { dripping: 0, no_dripping: 1, droplet: 2 };
+
       for (let i = 1; i <= Math.max(4, afCount); i++) {
         const active = i <= afCount;
         let afLoc = '';
@@ -3026,7 +3029,43 @@
         payload[`RM_AF${i}_Time`] = rmMc;
         payload[`ARM_MC_Time_AF${i}`] = armMc;
         payload[`ARM_AF${i}_Time`] = armMc;
+
+        const meta = afMeta[i] || { severity: currentReportType === 'Dry Case' ? '<35' : '35-80', symptom: 'no_dripping' };
+        const sevIdx = sevIndexMap[meta.severity] !== undefined ? sevIndexMap[meta.severity] : 1;
+        const symIdx = symIndexMap[meta.symptom] !== undefined ? symIndexMap[meta.symptom] : 1;
+        payload[`Sev1_AF${i}`] = active && sevIdx === 0 ? '☑' : '☐';
+        payload[`Sev2_AF${i}`] = active && sevIdx === 1 ? '☑' : '☐';
+        payload[`Sev3_AF${i}`] = active && sevIdx === 2 ? '☑' : '☐';
+        payload[`Sym1_AF${i}`] = active && symIdx === 0 ? '☑' : '☐';
+        payload[`Sym2_AF${i}`] = active && symIdx === 1 ? '☑' : '☐';
+        payload[`Sym3_AF${i}`] = active && symIdx === 2 ? '☑' : '☐';
       }
+
+      const dyeOrder = [
+        'SRB', 'BS', 'EY', 'FS', 'OII', 'RB', 'RWT',
+        'Allura Red AC', 'Fast Green FCF', 'Brilliant Blue FCF', 'Erythrosin B'
+      ];
+      const normalizeDyeName = (d) => String(d || '').replace(/\*/g, '').trim().toLowerCase();
+      const activeRows = getActiveSec31Rows();
+      const sec31DyesByArea = {};
+      const allChosenSec31Dyes = new Set();
+      activeRows.forEach(r => {
+        if (!r.stateRef || !r.stateRef.dye) return;
+        const norm = normalizeDyeName(r.stateRef.dye);
+        allChosenSec31Dyes.add(norm);
+        const areaKey = r.areaLabel.trim().toLowerCase();
+        if (!sec31DyesByArea[areaKey]) sec31DyesByArea[areaKey] = new Set();
+        sec31DyesByArea[areaKey].add(norm);
+      });
+
+      const labDyes = new Set(
+        (SEC32_STATE.hasLabReport && SEC32_STATE.hasColour)
+          ? SEC32_STATE.selectedColours.map(c => normalizeDyeName(c))
+          : []
+      );
+      dyeOrder.forEach((dyeName, dIdx) => {
+        payload[`LabDye${dIdx + 1}`] = labDyes.has(normalizeDyeName(dyeName)) ? '☑' : '☐';
+      });
 
       const activePTAs = [];
       for (let i = 1; i <= Math.max(4, ptaCount); i++) {
@@ -3044,6 +3083,13 @@
         payload[`PTA${i}`] = ptaVal;
         payload[`PN_PTA${i}`] = pnVal;
         if (active && ptaVal.trim()) activePTAs.push(ptaVal.trim());
+
+        const ptaNorm = ptaVal.trim().toLowerCase();
+        const targetDyeSet = (ptaNorm && sec31DyesByArea[ptaNorm]) ? sec31DyesByArea[ptaNorm] : allChosenSec31Dyes;
+        dyeOrder.forEach((dyeName, dIdx) => {
+          const isChecked = active && targetDyeSet.has(normalizeDyeName(dyeName));
+          payload[`Dye${dIdx + 1}_PTA${i}`] = isChecked ? '☑' : '☐';
+        });
       }
       payload.PTA = activePTAs.join(', ');
 
@@ -3126,8 +3172,10 @@
     }
 
     function transformDocxXmlSafely(xmlString, mutatorFn) {
-      const openTagMatch = xmlString.match(/^([\s\S]*?)(<w:(?:document|hdr|ftr)\b[^>]*>)/);
-      const originalOpenTag = openTagMatch ? openTagMatch[2] : null;
+      const xmlDeclMatch = xmlString.match(/^\s*(<\?xml[^?]*\?>)/i);
+      const xmlDecl = xmlDeclMatch ? xmlDeclMatch[1] : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+      const openTagMatch = xmlString.match(/<w:(?:document|hdr|ftr)\b[^>]*>/);
+      const originalOpenTag = openTagMatch ? openTagMatch[0] : null;
 
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(xmlString, 'application/xml');
@@ -3137,11 +3185,45 @@
 
       mutatorFn(xmlDoc);
 
+      // Post-mutation OOXML integrity guard:
+      // 1. Remove any <w:tr> that has zero <w:tc> cells (invalid in WordprocessingML)
+      const allRows = Array.from(xmlDoc.getElementsByTagName('w:tr'));
+      allRows.forEach(tr => {
+        const tcs = Array.from(tr.childNodes).filter(n => n.nodeName === 'w:tc');
+        if (tcs.length === 0 && tr.parentNode) {
+          tr.parentNode.removeChild(tr);
+        }
+      });
+
+      // 2. Remove any <w:tbl> that has zero <w:tr> rows (invalid in WordprocessingML)
+      const allTables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
+      allTables.forEach(tbl => {
+        const trs = Array.from(tbl.childNodes).filter(n => n.nodeName === 'w:tr');
+        if (trs.length === 0 && tbl.parentNode) {
+          tbl.parentNode.removeChild(tbl);
+        }
+      });
+
+      // 3. Ensure every <w:tc> contains at least one <w:p> as its last block element
+      const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+      const allCells = Array.from(xmlDoc.getElementsByTagName('w:tc'));
+      allCells.forEach(tc => {
+        const blockChildren = Array.from(tc.childNodes).filter(
+          n => n.nodeName === 'w:p' || n.nodeName === 'w:tbl'
+        );
+        if (blockChildren.length === 0 || blockChildren[blockChildren.length - 1].nodeName !== 'w:p') {
+          const emptyP = xmlDoc.createElementNS(W_NS, 'w:p');
+          tc.appendChild(emptyP);
+        }
+      });
+
       let serialized = new XMLSerializer().serializeToString(xmlDoc);
+      // Strip any XML declaration emitted by XMLSerializer so we can cleanly restore the original header
+      serialized = serialized.replace(/^\s*<\?xml[^?]*\?>\s*/i, '');
       if (originalOpenTag) {
         serialized = serialized.replace(/<w:(?:document|hdr|ftr)\b[^>]*>/, originalOpenTag);
       }
-      return serialized;
+      return `${xmlDecl}\r\n${serialized}`;
     }
 
     function removeTableColumnsSafely(tbl, colIndicesToRemove) {
@@ -3191,36 +3273,37 @@
       if (includeAddRM) return docXml;
       try {
         return transformDocxXmlSafely(docXml, (xmlDoc) => {
+          const body = xmlDoc.getElementsByTagName('w:body')[0];
+          if (!body) return;
+
+          // Delete the entire <ARM_Date> column in Section 1.3 Date of Investigation (and ARM date columns)
+          // while leaving <ARM_Date> in Section 1.2 paragraphs/text blank via tag replacement.
           const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
           tables.forEach(tbl => {
-            const tblText = tbl.textContent || '';
-            if (/ARM_(?:AF\d+_Time|MC_Time_AF\d+)/i.test(tblText)) {
-              if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
-              return;
-            }
-
             const rows = Array.from(tbl.getElementsByTagName('w:tr'));
-            const armColIndices = new Set();
+            if (rows.length === 0) return;
+
+            const colsToRemove = new Set();
             rows.forEach(tr => {
               const cells = Array.from(tr.childNodes).filter(n => n.nodeName === 'w:tc');
-              let colIdx = 0;
+              let gridCursor = 0;
               cells.forEach(tc => {
-                const cellTxt = (tc.textContent || '').trim();
                 const tcPr = tc.getElementsByTagName('w:tcPr')[0];
                 const gridSpanEl = tcPr ? tcPr.getElementsByTagName('w:gridSpan')[0] : null;
                 const span = gridSpanEl ? Math.max(1, parseInt(gridSpanEl.getAttribute('w:val') || '1', 10)) : 1;
-                if (
-                  span === 1 &&
-                  (/(?:<|«)\s*ARM_Date\s*(?:>|»)/i.test(cellTxt) || /\bARM\b|Add(?:itional)?\s*RM/i.test(cellTxt))
-                ) {
-                  armColIndices.add(colIdx);
+                const cellText = (tc.textContent || '').trim();
+
+                if (/(?:<|«)\s*ARM_Date\s*(?:>|»)/i.test(cellText) || /^ARM$/i.test(cellText)) {
+                  for (let offset = 0; offset < span; offset++) {
+                    colsToRemove.add(gridCursor + offset);
+                  }
                 }
-                colIdx += span;
+                gridCursor += span;
               });
             });
 
-            if (armColIndices.size > 0) {
-              removeTableColumnsSafely(tbl, Array.from(armColIndices));
+            if (colsToRemove.size > 0) {
+              removeTableColumnsSafely(tbl, Array.from(colsToRemove));
             }
           });
         });
@@ -3230,33 +3313,368 @@
       }
     }
 
+    function pruneUnusedAFAndPTASectionsInDocxXml(docXml) {
+      try {
+        return transformDocxXmlSafely(docXml, (xmlDoc) => {
+          const body = xmlDoc.getElementsByTagName('w:body')[0];
+          if (!body) return;
+
+          // 1. Delete extra AF entries beyond afCount (e.g., if afCount = 2 and template has AF3, delete AF3 entries)
+          const unusedAFTags = [];
+          for (let i = afCount + 1; i <= 10; i++) {
+            unusedAFTags.push(`AF${i}`);
+          }
+          const unusedAFRegex = unusedAFTags.length > 0
+            ? new RegExp(`(?:<|«)\\s*(?:${unusedAFTags.join('|')}|MC_(?:1st_)?(?:${unusedAFTags.join('|')})_Time|RM_(?:${unusedAFTags.join('|')})_Time|ARM_(?:MC_)?(?:${unusedAFTags.join('|')})(?:_Time)?)\\s*(?:>|»)`, 'i')
+            : null;
+          const activeAFRegex = new RegExp(`(?:<|«)\\s*(?:${Array.from({ length: afCount }, (_, idx) => `AF${idx + 1}`).join('|')})\\s*(?:>|»)`, 'i');
+
+          // 2. Delete extra PTA entries and their tables beyond ptaCount (e.g., if ptaCount = 2, delete PTA3 & PTA4)
+          const unusedPTATags = [];
+          for (let i = ptaCount + 1; i <= 10; i++) {
+            unusedPTATags.push(`PTA${i}`);
+          }
+          const unusedPTARegex = unusedPTATags.length > 0
+            ? new RegExp(`(?:<|«)\\s*(?:PN_)?(?:${unusedPTATags.join('|')})\\s*(?:>|»)`, 'i')
+            : null;
+          const activePTARegex = new RegExp(`(?:<|«)\\s*(?:${Array.from({ length: ptaCount }, (_, idx) => `PTA${idx + 1}`).join('|')})\\s*(?:>|»)`, 'i');
+
+          // Remove or prune tables containing unused AF or unused PTA tags
+          const tables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
+          tables.forEach(tbl => {
+            const tblText = tbl.textContent || '';
+
+            if (unusedAFRegex && unusedAFRegex.test(tblText)) {
+              if (!activeAFRegex.test(tblText)) {
+                if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
+                return;
+              } else {
+                const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+                let removingSubRows = false;
+                rows.forEach(tr => {
+                  const rowText = tr.textContent || '';
+                  if (unusedAFRegex.test(rowText)) {
+                    removingSubRows = true;
+                    if (tr.parentNode) tr.parentNode.removeChild(tr);
+                  } else if (activeAFRegex.test(rowText) || /All concerned/i.test(rowText)) {
+                    removingSubRows = false;
+                  } else if (removingSubRows && (/Severity/i.test(rowText) || /Symptom/i.test(rowText))) {
+                    if (tr.parentNode) tr.parentNode.removeChild(tr);
+                  }
+                });
+              }
+            }
+
+            if (unusedPTARegex && unusedPTARegex.test(tblText)) {
+              if (!activePTARegex.test(tblText)) {
+                if (tbl.parentNode) tbl.parentNode.removeChild(tbl);
+                return;
+              } else {
+                const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+                rows.forEach(tr => {
+                  const rowText = tr.textContent || '';
+                  if (unusedPTARegex.test(rowText) && !activePTARegex.test(rowText)) {
+                    if (tr.parentNode) tr.parentNode.removeChild(tr);
+                  }
+                });
+              }
+            }
+          });
+
+          // Remove paragraphs (and immediately following PTA table if a heading introduces an unused PTA)
+          const bodyChildren = Array.from(body.childNodes);
+          for (let i = 0; i < bodyChildren.length; i++) {
+            const node = bodyChildren[i];
+            if (node.nodeName !== 'w:p') continue;
+            const pText = node.textContent || '';
+
+            const isUnusedAFPara = unusedAFRegex && unusedAFRegex.test(pText) && !activeAFRegex.test(pText);
+            const isUnusedPTAPara = unusedPTARegex && unusedPTARegex.test(pText) && !activePTARegex.test(pText);
+
+            if (isUnusedPTAPara) {
+              // Also remove the table immediately following this unused PTA heading if still attached
+              for (let j = i + 1; j < bodyChildren.length; j++) {
+                const nextNode = bodyChildren[j];
+                if (nextNode.nodeName === 'w:p') {
+                  if ((nextNode.textContent || '').trim() === '') continue;
+                  break;
+                }
+                if (nextNode.nodeName === 'w:tbl') {
+                  if (nextNode.parentNode) nextNode.parentNode.removeChild(nextNode);
+                  break;
+                }
+              }
+            }
+
+            if (isUnusedAFPara || isUnusedPTAPara) {
+              // Preserve <w:sectPr> if this paragraph contains section properties (page size/margins/headers)
+              const pPr = node.getElementsByTagName('w:pPr')[0];
+              const sectPr = pPr ? pPr.getElementsByTagName('w:sectPr')[0] : null;
+              if (sectPr) {
+                Array.from(node.childNodes).forEach(ch => {
+                  if (ch !== pPr) node.removeChild(ch);
+                });
+                Array.from(pPr.childNodes).forEach(ch => {
+                  if (ch !== sectPr) pPr.removeChild(ch);
+                });
+              } else if (node.parentNode) {
+                node.parentNode.removeChild(node);
+              }
+            }
+          }
+        });
+      } catch (e) {
+        console.warn('pruneUnusedAFAndPTASectionsInDocxXml warning:', e);
+        return docXml;
+      }
+    }
+
+    function setCheckboxStateInNode(containerNode, boxIndexZeroBased, isChecked) {
+      if (!containerNode) return;
+      // 1. Handle Word native <w14:checkbox> controls if present
+      const sdtCheckboxes = Array.from(containerNode.getElementsByTagName('w14:checkbox'));
+      if (sdtCheckboxes.length > boxIndexZeroBased) {
+        const cb = sdtCheckboxes[boxIndexZeroBased];
+        const checkedEl = cb.getElementsByTagName('w14:checked')[0];
+        if (checkedEl) checkedEl.setAttribute('w14:val', isChecked ? '1' : '0');
+        let sdtNode = cb.parentNode;
+        while (sdtNode && sdtNode.nodeName !== 'w:sdt') sdtNode = sdtNode.parentNode;
+        if (sdtNode) {
+          const sdtContent = sdtNode.getElementsByTagName('w:sdtContent')[0];
+          if (sdtContent) {
+            Array.from(sdtContent.getElementsByTagName('w:t')).forEach(t => {
+              if (/[☐☑□■]/.test(t.textContent || '')) {
+                t.textContent = t.textContent.replace(/[☐☑□■]/g, isChecked ? '☑' : '☐');
+              }
+            });
+          }
+        }
+        return;
+      }
+
+      // 2. Collect all checkbox tokens (<w:sym> and Unicode box glyphs inside <w:t>) in document order
+      const boxTokens = [];
+      const walker = containerNode.ownerDocument.createTreeWalker(containerNode, NodeFilter.SHOW_ELEMENT);
+      let node = walker.nextNode();
+      while (node) {
+        if (node.nodeName === 'w:sym') {
+          const ch = (node.getAttribute('w:char') || '').toUpperCase();
+          if (['F06F', 'F0A3', 'F0A8', 'F0FE', 'F0FD', 'F052', '2610', '2611', '2612'].includes(ch)) {
+            boxTokens.push({ type: 'sym', el: node });
+          }
+        } else if (node.nodeName === 'w:t') {
+          const txt = node.textContent || '';
+          const regex = /[☐☑□■]/g;
+          let m;
+          while ((m = regex.exec(txt)) !== null) {
+            boxTokens.push({ type: 'text', el: node, offset: m.index, char: m[0] });
+          }
+        }
+        node = walker.nextNode();
+      }
+
+      const targetToken = boxTokens[boxIndexZeroBased];
+      if (!targetToken) return;
+
+      if (targetToken.type === 'sym') {
+        const font = (targetToken.el.getAttribute('w:font') || '').toLowerCase();
+        if (font.includes('wingdings') || font.includes('symbol')) {
+          targetToken.el.setAttribute('w:char', isChecked ? 'F0FE' : 'F0A3');
+        } else {
+          targetToken.el.setAttribute('w:char', isChecked ? '2611' : '2610');
+        }
+      } else if (targetToken.type === 'text') {
+        const el = targetToken.el;
+        const txt = el.textContent || '';
+        const isPuaWingdings = targetToken.char === '\uF0A3' || targetToken.char === '\uF052';
+        const replacementChar = isChecked
+          ? (isPuaWingdings ? '\uF052' : '☑')
+          : (isPuaWingdings ? '\uF0A3' : '☐');
+        el.textContent = txt.slice(0, targetToken.offset) + replacementChar + txt.slice(targetToken.offset + 1);
+      }
+    }
+
+    function setExclusiveCheckboxInNode(containerNode, targetIndexZeroBased) {
+      if (!containerNode) return;
+      const sdtCheckboxes = Array.from(containerNode.getElementsByTagName('w14:checkbox'));
+      if (sdtCheckboxes.length > 0) {
+        sdtCheckboxes.forEach((_, idx) => {
+          setCheckboxStateInNode(containerNode, idx, idx === targetIndexZeroBased);
+        });
+        return;
+      }
+
+      let count = 0;
+      const walker = containerNode.ownerDocument.createTreeWalker(containerNode, NodeFilter.SHOW_ELEMENT);
+      let node = walker.nextNode();
+      while (node) {
+        if (node.nodeName === 'w:sym') {
+          const ch = (node.getAttribute('w:char') || '').toUpperCase();
+          if (['F06F', 'F0A3', 'F0A8', 'F0FE', 'F0FD', 'F052', '2610', '2611', '2612'].includes(ch)) {
+            count++;
+          }
+        } else if (node.nodeName === 'w:t') {
+          const matches = (node.textContent || '').match(/[☐☑□■]/g);
+          if (matches) count += matches.length;
+        }
+        node = walker.nextNode();
+      }
+
+      for (let idx = 0; idx < count; idx++) {
+        setCheckboxStateInNode(containerNode, idx, idx === targetIndexZeroBased);
+      }
+    }
+
     function applySectionCheckboxesInDocxXml(docXml) {
       try {
         return transformDocxXmlSafely(docXml, (xmlDoc) => {
-          const selectedDyes = new Set();
-          getActiveSec31Rows().forEach(r => {
-            if (r.stateRef && r.stateRef.dye) selectedDyes.add(r.stateRef.dye.trim());
-          });
-          if (SEC32_STATE.hasLabReport && SEC32_STATE.hasColour) {
-            SEC32_STATE.selectedColours.forEach(c => selectedDyes.add(c.trim()));
-          }
-          if (selectedDyes.size === 0) return;
+          const sevIndexMap = { '<35': 0, '35-80': 1, '>80': 2 };
+          const symIndexMap = { dripping: 0, no_dripping: 1, droplet: 2 };
 
+          // 1. Section 2: Tick Severity (1st: MC<35%, 2nd: 35%<=MC<=80%, 3rd: MC>80%)
+          //    and Symptom (1st: water dripping, 2nd: no dripping [default], 3rd: water droplet) per AF
+          const allTables = Array.from(xmlDoc.getElementsByTagName('w:tbl'));
+          allTables.forEach(tbl => {
+            const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+            let currentAFNum = null;
+
+            rows.forEach(tr => {
+              const rowText = tr.textContent || '';
+              const afMatch = rowText.match(/(?:<|«)\s*AF(\d+)\s*(?:>|»)/i);
+              if (afMatch) {
+                currentAFNum = parseInt(afMatch[1], 10);
+              }
+              if (!currentAFNum || currentAFNum > afCount) return;
+
+              const meta = afMeta[currentAFNum] || {
+                severity: currentReportType === 'Dry Case' ? '<35' : '35-80',
+                symptom: 'no_dripping'
+              };
+              const targetSevIdx = sevIndexMap[meta.severity] !== undefined ? sevIndexMap[meta.severity] : 1;
+              const targetSymIdx = symIndexMap[meta.symptom] !== undefined ? symIndexMap[meta.symptom] : 1;
+
+              const cells = Array.from(tr.getElementsByTagName('w:tc'));
+              cells.forEach(tc => {
+                const cText = tc.textContent || '';
+                const hasSev = /MC\s*<\s*35%|35%\s*[≤<]=?\s*MC|MC\s*>\s*80%/i.test(cText);
+                const hasSym = /dripping|droplet/i.test(cText);
+                if (hasSev && hasSym) {
+                  setCheckboxStateInNode(tc, 0, targetSevIdx === 0);
+                  setCheckboxStateInNode(tc, 1, targetSevIdx === 1);
+                  setCheckboxStateInNode(tc, 2, targetSevIdx === 2);
+                  setCheckboxStateInNode(tc, 3, targetSymIdx === 0);
+                  setCheckboxStateInNode(tc, 4, targetSymIdx === 1);
+                  setCheckboxStateInNode(tc, 5, targetSymIdx === 2);
+                } else if (hasSev) {
+                  setExclusiveCheckboxInNode(tc, targetSevIdx);
+                } else if (hasSym) {
+                  setExclusiveCheckboxInNode(tc, targetSymIdx);
+                }
+              });
+            });
+          });
+
+          // Also handle paragraph-based Section 2 layouts if any
           const paragraphs = Array.from(xmlDoc.getElementsByTagName('w:p'));
+          let paraAFNum = null;
           paragraphs.forEach(p => {
             const pText = p.textContent || '';
-            const matchedDye = Array.from(selectedDyes).find(dye => pText.includes(dye));
-            if (!matchedDye) return;
+            const afMatch = pText.match(/(?:<|«)\s*AF(\d+)\s*(?:>|»)/i);
+            if (afMatch) paraAFNum = parseInt(afMatch[1], 10);
 
-            const tNodes = Array.from(p.getElementsByTagName('w:t'));
-            tNodes.forEach(t => {
-              if ((t.textContent || '').includes('☐')) {
-                t.textContent = t.textContent.replace(/☐/g, '☑');
+            if (paraAFNum && paraAFNum <= afCount) {
+              const meta = afMeta[paraAFNum] || { severity: '35-80', symptom: 'no_dripping' };
+              const targetSevIdx = sevIndexMap[meta.severity] !== undefined ? sevIndexMap[meta.severity] : 1;
+              const targetSymIdx = symIndexMap[meta.symptom] !== undefined ? symIndexMap[meta.symptom] : 1;
+
+              if (/MC\s*<\s*35%|35%\s*[≤<]=?\s*MC|MC\s*>\s*80%/i.test(pText) && /dripping|droplet/i.test(pText)) {
+                setCheckboxStateInNode(p, 0, targetSevIdx === 0);
+                setCheckboxStateInNode(p, 1, targetSevIdx === 1);
+                setCheckboxStateInNode(p, 2, targetSevIdx === 2);
+                setCheckboxStateInNode(p, 3, targetSymIdx === 0);
+                setCheckboxStateInNode(p, 4, targetSymIdx === 1);
+                setCheckboxStateInNode(p, 5, targetSymIdx === 2);
+              } else if (/MC\s*<\s*35%|35%\s*[≤<]=?\s*MC|MC\s*>\s*80%/i.test(pText)) {
+                setExclusiveCheckboxInNode(p, targetSevIdx);
+              } else if (/dripping|droplet/i.test(pText)) {
+                setExclusiveCheckboxInNode(p, targetSymIdx);
               }
-            });
-            const checkedEls = Array.from(p.getElementsByTagName('w14:checked'));
-            checkedEls.forEach(el => el.setAttribute('w14:val', '1'));
+            }
           });
+
+          // 2. Section 3.1 Dye Used checkboxes:
+          //    1st: SRB, 2nd: BS, 3rd: EY, 4th: FS, 5th: OII, 6th: RB, 7th: RWT,
+          //    8th: Allura Red AC, 9th: Fast Green FCF, 10th: Brilliant Blue FCF, 11th (last): Erythrosin B
+          const dyeOrder = [
+            'SRB', 'BS', 'EY', 'FS', 'OII', 'RB', 'RWT',
+            'Allura Red AC', 'Fast Green FCF', 'Brilliant Blue FCF', 'Erythrosin B'
+          ];
+          const normalizeDyeName = (d) => String(d || '').replace(/\*/g, '').trim().toLowerCase();
+
+          const activeRows = getActiveSec31Rows();
+          const sec31DyesByArea = {};
+          activeRows.forEach(r => {
+            if (!r.stateRef || !r.stateRef.dye) return;
+            const areaKey = r.areaLabel.trim().toLowerCase();
+            if (!sec31DyesByArea[areaKey]) sec31DyesByArea[areaKey] = new Set();
+            sec31DyesByArea[areaKey].add(normalizeDyeName(r.stateRef.dye));
+          });
+
+          const allChosenSec31Dyes = new Set();
+          activeRows.forEach(r => {
+            if (r.stateRef && r.stateRef.dye) {
+              allChosenSec31Dyes.add(normalizeDyeName(r.stateRef.dye));
+            }
+          });
+
+          // Match each Section 3.1 PTA table (contains SRB and Erythrosin B)
+          let ptaTableCursor = 0;
+          const activePTAs = getActivePTAList();
+          allTables.forEach(tbl => {
+            const tblText = tbl.textContent || '';
+            if (/SRB/i.test(tblText) && /Erythrosin\s*B/i.test(tblText)) {
+              const ptaName = (activePTAs[ptaTableCursor] || '').trim().toLowerCase();
+              ptaTableCursor++;
+              const targetDyeSet = (ptaName && sec31DyesByArea[ptaName]) ? sec31DyesByArea[ptaName] : allChosenSec31Dyes;
+
+              const rows = Array.from(tbl.getElementsByTagName('w:tr'));
+              rows.forEach(tr => {
+                const rText = tr.textContent || '';
+                if (/SRB/i.test(rText) && /Erythrosin\s*B/i.test(rText)) {
+                  const cells = Array.from(tr.getElementsByTagName('w:tc'));
+                  const dyeCell = cells.find(tc => /SRB/i.test(tc.textContent || '') && /Erythrosin\s*B/i.test(tc.textContent || '')) || tr;
+                  dyeOrder.forEach((dyeName, idx) => {
+                    const isChecked = targetDyeSet.has(normalizeDyeName(dyeName));
+                    setCheckboxStateInNode(dyeCell, idx, isChecked);
+                  });
+                }
+              });
+            }
+          });
+
+          // Also support Section 3.1 dye lists placed in paragraphs outside tables
+          paragraphs.forEach(p => {
+            const pText = p.textContent || '';
+            if (/SRB/i.test(pText) && /Erythrosin\s*B/i.test(pText)) {
+              dyeOrder.forEach((dyeName, idx) => {
+                const isChecked = allChosenSec31Dyes.has(normalizeDyeName(dyeName));
+                setCheckboxStateInNode(p, idx, isChecked);
+              });
+            }
+          });
+
+          // 3. Section 3.2 Government Lab Colour Dye checkboxes
+          if (SEC32_STATE.hasLabReport && SEC32_STATE.hasColour && SEC32_STATE.selectedColours.length > 0) {
+            const labDyes = new Set(SEC32_STATE.selectedColours.map(c => normalizeDyeName(c)));
+            paragraphs.forEach(p => {
+              const pText = p.textContent || '';
+              if (/SRB/i.test(pText) && /Erythrosin\s*B/i.test(pText)) return;
+              const normP = normalizeDyeName(pText);
+              const matchedDye = Array.from(labDyes).find(dye => normP.includes(dye));
+              if (!matchedDye) return;
+              setCheckboxStateInNode(p, 0, true);
+            });
+          }
         });
       } catch (e) {
         console.warn('applySectionCheckboxesInDocxXml warning:', e);
@@ -3339,6 +3757,7 @@
           let xml = fileObj.asText();
           if (fileName === 'word/document.xml') {
             xml = pruneAddRMElementsInDocxXml(xml);
+            xml = pruneUnusedAFAndPTASectionsInDocxXml(xml);
             xml = syncPhotoTableSlotsInDocxXml(xml);
             xml = applySectionCheckboxesInDocxXml(xml);
           }
@@ -3348,7 +3767,8 @@
 
         const outBlob = zip.generate({
           type: 'blob',
-          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          compression: 'DEFLATE'
         });
 
         const casePart = (payload.Case_No || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_');
