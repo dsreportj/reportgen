@@ -211,6 +211,7 @@
               <select id="tab1ReportTypeSelect" onchange="setReportType(this.value)" class="rounded-xl border border-sage-300 bg-white px-3 py-2 text-xs font-semibold text-sage-900 shadow-sm focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                 <option value="Positive">Positive (Source Identified)</option>
                 <option value="Negative">Negative (Source Uncertain)</option>
+                <option value="Negative and Cease">Negative and Cease</option>
                 <option value="Dry Case" selected>Dry Case (MC &lt; 35%)</option>
               </select>
             </div>
@@ -355,11 +356,11 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («PT_Date»)</label>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date (&lt;PT_Date&gt;)</label>
                     <input type="date" data-tag="PT_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                   </div>
                   <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («PT_Time»)</label>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time (&lt;PT_Time&gt;)</label>
                     <input type="text" data-tag="PT_Time" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                   </div>
                 </div>
@@ -412,11 +413,11 @@
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                   <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date («RM_Date»)</label>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Date (&lt;RM_Date&gt;)</label>
                     <input type="date" data-tag="RM_Date" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                   </div>
                   <div>
-                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time («RM_Time»)</label>
+                    <label class="block text-[11px] font-medium text-sage-700 mb-1">Time (&lt;RM_Time&gt;)</label>
                     <input type="text" data-tag="RM_Time" placeholder="11:30" class="w-full rounded-lg border border-sage-300 bg-white px-2 py-1.5 text-xs">
                   </div>
                   <div>
@@ -492,8 +493,12 @@
               <input type="text" data-tag="AF1" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bathroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_Time_AF1&gt;)</label>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF1_Time&gt;)</label>
                   <input type="text" data-tag="MC_Time_AF1" placeholder="10:45" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+                <div class="af-rm-mc-wrapper hidden">
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">RM MC Time (&lt;RM_AF1_Time&gt;)</label>
+                  <input type="text" data-tag="RM_AF1_Time" placeholder="11:45" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
                 <div class="af-arm-mc-wrapper hidden">
                   <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_MC_Time_AF1&gt;)</label>
@@ -526,8 +531,12 @@
               <input type="text" data-tag="AF2" oninput="syncAFOptionsInSec3()" placeholder="e.g., Kitchen Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_Time_AF2&gt;)</label>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF2_Time&gt;)</label>
                   <input type="text" data-tag="MC_Time_AF2" placeholder="10:50" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+                <div class="af-rm-mc-wrapper hidden">
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">RM MC Time (&lt;RM_AF2_Time&gt;)</label>
+                  <input type="text" data-tag="RM_AF2_Time" placeholder="11:50" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
                 <div class="af-arm-mc-wrapper hidden">
                   <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_MC_Time_AF2&gt;)</label>
@@ -560,8 +569,12 @@
               <input type="text" data-tag="AF3" oninput="syncAFOptionsInSec3()" placeholder="e.g., Living Room Wall" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_Time_AF3&gt;)</label>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF3_Time&gt;)</label>
                   <input type="text" data-tag="MC_Time_AF3" placeholder="10:55" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+                <div class="af-rm-mc-wrapper hidden">
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">RM MC Time (&lt;RM_AF3_Time&gt;)</label>
+                  <input type="text" data-tag="RM_AF3_Time" placeholder="11:55" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
                 <div class="af-arm-mc-wrapper hidden">
                   <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_MC_Time_AF3&gt;)</label>
@@ -594,8 +607,12 @@
               <input type="text" data-tag="AF4" oninput="syncAFOptionsInSec3()" placeholder="e.g., Bedroom Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_Time_AF4&gt;)</label>
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF4_Time&gt;)</label>
                   <input type="text" data-tag="MC_Time_AF4" placeholder="11:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                </div>
+                <div class="af-rm-mc-wrapper hidden">
+                  <label class="block text-[11px] font-medium text-sage-700 mb-1">RM MC Time (&lt;RM_AF4_Time&gt;)</label>
+                  <input type="text" data-tag="RM_AF4_Time" placeholder="12:00" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
                 </div>
                 <div class="af-arm-mc-wrapper hidden">
                   <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_MC_Time_AF4&gt;)</label>
@@ -632,7 +649,29 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sage-100 pb-3">
             <div>
               <h3 class="text-sm font-bold text-sage-950">Section 3.1: Record of Ponding Test (PT) / Spraying Test (ST)</h3>
-              <p class="text-xs text-sage-600">Select tested areas below.</p>
+              <p class="text-xs text-sage-600">Select tested areas below and specify PT/ST test locations (&lt;PTA1&gt;, &lt;PTA2&gt;, &lt;PTA&gt;).</p>
+            </div>
+          </div>
+
+          <!-- PT/ST Test Area Tags (<PTA1>, <PTA2>, <PTA>) -->
+          <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sage-800">PT / ST Tested Locations (Suspected Premises)</span>
+              <span class="text-[11px] text-sage-600">Auto-synced from checked areas below or edit directly</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-sage-700 mb-1">PT Area 1 (&lt;PTA1&gt;)</label>
+                <input type="text" id="pta1Input" data-tag="PTA1" placeholder="e.g., Bathroom Shower Area & Floor Slab" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-sage-700 mb-1">PT Area 2 (&lt;PTA2&gt;)</label>
+                <input type="text" id="pta2Input" data-tag="PTA2" placeholder="e.g., Kitchen Floor Slab" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-sage-700 mb-1">Combined PT Area (&lt;PTA&gt;)</label>
+                <input type="text" id="ptaCombinedInput" data-tag="PTA" placeholder="e.g., Bathroom and Kitchen" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+              </div>
             </div>
           </div>
 
@@ -831,15 +870,19 @@
                 </p>
                 <div class="grid grid-cols-1 gap-2">
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
-                    <label for="urlTemplatePositive" class="w-24 font-semibold text-sage-800 shrink-0">Positive URL:</label>
+                    <label for="urlTemplatePositive" class="w-32 font-semibold text-sage-800 shrink-0">Positive URL:</label>
                     <input type="url" id="urlTemplatePositive" placeholder="https://github.com/.../Positive.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
-                    <label for="urlTemplateNegative" class="w-24 font-semibold text-sage-800 shrink-0">Negative URL:</label>
-                    <input type="url" id="urlTemplateNegative" placeholder="https://github.com/.../Negative.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                    <label for="urlTemplateNegative" class="w-32 font-semibold text-sage-800 shrink-0">Negative URL:</label>
+                    <input type="url" id="urlTemplateNegative" value="https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
-                    <label for="urlTemplateDryCase" class="w-24 font-semibold text-sage-800 shrink-0">Dry Case URL:</label>
+                    <label for="urlTemplateNegativeAndCease" class="w-32 font-semibold text-sage-800 shrink-0">Neg &amp; Cease URL:</label>
+                    <input type="url" id="urlTemplateNegativeAndCease" value="https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative%2BCease.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
+                  </div>
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+                    <label for="urlTemplateDryCase" class="w-32 font-semibold text-sage-800 shrink-0">Dry Case URL:</label>
                     <input type="url" id="urlTemplateDryCase" value="https://github.com/dsreportj/reportgen/blob/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx" class="flex-1 rounded-lg border border-sage-300 px-2.5 py-1.5 text-xs focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20">
                   </div>
                 </div>
@@ -992,13 +1035,16 @@
 
     let uploadedTemplateBuffer = null;
     let uploadedTemplateName = '';
-    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v4_';
+    const DEFAULT_TEMPLATE_STORAGE_PREFIX = 'ryt_rkt_default_docx_v5_';
 
     const DEFAULT_DRY_CASE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
+    const DEFAULT_NEGATIVE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative.docx';
+    const DEFAULT_NEGATIVE_CEASE_GITHUB_URL = 'https://raw.githubusercontent.com/dsreportj/reportgen/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative%2BCease.docx';
 
     const GITHUB_TEMPLATE_URLS = {
       Positive: '',
-      Negative: '',
+      Negative: DEFAULT_NEGATIVE_GITHUB_URL,
+      'Negative and Cease': DEFAULT_NEGATIVE_CEASE_GITHUB_URL,
       'Dry Case': DEFAULT_DRY_CASE_GITHUB_URL
     };
 
@@ -1059,6 +1105,8 @@
 
     function getDefaultTemplateDisplayName(type) {
       if (type === 'Dry Case') return 'RYT_Dry with Add Mon.docx';
+      if (type === 'Negative') return 'RKT_Negative.docx';
+      if (type === 'Negative and Cease') return 'RKT_Negative+Cease.docx';
       return `${currentDistrict} PT Report Template ${type}.docx`;
     }
 
@@ -1156,6 +1204,7 @@
       const mapping = [
         { type: 'Positive', inputId: 'urlTemplatePositive' },
         { type: 'Negative', inputId: 'urlTemplateNegative' },
+        { type: 'Negative and Cease', inputId: 'urlTemplateNegativeAndCease' },
         { type: 'Dry Case', inputId: 'urlTemplateDryCase' }
       ];
       let updatedCount = 0;
@@ -1178,17 +1227,21 @@
 
     function clearSavedTemplateUrls() {
       GITHUB_TEMPLATE_URLS.Positive = '';
-      GITHUB_TEMPLATE_URLS.Negative = '';
+      GITHUB_TEMPLATE_URLS.Negative = DEFAULT_NEGATIVE_GITHUB_URL;
+      GITHUB_TEMPLATE_URLS['Negative and Cease'] = DEFAULT_NEGATIVE_CEASE_GITHUB_URL;
       GITHUB_TEMPLATE_URLS['Dry Case'] = DEFAULT_DRY_CASE_GITHUB_URL;
       delete templateCacheByType.Positive;
       delete templateCacheByType.Negative;
+      delete templateCacheByType['Negative and Cease'];
       delete templateCacheByType['Dry Case'];
 
       const posEl = document.getElementById('urlTemplatePositive');
       const negEl = document.getElementById('urlTemplateNegative');
+      const negCeaseEl = document.getElementById('urlTemplateNegativeAndCease');
       const dryEl = document.getElementById('urlTemplateDryCase');
       if (posEl) posEl.value = '';
-      if (negEl) negEl.value = '';
+      if (negEl) negEl.value = 'https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative.docx';
+      if (negCeaseEl) negCeaseEl.value = 'https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative%2BCease.docx';
       if (dryEl) dryEl.value = 'https://github.com/dsreportj/reportgen/blob/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
 
       loadDefaultTemplateForType(currentReportType);
@@ -1357,7 +1410,10 @@
         if (desc) desc.textContent = 'Full investigation report where water seepage source is identified (colour dye / UV fluorescent effect detected). Standard 3 inspections (Initial, PT/ST, RM) with optional Add RM.';
       } else if (type === 'Negative') {
         if (badge) badge.textContent = 'NEGATIVE REPORT';
-        if (desc) desc.textContent = 'Full investigation report where water seepage source remains uncertain after PT/ST and Result Monitoring. Standard 3 inspections with optional Add RM.';
+        if (desc) desc.textContent = 'Investigation report (RKT_Negative) where water seepage source remains uncertain after PT/ST and Result Monitoring (RM).';
+      } else if (type === 'Negative and Cease') {
+        if (badge) badge.textContent = 'NEGATIVE & CEASE REPORT';
+        if (desc) desc.textContent = 'Combined Negative & Cease investigation report (RKT_Negative+Cease) covering PT/ST, Result Monitoring (RM), and screen-out dry locations.';
       } else {
         if (badge) badge.textContent = 'DRY CASE REPORT';
         if (desc) desc.textContent = 'Dry case report (RYT_Dry with Add Mon) where initial Moisture Content < 35% (1st inspection only; add Add RM as 2nd, 3rd+ inspection if required).';
@@ -1367,6 +1423,10 @@
       const cardRM = document.getElementById('inspCard-rm');
       if (card2nd) card2nd.classList.toggle('hidden', isDryCase);
       if (cardRM) cardRM.classList.toggle('hidden', isDryCase);
+
+      document.querySelectorAll('.af-rm-mc-wrapper').forEach(el => {
+        el.classList.toggle('hidden', isDryCase);
+      });
 
       const schedHelper = document.getElementById('scheduleHelperDesc');
       if (schedHelper) {
@@ -1474,7 +1534,7 @@
       }
 
       while (extraAFRecords.length < Math.max(0, count - 4)) {
-        extraAFRecords.push({ location: '', mcTime: '', armMcTime: '' });
+        extraAFRecords.push({ location: '', mcTime: '', rmMcTime: '', armMcTime: '' });
       }
       if (extraAFRecords.length > Math.max(0, count - 4)) {
         extraAFRecords = extraAFRecords.slice(0, Math.max(0, count - 4));
@@ -1501,6 +1561,10 @@
       document.querySelectorAll('.af-arm-mc-wrapper').forEach(el => {
         el.classList.toggle('hidden', !includeAddRM);
       });
+      const isDryCase = currentReportType === 'Dry Case';
+      document.querySelectorAll('.af-rm-mc-wrapper').forEach(el => {
+        el.classList.toggle('hidden', isDryCase);
+      });
     }
 
     function renderExtraAFInputs() {
@@ -1510,24 +1574,30 @@
         container.innerHTML = '';
         return;
       }
+      const isDryCase = currentReportType === 'Dry Case';
       container.innerHTML = extraAFRecords.map((rec, idx) => {
         const afNum = idx + 5;
-        const meta = afMeta[afNum] || { severity: currentReportType === 'Dry Case' ? '<35' : '35-80', symptom: 'no_dripping' };
+        const meta = afMeta[afNum] || { severity: isDryCase ? '<35' : '35-80', symptom: 'no_dripping' };
         const locVal = typeof rec === 'string' ? rec : (rec.location || '');
         const mcVal = typeof rec === 'object' && rec ? (rec.mcTime || '') : '';
+        const rmMcVal = typeof rec === 'object' && rec ? (rec.rmMcTime || '') : '';
         const armMcVal = typeof rec === 'object' && rec ? (rec.armMcTime || '') : '';
         return `
           <div class="p-3.5 rounded-xl border border-sage-200 bg-sage-50/70 space-y-2.5">
             <label class="block text-xs font-bold text-sage-800">Seepage Location ${afNum} (&lt;AF${afNum}&gt;)</label>
-            <input type="text" value="${escapeHtml(locVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: this.value, mcTime: '', armMcTime: '' }; else extraAFRecords[${idx}].location = this.value; syncAFOptionsInSec3(); updateTagPreviewTable();" placeholder="e.g., Corridor Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
+            <input type="text" value="${escapeHtml(locVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: this.value, mcTime: '', rmMcTime: '', armMcTime: '' }; else extraAFRecords[${idx}].location = this.value; syncAFOptionsInSec3(); updateTagPreviewTable();" placeholder="e.g., Corridor Ceiling" class="w-full rounded-lg border border-sage-300 bg-white px-3 py-2 text-sm">
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-medium text-sage-700 mb-1">MC Time (&lt;MC_Time_AF${afNum}&gt;)</label>
-                <input type="text" value="${escapeHtml(mcVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: extraAFRecords[${idx}], mcTime: this.value, armMcTime: '' }; else extraAFRecords[${idx}].mcTime = this.value; updateTagPreviewTable();" placeholder="11:05" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+                <label class="block text-[11px] font-medium text-sage-700 mb-1">1st MC Time (&lt;MC_1st_AF${afNum}_Time&gt;)</label>
+                <input type="text" value="${escapeHtml(mcVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: extraAFRecords[${idx}], mcTime: this.value, rmMcTime: '', armMcTime: '' }; else extraAFRecords[${idx}].mcTime = this.value; updateTagPreviewTable();" placeholder="11:05" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <div class="af-rm-mc-wrapper ${isDryCase ? 'hidden' : ''}">
+                <label class="block text-[11px] font-medium text-sage-700 mb-1">RM MC Time (&lt;RM_AF${afNum}_Time&gt;)</label>
+                <input type="text" value="${escapeHtml(rmMcVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: extraAFRecords[${idx}], mcTime: '', rmMcTime: this.value, armMcTime: '' }; else extraAFRecords[${idx}].rmMcTime = this.value; updateTagPreviewTable();" placeholder="12:05" class="w-full rounded-lg border border-sage-300 bg-white px-2.5 py-1.5 text-xs">
               </div>
               <div class="af-arm-mc-wrapper ${includeAddRM ? '' : 'hidden'}">
                 <label class="block text-[11px] font-medium text-amber-800 mb-1">Add RM MC (&lt;ARM_MC_Time_AF${afNum}&gt;)</label>
-                <input type="text" value="${escapeHtml(armMcVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: extraAFRecords[${idx}], mcTime: '', armMcTime: this.value }; else extraAFRecords[${idx}].armMcTime = this.value; updateTagPreviewTable();" placeholder="11:35" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs">
+                <input type="text" value="${escapeHtml(armMcVal)}" oninput="if(typeof extraAFRecords[${idx}] === 'string') extraAFRecords[${idx}] = { location: extraAFRecords[${idx}], mcTime: '', rmMcTime: '', armMcTime: this.value }; else extraAFRecords[${idx}].armMcTime = this.value; updateTagPreviewTable();" placeholder="11:35" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs">
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-sage-200/70 text-xs">
@@ -1761,16 +1831,41 @@
     function syncTestQuantitiesFromSec31() {
       const c1Input = document.querySelector('[data-tag="C1"]');
       const dInput = document.querySelector('[data-tag="D"]');
+      const pta1El = document.getElementById('pta1Input');
+      const pta2El = document.getElementById('pta2Input');
+      const ptaEl = document.getElementById('ptaCombinedInput');
+
       if (currentReportType === 'Dry Case') {
         if (c1Input) c1Input.value = 0;
         if (dInput) dInput.value = 0;
+        if (pta1El && pta1El.dataset.autoSynced !== 'false') pta1El.value = '';
+        if (pta2El && pta2El.dataset.autoSynced !== 'false') pta2El.value = '';
+        if (ptaEl && ptaEl.dataset.autoSynced !== 'false') ptaEl.value = '';
         return;
       }
+
       const rows = getActiveSec31Rows();
       const ptCount = rows.filter(r => r.hasPT).length;
       const stCount = rows.filter(r => r.hasST).length;
       if (c1Input) c1Input.value = stCount;
       if (dInput) dInput.value = ptCount;
+
+      const areaLabels = [];
+      rows.forEach(r => {
+        if (!areaLabels.includes(r.areaLabel)) areaLabels.push(r.areaLabel);
+      });
+
+      if (pta1El && pta1El.dataset.autoSynced !== 'false') {
+        pta1El.value = areaLabels[0] || '';
+      }
+      if (pta2El && pta2El.dataset.autoSynced !== 'false') {
+        pta2El.value = areaLabels[1] || '';
+      }
+      if (ptaEl && ptaEl.dataset.autoSynced !== 'false') {
+        if (areaLabels.length === 0) ptaEl.value = '';
+        else if (areaLabels.length === 1) ptaEl.value = areaLabels[0];
+        else ptaEl.value = `${areaLabels.slice(0, -1).join(', ')} and ${areaLabels[areaLabels.length - 1]}`;
+      }
     }
 
     function toggleSec31Area(areaKey, checked) {
@@ -1993,7 +2088,7 @@
           tag === 'ARM_MC_Time' ||
           tag.startsWith('ARM_MC_Time_AF');
 
-        const afMatch = tag.match(/^(?:AF|MC_Time_AF|ARM_MC_Time_AF)(\d+)$/);
+        const afMatch = tag.match(/^(?:AF|MC_Time_AF|MC_1st_AF|RM_AF|ARM_MC_Time_AF)(\d+)(?:_Time)?$/);
         const isInactiveAF = afMatch && parseInt(afMatch[1], 10) > afCount;
 
         if ((isAddRMTag && !includeAddRM) || isInactiveAF) {
@@ -2017,6 +2112,30 @@
       payload.M_1st_Time = payload.MC_1st_Time || '';
       payload.MC_1st_time = payload.MC_1st_Time || '';
 
+      // Per-AF 1st MC Time & RM MC Time aliases (<MC_1st_AF1_Time>, <RM_AF1_Time>, etc.)
+      for (let i = 1; i <= 4; i++) {
+        if (i <= afCount) {
+          payload[`MC_1st_AF${i}_Time`] = payload[`MC_Time_AF${i}`] || '';
+          payload[`RM_AF${i}_Time`] = currentReportType === 'Dry Case' ? '' : (payload[`RM_AF${i}_Time`] || '');
+        } else {
+          payload[`MC_Time_AF${i}`] = '';
+          payload[`MC_1st_AF${i}_Time`] = '';
+          payload[`RM_AF${i}_Time`] = '';
+          payload[`ARM_MC_Time_AF${i}`] = '';
+        }
+      }
+
+      if (currentReportType === 'Dry Case') {
+        payload.PT_Date = '';
+        payload.PT_Time = '';
+        payload.RM_Date = '';
+        payload.RM_Time = '';
+        payload.MC_RM_time = '';
+        payload.PTA1 = '';
+        payload.PTA2 = '';
+        payload.PTA = '';
+      }
+
       if (!includeAddRM) {
         payload.ARM_Date = '';
         payload.ARM_Time = '';
@@ -2036,12 +2155,18 @@
       for (let i = 5; i <= 10; i++) {
         if (i <= afCount) {
           const rec = extraAFRecords[i - 5];
+          const mcTimeVal = typeof rec === 'object' && rec ? (rec.mcTime || '') : '';
+          const rmMcVal = currentReportType !== 'Dry Case' && typeof rec === 'object' && rec ? (rec.rmMcTime || '') : '';
           payload[`AF${i}`] = typeof rec === 'string' ? rec : (rec && rec.location ? rec.location : '');
-          payload[`MC_Time_AF${i}`] = typeof rec === 'object' && rec ? (rec.mcTime || '') : '';
+          payload[`MC_Time_AF${i}`] = mcTimeVal;
+          payload[`MC_1st_AF${i}_Time`] = mcTimeVal;
+          payload[`RM_AF${i}_Time`] = rmMcVal;
           payload[`ARM_MC_Time_AF${i}`] = includeAddRM && typeof rec === 'object' && rec ? (rec.armMcTime || '') : '';
         } else {
           payload[`AF${i}`] = '';
           payload[`MC_Time_AF${i}`] = '';
+          payload[`MC_1st_AF${i}_Time`] = '';
+          payload[`RM_AF${i}_Time`] = '';
           payload[`ARM_MC_Time_AF${i}`] = '';
         }
       }
@@ -2075,18 +2200,26 @@
         'C2',
         'MC_1st_Date',
         'MC_1st_Time',
-        'ARM_Date',
-        'ARM_Time',
+        'PT_Date',
+        'PT_Time',
+        'RM_Date',
+        'RM_Time',
+        'PTA1',
+        'PTA2',
+        'PTA',
         'AF1',
         'AF2',
-        'MC_Time_AF1',
-        'MC_Time_AF2',
-        'ARM_MC_Time_AF1',
-        'ARM_MC_Time_AF2'
+        'AF3',
+        'MC_1st_AF1_Time',
+        'MC_1st_AF2_Time',
+        'MC_1st_AF3_Time',
+        'RM_AF1_Time',
+        'RM_AF2_Time',
+        'RM_AF3_Time'
       ];
 
-      for (let i = 3; i <= afCount; i++) {
-        primaryVariables.push(`AF${i}`, `MC_Time_AF${i}`, `ARM_MC_Time_AF${i}`);
+      for (let i = 4; i <= afCount; i++) {
+        primaryVariables.push(`AF${i}`, `MC_1st_AF${i}_Time`, `RM_AF${i}_Time`);
       }
 
       tbody.innerHTML = primaryVariables.map(key => {
@@ -2304,6 +2437,8 @@
               const angleRegex = new RegExp(`<\\s*${key}\\s*>`, 'gi');
               replacedText = replacedText.replace(guillemetRegex, strVal).replace(angleRegex, strVal);
             });
+            // Handle unclosed <Assignment_No typo if present in template
+            replacedText = replacedText.replace(/<\s*Assignment_No(?![>\w])/gi, String(payload.Assignment_No ?? ''));
 
             if (replacedText !== fullText) {
               tNodes[0].textContent = replacedText;
@@ -2327,6 +2462,7 @@
         const angleRegex = new RegExp(`&lt;\\s*${key}\\s*&gt;`, 'gi');
         updated = updated.replace(guillemetRegex, safeVal).replace(angleRegex, safeVal);
       });
+      updated = updated.replace(/&lt;\s*Assignment_No(?!(?:&gt;|\w))/gi, escapeXml(payload.Assignment_No ?? ''));
       return updated;
     }
 
@@ -2581,6 +2717,24 @@
       if (dryUrlInput && !dryUrlInput.value) {
         dryUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/a0e96c35a8df03c18fa8e4ff6e0af85839d40867/RYT_Dry%20with%20Add%20Mon.docx';
       }
+      const negUrlInput = document.getElementById('urlTemplateNegative');
+      if (negUrlInput && !negUrlInput.value) {
+        negUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative.docx';
+      }
+      const negCeaseUrlInput = document.getElementById('urlTemplateNegativeAndCease');
+      if (negCeaseUrlInput && !negCeaseUrlInput.value) {
+        negCeaseUrlInput.value = 'https://github.com/dsreportj/reportgen/blob/da7d7a9f15c97798810fe8d125412cd27458af6c/RKT_Negative%2BCease.docx';
+      }
+
+      ['pta1Input', 'pta2Input', 'ptaCombinedInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.dataset.autoSynced = 'true';
+          el.addEventListener('input', () => {
+            el.dataset.autoSynced = el.value ? 'false' : 'true';
+          });
+        }
+      });
 
       for (let i = 1; i <= 4; i++) {
         const afMcEl = document.querySelector(`[data-tag="MC_Time_AF${i}"]`);
