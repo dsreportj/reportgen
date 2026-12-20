@@ -3836,6 +3836,17 @@
             .replace(/[\u200B-\u200D\uFEFF]/g, '')
             .replace(/\s+/g, ' ');
 
+          const replaceAFTagsInNode = (node, targetAf) => {
+            if (!node || !node.getElementsByTagName) return;
+            const tNodes = Array.from(node.getElementsByTagName('w:t'));
+            tNodes.forEach(t => {
+              const txt = t.textContent || '';
+              if (/AF\d+/i.test(txt)) {
+                t.textContent = txt.replace(/(AF)\d+/gi, `$1${targetAf}`);
+              }
+            });
+          };
+
           const getAFNumbersInNode = (node) => {
             const txt = getCleanText(node);
             const matches = txt.match(/(?:<|«)\s*(?:[A-Za-z0-9_]*AF)(\d+)(?:_[A-Za-z0-9_]+)?\s*(?:>|»)/gi) || [];
@@ -3913,6 +3924,19 @@
 
           const mcAfNums = Object.keys(mcBlocks).map(n => parseInt(n, 10)).sort((a, b) => a - b);
           if (mcAfNums.length > 0) {
+            // Ensure existing Control Photo No. headings/cells in Section 5.1 start numbering from 1
+            mcAfNums.forEach((afNum, idx) => {
+              if (afNum > afCount) return;
+              const targetPhotoNo = idx + 1;
+              (mcBlocks[afNum] || []).forEach(n => {
+                Array.from(n.getElementsByTagName('w:t')).forEach(t => {
+                  if (/Control\s*Photo\s*No\.?\s*\d+/i.test(t.textContent || '')) {
+                    t.textContent = (t.textContent || '').replace(/(Control\s*Photo\s*No\.?\s*)\d+/i, `$1${targetPhotoNo}`);
+                  }
+                });
+              });
+            });
+
             const maxTemplateMcAf = mcAfNums[mcAfNums.length - 1];
 
             if (afCount > maxTemplateMcAf && mcBlocks[maxTemplateMcAf]) {
@@ -3938,8 +3962,8 @@
                   replaceAFTagsInNode(cloned, targetAf);
                   const tNodes = Array.from(cloned.getElementsByTagName('w:t'));
                   tNodes.forEach(t => {
-                    if (/Control\s*Photo\s*No\.\s*\d+/i.test(t.textContent || '')) {
-                      t.textContent = (t.textContent || '').replace(/(Control\s*Photo\s*No\.\s*)\d+/i, `$1${targetAf}`);
+                    if (/Control\s*Photo\s*No\.?\s*\d+/i.test(t.textContent || '')) {
+                      t.textContent = (t.textContent || '').replace(/(Control\s*Photo\s*No\.?\s*)\d+/i, `$1${targetAf}`);
                     }
                   });
                   if (insertCursor && insertCursor.parentNode === body) {
@@ -4061,7 +4085,6 @@
               { key: 'ewAddMon', title: 'External Wall - Additional Monitoring' }
             );
           }
-
           let runningPn = (photoDesState.controlPhotos || []).length + 1;
           const sectionGroups = [];
           sec52Defs.forEach(def => {
@@ -4081,12 +4104,15 @@
           if (sectionGroups.length === 0) return;
 
           // Capture the section heading paragraph style directly preceding the first photo table (if any)
+          // Avoid treating the main "5.2 Photos at Affected Premises and Suspected Premises" heading as the sub-heading to remove.
           let headingTemplate = null;
           let prev = photoTables[0].previousSibling;
           while (prev && prev.nodeName === 'w:p' && !(prev.textContent || '').trim()) {
             prev = prev.previousSibling;
           }
-          if (prev && prev.nodeName === 'w:p' && (prev.textContent || '').trim() && !nodeContainsProtectedMedia(prev)) {
+          const prevText = prev ? (prev.textContent || '').trim() : '';
+          const isMain52Heading = /^5\.2\s*Photos\s+at\s+Affected\s+Premises/i.test(prevText);
+          if (prev && prev.nodeName === 'w:p' && prevText && !isMain52Heading && !nodeContainsProtectedMedia(prev)) {
             headingTemplate = prev.cloneNode(true);
           }
 
@@ -4204,16 +4230,25 @@
 
                 protoBoxRows.forEach(srcRow => {
                   const rowClone = srcRow.cloneNode(true);
-                  const tNodes = Array.from(rowClone.getElementsByTagName('w:t'));
-                  tNodes.forEach(t => {
-                    let v = t.textContent || '';
-                    if (/(?:<|«)\s*PN\s*(?:>|»)/i.test(v)) {
-                      v = v.replace(/(?:<|«)\s*PN\s*(?:>|»)/gi, pnVal);
+                  const pNodes = Array.from(rowClone.getElementsByTagName('w:p'));
+                  pNodes.forEach(p => {
+                    const tNodes = Array.from(p.getElementsByTagName('w:t'));
+                    if (tNodes.length === 0) return;
+                    const combined = tNodes.map(t => t.textContent || '').join('');
+                    let updated = combined;
+                    if (/(?:<|«)\s*PN\s*(?:>|»)/i.test(updated)) {
+                      updated = updated.replace(/(?:<|«)\s*PN\s*(?:>|»)/gi, pnVal);
                     }
-                    if (/(?:<|«)\s*Des\s*(?:>|»)/i.test(v)) {
-                      v = v.replace(/(?:<|«)\s*Des\s*(?:>|»)/gi, desVal);
+                    if (/(?:<|«)\s*Des\s*(?:>|»)/i.test(updated)) {
+                      updated = updated.replace(/(?:<|«)\s*Des\s*(?:>|»)/gi, desVal);
                     }
-                    t.textContent = v;
+                    if (updated !== combined) {
+                      tNodes[0].textContent = updated;
+                      tNodes[0].setAttribute('xml:space', 'preserve');
+                      for (let k = 1; k < tNodes.length; k++) {
+                        tNodes[k].textContent = '';
+                      }
+                    }
                   });
                   pageTbl.appendChild(rowClone);
                 });
@@ -4222,6 +4257,28 @@
               appendAfterCursor(pageTbl);
             }
           });
+          // Ensure "5.2 Photos at Affected Premises and Suspected Premises" heading exists right before the first sub-heading
+          const checkFirstSub = (anchorPlaceholder.nextSibling);
+          let has52MainHeading = false;
+          let scanPrev = anchorPlaceholder.previousSibling;
+          while (scanPrev && scanPrev.nodeName === 'w:p' && !(scanPrev.textContent || '').trim()) {
+            scanPrev = scanPrev.previousSibling;
+          }
+          if (scanPrev && scanPrev.nodeName === 'w:p' && /5\.2\s*Photos\s+at\s+Affected\s+Premises/i.test(scanPrev.textContent || '')) {
+            has52MainHeading = true;
+          }
+          if (!has52MainHeading && checkFirstSub) {
+            const h52Para = xmlDoc.createElementNS(wNs, 'w:p');
+            const h52R = xmlDoc.createElementNS(wNs, 'w:r');
+            const h52RPr = xmlDoc.createElementNS(wNs, 'w:rPr');
+            h52RPr.appendChild(xmlDoc.createElementNS(wNs, 'w:b'));
+            h52R.appendChild(h52RPr);
+            const h52T = xmlDoc.createElementNS(wNs, 'w:t');
+            h52T.textContent = '5.2 Photos at Affected Premises and Suspected Premises';
+            h52R.appendChild(h52T);
+            h52Para.appendChild(h52R);
+            insertParent.insertBefore(h52Para, checkFirstSub);
+          }
 
           // Remove the temporary anchor placeholder after all photo pages are inserted
           if (anchorPlaceholder.parentNode === insertParent) {
@@ -4316,7 +4373,7 @@
       let updated = xmlText;
       const entries = Object.entries(tagMap).sort((a, b) => b[0].length - a[0].length);
 
-      // 1. Direct string replacement for intact tags
+      // 1. Direct string replacement for intact tags (using strict boundary so AF1 never matches AF10, etc.)
       entries.forEach(([key, val]) => {
         const escapedVal = escapeXml(val);
         const angleRegex = new RegExp(`&lt;\\s*${key}\\s*&gt;`, 'gi');
@@ -4353,7 +4410,7 @@
           replaced = replaced.replace(angleRegex, escapedVal).replace(guillemetRegex, escapedVal);
         });
 
-        // Fill sequential <PN> and <Des> photo box tags
+        // Ensure AF tags are never accidentally overwritten by a different AF number
         replaced = replaced.replace(/(?:&lt;|«)\s*PN\s*(?:&gt;|»)/gi, () => {
           const val = orderedPn[pnIdx] !== undefined ? orderedPn[pnIdx] : String(pnIdx + 1);
           pnIdx++;
