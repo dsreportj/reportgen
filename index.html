@@ -1320,6 +1320,10 @@
       RYT: '5ON123',
       RKT: '5ON124'
     };
+    const DISTRICT_DEFAULTS = {
+      RYT: { attn: 'Mr. Ng King Hung', tel: '3156 2099' },
+      RKT: { attn: 'Mr. Cheung Pok Man', tel: '3156 2099' }
+    };
     const DYE_LIST = [
       'SRB', 'BS', 'EY*', 'FS*', 'OII', 'RB', 'RWT',
       'Allura Red AC', 'Fast Green FCF', 'Brilliant Blue FCF', 'Erythrosin B'
@@ -1894,54 +1898,13 @@
       if (hiddenContract) hiddenContract.value = currentContractCode;
       const badge = document.getElementById('districtSummaryBadge');
       if (badge) badge.textContent = `${currentDistrict} • ${currentContractCode}`;
-      updateTagPreviewTable();
-    }
 
-    function setReportType(type) {
-      const validTypes = ['Positive', 'Negative', 'Negative and Cease', 'Dry Case'];
-      currentReportType = validTypes.includes(type) ? type : 'Dry Case';
+      const defaults = DISTRICT_DEFAULTS[currentDistrict] || DISTRICT_DEFAULTS.RYT;
+      const attnInput = document.querySelector('[data-tag="Attn"]');
+      const telInput = document.querySelector('[data-tag="Tel"]');
+      if (attnInput) attnInput.value = defaults.attn;
+      if (telInput) telInput.value = defaults.tel;
 
-      const sel = document.getElementById('tab1ReportTypeSelect');
-      if (sel) sel.value = currentReportType;
-
-      const badge = document.getElementById('reportTypeBadge');
-      const desc = document.getElementById('reportTypeDesc');
-      const card2nd = document.getElementById('inspCard-2nd');
-      const cardRm = document.getElementById('inspCard-rm');
-      const cardCease = document.getElementById('inspCard-cease');
-      const detailCard = document.getElementById('detailedInvestigationCard');
-      const photoCard = document.getElementById('photoDescriptionsCard');
-      const ceaseBadge = document.getElementById('ceaseScheduleBadge');
-      const schedDesc = document.getElementById('scheduleHelperDesc');
-
-      const isDry = currentReportType === 'Dry Case';
-      const isCease = currentReportType === 'Negative and Cease';
-
-      if (badge) badge.textContent = `${currentReportType.toUpperCase()} REPORT`;
-      if (desc) {
-        desc.textContent = isDry
-          ? 'Dry case report where initial Moisture Content < 35% (1st inspection only; optional Add RM if required).'
-          : `${currentReportType} investigation report with Ponding / Spraying Test records and Section 5 photo tables.`;
-      }
-      if (card2nd) card2nd.classList.toggle('hidden', isDry);
-      if (cardRm) cardRm.classList.toggle('hidden', isDry);
-      if (cardCease) cardCease.classList.toggle('hidden', !isCease);
-      if (detailCard) detailCard.classList.toggle('hidden', isDry);
-      if (photoCard) photoCard.classList.toggle('hidden', isDry);
-      if (ceaseBadge) {
-        ceaseBadge.textContent = isDry
-          ? 'Dry Case: 1st Inspection + Optional Add RM'
-          : (isCease ? 'Cease Mode: Includes <Cease_Date>' : 'Standard Inspection Schedule');
-      }
-      if (schedDesc) {
-        schedDesc.textContent = isDry
-          ? 'Dry Case: 1st Inspection only. Add Add RM as 2nd, 3rd, or upcoming inspection when required.'
-          : 'Enter dates and times for 1st Inspection, PT/ST, Add RM (optional), and RM monitoring.';
-      }
-
-      loadDefaultTemplateForType(currentReportType);
-      refreshScheduleOrdinals();
-      rebuildPhotoDescriptions(true);
       updateTagPreviewTable();
     }
 
@@ -4596,6 +4559,7 @@
     }
 
     function resetAllFields() {
+      const defaults = DISTRICT_DEFAULTS[currentDistrict] || DISTRICT_DEFAULTS.RYT;
       document.querySelectorAll('[data-tag]').forEach(el => {
         const tag = el.getAttribute('data-tag');
         if (tag === 'Check_Date') {
@@ -4608,6 +4572,10 @@
           el.value = 'Residential Use';
         } else if (tag === 'Contract_No') {
           el.value = currentContractCode;
+        } else if (tag === 'Attn') {
+          el.value = defaults.attn;
+        } else if (tag === 'Tel') {
+          el.value = defaults.tel;
         } else {
           el.value = '';
         }
@@ -4650,6 +4618,12 @@
     window.addEventListener('DOMContentLoaded', () => {
       const checkDateEl = document.querySelector('[data-tag="Check_Date"]');
       if (checkDateEl && !checkDateEl.value) checkDateEl.value = getTodayIsoDate();
+
+      const defaults = DISTRICT_DEFAULTS[currentDistrict] || DISTRICT_DEFAULTS.RYT;
+      const attnEl = document.querySelector('[data-tag="Attn"]');
+      const telEl = document.querySelector('[data-tag="Tel"]');
+      if (attnEl && !attnEl.value) attnEl.value = defaults.attn;
+      if (telEl && !telEl.value) telEl.value = defaults.tel;
 
       initTab2DragAndDrop();
       initSec32ColourCheckboxes();
