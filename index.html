@@ -3203,8 +3203,8 @@
     }
 
     function getOrderedPhotoNumbersForDocx() {
-      const total = getOrderedPhotoDescriptionsForDocx().length;
       const startPn = Math.max(afCount, (photoDesState.controlPhotos || []).length) + 1;
+      const total = getOrderedPhotoDescriptionsForDocx().length;
       return Array.from({ length: total }, (_, i) => String(startPn + i));
     }
 
