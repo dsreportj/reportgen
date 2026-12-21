@@ -2872,7 +2872,7 @@
       for (let i = 1; i <= Math.max(4, ptaCount); i++) ptaAllNumsMap[i] = [];
       const ptaSubNumsMap = { PTA1a: [], PTA1b: [] };
 
-      let pn = (photoDesState.controlPhotos || []).length + 1;
+      let pn = Math.max(afCount, (photoDesState.controlPhotos || []).length) + 1;
       order.forEach(secKey => {
         const items = photoDesState[secKey] || [];
         items.forEach(item => {
@@ -2995,7 +2995,7 @@
       const sec52Order = ['apBefore', 'ewBefore', 'spDuring', 'apAfter', 'ewAfter'];
       if (includeAddRM) sec52Order.push('apAddMon', 'ewAddMon');
       const startMap = { controlPhotos: 1 };
-      let counter = (photoDesState.controlPhotos || []).length + 1;
+      let counter = Math.max(afCount, (photoDesState.controlPhotos || []).length) + 1;
       sec52Order.forEach(k => {
         startMap[k] = counter;
         counter += (photoDesState[k] || []).length;
@@ -3203,8 +3203,8 @@
     }
 
     function getOrderedPhotoNumbersForDocx() {
-      const startPn = (photoDesState.controlPhotos || []).length + 1;
       const total = getOrderedPhotoDescriptionsForDocx().length;
+      const startPn = Math.max(afCount, (photoDesState.controlPhotos || []).length) + 1;
       return Array.from({ length: total }, (_, i) => String(startPn + i));
     }
 
@@ -4085,7 +4085,7 @@
               { key: 'ewAddMon', title: 'External Wall - Additional Monitoring' }
             );
           }
-          let runningPn = (photoDesState.controlPhotos || []).length + 1;
+          let runningPn = Math.max(afCount, (photoDesState.controlPhotos || []).length) + 1;
           const sectionGroups = [];
           sec52Defs.forEach(def => {
             const items = photoDesState[def.key] || [];
@@ -4241,6 +4241,12 @@
                     }
                     if (/(?:<|«)\s*Des\s*(?:>|»)/i.test(updated)) {
                       updated = updated.replace(/(?:<|«)\s*Des\s*(?:>|»)/gi, desVal);
+                    }
+                    // Strip any <AF#> placeholders in Suspected Premises - During Test photo boxes
+                    if (group.title === 'Suspected Premises - During Test') {
+                      updated = updated.replace(/\s*\(\s*(?:<|«|&lt;)\s*AF\d+\s*(?:>|»|&gt;)\s*\)/gi, '');
+                      updated = updated.replace(/\s*(?:<|«|&lt;)\s*AF\d+\s*(?:>|»|&gt;)/gi, '');
+                      updated = updated.replace(/\s*\(\s*AF\d+\s*\)/gi, '');
                     }
                     if (updated !== combined) {
                       tNodes[0].textContent = updated;
