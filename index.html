@@ -3392,6 +3392,36 @@
         toRemove.forEach(el => {
           if (el.parentNode === body) body.removeChild(el);
         });
+
+        // ---- Extra AF page: remove "Seepage Location: {{AFn}}" + Control Photo No. n
+        // and following record tables when that AF is unused.
+        // Template has a trailing page per AF with "Seepage Location: {{AFn}}" heading.
+        const kids2 = Array.from(body.children);
+        const extraToRemove = [];
+        let droppingExtra = false;
+        kids2.forEach(el => {
+          const text = getText(el);
+          // Start of an unused AF section page
+          if (el.localName === 'p' && unusedAfRe.test(text) && /Seepage\s+Location/i.test(text)) {
+            droppingExtra = true;
+            extraToRemove.push(el);
+            return;
+          }
+          if (droppingExtra) {
+            // Stop at next major section or an active AF section
+            const isStop = /^\s*(?:6\.|Part\s+II|Appendix|5\.1|5\.2)/i.test(text.trim()) ||
+                           (el.localName === 'p' && /Seepage\s+Location/i.test(text) && !unusedAfRe.test(text));
+            if (isStop) {
+              droppingExtra = false;
+              return;
+            }
+            // Drop everything until next section (tables, paragraphs, page breaks)
+            extraToRemove.push(el);
+          }
+        });
+        extraToRemove.forEach(el => {
+          if (el.parentNode === body) body.removeChild(el);
+        });
       });
     }
 
@@ -3699,6 +3729,90 @@
       });
     }
 
+    function removeBlankPhotoBlocks(xml) {
+      return transformDocxXmlSafely(xml, doc => {
+        const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+        const body = doc.getElementsByTagNameNS(W, 'body')[0];
+        if (!body) return;
+        const getText = el => Array.from(el.getElementsByTagNameNS(W, 't')).map(t => t.textContent || '').join('');
+        const toRemove = new Set();
+        // Remove photo tables where all Photo No. slots are empty and all Description slots are empty.
+        Array.from(body.getElementsByTagNameNS(W, 'tbl')).forEach(tbl => {
+          const text = getText(tbl);
+          if (!/Photo\s*No\.?/i.test(text)) return;
+          const pnSlots = text.split(/Photo\s*No\.?\s*:?/i).slice(1);
+          const allPnEmpty = pnSlots.length === 0 || pnSlots.every(s => !/\d/.test((s.split(/Description/i)[0] || '')));
+          const desSlots = text.split(/Description\s*:/i).slice(1);
+          const allDesEmpty = desSlots.length === 0 || desSlots.every(s => {
+            const next = (s.split(/Photo\s*No/i)[0] || '').trim();
+            return next.length === 0;
+          });
+          if (allPnEmpty && allDesEmpty) toRemove.add(tbl);
+        });
+        // Remove headings left with no photo table under them.
+        const isHeading = text => {
+          const t = (text || '').trim();
+          return /^(?:Affected Premises|External Wall|Suspected Premises)\s*[–—\-]/i.test(t) && t.length < 80;
+        };
+        const kids = Array.from(body.children);
+        for (let i = 0; i < kids.length; i++) {
+          const el = kids[i];
+          if (toRemove.has(el) || el.localName !== 'p') continue;
+          const text = getText(el);
+          if (!isHeading(text)) continue;
+          let hasTable = false;
+          for (let j = i + 1; j < kids.length; j++) {
+            const next = kids[j];
+            if (toRemove.has(next)) continue;
+            const nt = getText(next);
+            if (isHeading(nt) || /^\s*(?:5\.\d|6\.|Part\s+II|Appendix)/i.test(nt.trim())) break;
+            if (next.localName === 'tbl' && !toRemove.has(next)) { hasTable = true; break; }
+          }
+          if (!hasTable) toRemove.add(el);
+        }
+        // Remove empty pages in 5.1 / 5.2: page breaks followed only by empty content.
+        const isPageBreak = el => {
+          if (el.localName !== 'p') return false;
+          return el.getElementsByTagNameNS(W, 'lastRenderedPageBreak').length > 0 ||
+                 Array.from(el.getElementsByTagNameNS(W, 'br')).some(br => br.getAttribute('w:type') === 'page');
+        };
+        const isEmptyPara = el => el.localName === 'p' && getText(el).trim().length === 0;
+        let in5x = false;
+        for (let i = 0; i < kids.length; i++) {
+          const el = kids[i];
+          const text = getText(el);
+          if (/^\s*5\.[12]\b/.test(text)) in5x = true;
+          if (/^\s*(?:6\.|Part\s+II|Appendix)/i.test(text)) in5x = false;
+          if (!in5x || toRemove.has(el)) continue;
+          if (isPageBreak(el)) {
+            // Check if everything until next real content is empty
+            let onlyEmpty = true;
+            for (let j = i + 1; j < kids.length && j < i + 10; j++) {
+              const next = kids[j];
+              if (toRemove.has(next)) continue;
+              const nt = getText(next).trim();
+              if (nt.length > 0 && !/^\s*$/.test(nt)) {
+                if (next.localName === 'tbl') onlyEmpty = false;
+                break;
+              }
+            }
+            if (onlyEmpty) toRemove.add(el);
+          }
+        }
+        // Preserve section properties when removing.
+        toRemove.forEach(el => {
+          const sectPr = el.getElementsByTagNameNS && el.getElementsByTagNameNS(W, 'sectPr')[0];
+          if (sectPr && el.parentNode) {
+            let prev = el.previousSibling;
+            while (prev && toRemove.has(prev)) prev = prev.previousSibling;
+            if (prev && prev.localName === 'p') prev.appendChild(sectPr);
+            else return;
+          }
+          if (el.parentNode) el.parentNode.removeChild(el);
+        });
+      });
+    }
+
     async function generateDocxReport() {
       if (typeof PizZip === 'undefined') { showToast('Error: PizZip library failed to load.'); return; }
       if (typeof saveAs === 'undefined') { showToast('Error: FileSaver library failed to load.'); return; }
@@ -3736,7 +3850,8 @@
               ),
               tagMap
             );
-            zip.file(fileName, applyXmlTagReplacements(withDes, tagMap));
+            const merged = applyXmlTagReplacements(withDes, tagMap);
+            zip.file(fileName, fileName === 'word/document.xml' ? removeBlankPhotoBlocks(merged) : merged);
           });
         const outBlob = zip.generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
         const caseNoSafe = (tagMap.Assignment || tagMap.Case_No || 'Draft').replace(/[^A-Za-z0-9_-]/g, '_');
