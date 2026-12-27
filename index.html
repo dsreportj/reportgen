@@ -3500,14 +3500,26 @@
           Array.from(p.getElementsByTagNameNS(W, 'r')).forEach(run => {
             const runText = Array.from(run.getElementsByTagNameNS(W, 't')).map(t => t.textContent || '').join('');
             const end = offset + runText.length;
-            // Only un-bold runs that start after the colon so "Severity:" / "Symptom:" stay bold.
-            if (offset >= start) {
+            // Un-bold any run that extends past the colon.
+            if (end > start) {
               const rPr = Array.from(run.children).find(c => c.localName === 'rPr');
               if (rPr) {
                 Array.from(rPr.children)
                   .filter(c => c.localName === 'b' || c.localName === 'bCs')
                   .forEach(b => rPr.removeChild(b));
+                // Also clear bold from run style if present.
+                const rStyle = Array.from(rPr.children).find(c => c.localName === 'rStyle');
+                if (rStyle) rPr.removeChild(rStyle);
               }
+              // Explicitly set non-bold.
+              let rPrEl = Array.from(run.children).find(c => c.localName === 'rPr');
+              if (!rPrEl) {
+                rPrEl = doc.createElementNS(W, 'rPr');
+                run.insertBefore(rPrEl, run.firstChild);
+              }
+              const bOff = doc.createElementNS(W, 'b');
+              bOff.setAttribute('w:val', '0');
+              rPrEl.appendChild(bOff);
             }
             offset = end;
           });
